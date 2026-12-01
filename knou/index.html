@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>방통대 컴퓨터과학과 3학년 2학기 예상문제</title>
+<title>방통대 컴퓨터과학과 예상문제</title>
 <style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --ok:#2f855a; }
+:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --ok:#2f855a; --ng:#c53030; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --ok:#5fc48a; }
+  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --ok:#5fc48a; --ng:#ff7b7b; }
 }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
@@ -16,10 +16,24 @@ body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
 main { max-width:820px; margin:0 auto; padding:28px 16px 60px; }
 h1 { font-size:22px; margin:0 0 4px; }
 .lead { color:var(--muted); margin:0 0 20px; }
+.login { max-width:360px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+.login label { display:block; font-size:14px; margin:10px 0 4px; }
+.login input { width:100%; font:inherit; font-size:17px; padding:9px 11px; border:1px solid var(--line); border-radius:8px;
+               background:var(--bg); color:var(--text); }
+.login button { width:100%; margin-top:16px; font:inherit; font-size:16px; padding:10px; border:none; border-radius:8px;
+                background:var(--accent); color:#fff; cursor:pointer; }
+.login button:disabled { opacity:.6; cursor:default; }
+.err { color:var(--ng); font-size:14px; min-height:1.4em; margin:8px 0 0; }
+.hint { color:var(--muted); font-size:13px; margin:10px 0 0; }
+.me { display:flex; align-items:center; gap:10px; margin:0 0 16px; color:var(--muted); font-size:14px; }
+.me b { color:var(--text); }
+.me button { font:inherit; font-size:13px; padding:3px 10px; border-radius:14px; border:1px solid var(--line);
+             background:var(--card); color:var(--text); cursor:pointer; }
 .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
 .card { display:flex; flex-direction:column; gap:2px; padding:16px; border-radius:12px; text-decoration:none;
         color:var(--text); background:var(--card); border:1px solid var(--line); }
 .card:hover { border-color:var(--accent); }
+.term { font-size:13px; font-weight:600; color:var(--accent); }
 .name { font-size:18px; font-weight:700; }
 .meta { font-size:14px; color:var(--muted); }
 .prog { font-size:14px; color:var(--muted); margin-top:6px; }
@@ -29,28 +43,82 @@ h1 { font-size:22px; margin:0 0 4px; }
 </head>
 <body>
 <main>
-<h1>방통대 컴퓨터과학과 3학년 2학기</h1>
-<p class="lead">기말시험 예상문제 · 과목을 고르세요</p>
-<div class="grid">
-<a class="card" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/" data-c="머신러닝"><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/" data-c="딥러닝"><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/" data-c="AI리터러시"><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/" data-c="JSP프로그래밍"><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/" data-c="컴퓨터구조"><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/" data-c="클라우드 컴퓨팅"><span class="name">클라우드 컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-</div>
-<p class="note">보기를 누르면 바로 채점되고 해설이 나옵니다. 푼 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
+<h1>방통대 컴퓨터과학과</h1>
+<p class="lead">기말시험 예상문제</p>
+<form class="login" id="login" hidden>
+  <label for="sid">학번</label><input id="sid" inputmode="numeric" autocomplete="username" maxlength="12" placeholder="예: 202412345">
+  <label for="nm">이름</label><input id="nm" autocomplete="name" maxlength="20" placeholder="예: 홍길동">
+  <button id="go">들어가기</button>
+  <p class="err" id="err"></p>
+  <p class="hint">처음 들어오면 학번과 이름이 함께 등록됩니다. 다음부터 같은 학번·이름으로 들어오면 어느 기기에서든 이어서 풀 수 있습니다.</p>
+</form>
+<section id="app" hidden>
+  <p class="me"><b id="who"></b><button id="out" type="button">나가기</button><span id="msg"></span></p>
+  <div class="grid">
+<a class="card" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/" data-c="AI리터러시"><span class="term">1학년2학기</span><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/" data-c="머신러닝"><span class="term">3학년2학기</span><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/" data-c="JSP프로그래밍"><span class="term">3학년2학기</span><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/" data-c="컴퓨터구조"><span class="term">3학년2학기</span><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/" data-c="딥러닝"><span class="term">4학년2학기</span><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/" data-c="클라우드 컴퓨팅"><span class="term">4학년2학기</span><span class="name">클라우드컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+  </div>
+  <p class="note">과목을 고르세요. 보기를 누르면 바로 채점되고 해설이 나옵니다.</p>
+</section>
 </main>
 <script>
-document.querySelectorAll('.card').forEach(a => {
-  let s = null;
-  try { s = JSON.parse(localStorage.getItem('knou-quiz-sum:' + a.dataset.c)); } catch (e) {}
-  if (s && s.done) {
-    const p = a.querySelector('.prog');
-    p.textContent = '푼 문제 ' + s.done + ' / ' + s.total + ' · 맞힘 ' + s.ok + ' (' + Math.round(s.ok * 100 / s.done) + '%)';
-    p.className = 'prog on';
-  }
-});
+const API = "https://script.google.com/macros/s/AKfycbzw8wv-B_8EbgPOqjRD5FI-TqBx-fDyAAhERC4qG6Vk129L1EjSjP6I7nss_hIPWhvWBA/exec";
+let user = null;
+try { user = JSON.parse(localStorage.getItem('knou-user')); } catch (e) {}
+if (user && !(user.id && user.name)) user = null;   // 학번·이름이 다 있어야 들어간다
+async function call(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.ok) { const e = new Error(j.error || '저장소 오류'); e.auth = !!j.auth; throw e; }
+  return j;
+}
+function paint(sums) {
+  document.querySelectorAll('.card').forEach(a => {
+    const s = sums[a.dataset.c], p = a.querySelector('.prog');
+    if (s && s.done) { p.textContent = '푼 문제 ' + s.done + ' / ' + s.total + ' · 맞힘 ' + s.ok + ' (' + Math.round(s.ok * 100 / s.done) + '%)'; p.className = 'prog on'; }
+    else { p.textContent = '아직 안 풀었음'; p.className = 'prog'; }
+  });
+}
+function localSums() {
+  const sums = {};
+  document.querySelectorAll('.card').forEach(a => {
+    try { const s = JSON.parse(localStorage.getItem('knou-quiz-sum:' + user.id + ':' + a.dataset.c)); if (s) sums[a.dataset.c] = s; } catch (e) {}
+  });
+  return sums;
+}
+function show(fresh) {
+  login.hidden = !!user; app.hidden = !user;
+  if (!user) { sid.focus(); return; }
+  who.textContent = user.id + ' ' + user.name; msg.textContent = '';
+  paint(localSums());
+  if (API && !fresh) call({ action: 'login', id: user.id, name: user.name }).then(j => paint(j.sums)).catch(e => {
+    if (e.auth) { logout(); err.textContent = e.message; } else msg.textContent = '저장소에 연결하지 못해 이 기기 기록으로 보여 줍니다';
+  });
+}
+function logout() { try { localStorage.removeItem('knou-user'); } catch (e) {} user = null; show(); }
+login.onsubmit = async ev => {
+  ev.preventDefault(); err.textContent = '';
+  const id = sid.value.trim(), name = nm.value.trim().replace(/\s+/g, ' ');
+  if (!/^\d{5,12}$/.test(id)) { err.textContent = '학번을 숫자로 넣어 주세요'; return; }
+  if (!/^[가-힣A-Za-z ]{2,20}$/.test(name)) { err.textContent = '이름을 한글이나 영문으로 넣어 주세요'; return; }
+  go.disabled = true; go.textContent = '확인 중…';
+  try {
+    const j = API ? await call({ action: 'login', id, name }) : null;
+    user = { id, name };
+    try { localStorage.setItem('knou-user', JSON.stringify(user)); } catch (e) {}
+    const next = new URLSearchParams(location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//')) { location.href = next; return; }
+    show(true); if (j) paint(j.sums);
+    if (j && j.isNew) msg.textContent = '새로 등록했습니다';
+  } catch (e) { err.textContent = e.auth ? e.message : '저장소에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요'; }
+  go.disabled = false; go.textContent = '들어가기';
+};
+out.onclick = logout;
+show();
 </script>
 </body>
 </html>
