@@ -18,6 +18,7 @@ body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
 header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); }
 .bar { max-width:820px; margin:0 auto; padding:10px 16px; }
 h1 { font-size:18px; margin:0 0 6px; }
+.home { display:inline-block; font-size:13px; color:var(--accent); text-decoration:none; margin-bottom:2px; }
 .stats { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:14px; color:var(--muted); }
 .stats b { color:var(--text); }
 .tools { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
@@ -31,8 +32,9 @@ h2 { font-size:16px; color:var(--accent); margin:22px 0 8px; padding-left:8px; b
 .no { font-weight:700; margin-right:4px; }
 .lv { display:inline-block; font-size:12px; padding:0 7px; border-radius:9px; margin-right:6px; vertical-align:2px;
       background:var(--pick); color:var(--accent); }
-pre { background:var(--code); border-radius:6px; padding:8px 10px; margin:6px 0; overflow-x:auto; white-space:pre;
+pre { background:var(--code); border-radius:6px; padding:8px 10px; margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere;
       font-family:Consolas,'D2Coding',monospace; font-size:14px; }
+.ch, .res { overflow-wrap:anywhere; }
 .ch { display:block; width:100%; text-align:left; font:inherit; color:var(--text); background:transparent;
       border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; cursor:pointer; }
 .ch:hover:not(:disabled) { background:var(--pick); }
@@ -51,7 +53,7 @@ pre { background:var(--code); border-radius:6px; padding:8px 10px; margin:6px 0;
 </head>
 <body>
 <header><div class="bar">
-  <h1 id="ttl"></h1>
+  <a class="home" href="../">← 과목 목록</a><h1 id="ttl"></h1>
   <div class="stats"><span>푼 문제 <b id="sDone">0</b> / <span id="sAll"></span></span><span>맞힘 <b id="sOk">0</b></span>
     <span>정답률 <b id="sRate">-</b></span><span>틀린 문제 <b id="sNg">0</b></span></div>
   <div class="tools">
@@ -80,6 +82,7 @@ function stats() {
   sDone.textContent = done; sOk.textContent = ok; sAll.textContent = D.qs.length;
   sRate.textContent = done ? Math.round(ok * 100 / done) + '%' : '-';
   sNg.textContent = st.miss.length;
+  try { localStorage.setItem('knou-quiz-sum:' + D.course, JSON.stringify({ done, ok, total: D.qs.length })); } catch (e) {}   // 과목 목록용 요약
 }
 function paint(card, q) {
   const c = st.a[q.no], btns = card.querySelectorAll('.ch'), res = card.querySelector('.res');

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>방통대 컴퓨터과학과 3학년 2학기 예상문제</title>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --ok:#2f855a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --ok:#5fc48a; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }
+main { max-width:820px; margin:0 auto; padding:28px 16px 60px; }
+h1 { font-size:22px; margin:0 0 4px; }
+.lead { color:var(--muted); margin:0 0 20px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
+.card { display:flex; flex-direction:column; gap:2px; padding:16px; border-radius:12px; text-decoration:none;
+        color:var(--text); background:var(--card); border:1px solid var(--line); }
+.card:hover { border-color:var(--accent); }
+.name { font-size:18px; font-weight:700; }
+.meta { font-size:14px; color:var(--muted); }
+.prog { font-size:14px; color:var(--muted); margin-top:6px; }
+.prog.on { color:var(--ok); }
+.note { font-size:13px; color:var(--muted); margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+<h1>방통대 컴퓨터과학과 3학년 2학기</h1>
+<p class="lead">기말시험 예상문제 · 과목을 고르세요</p>
+<div class="grid">
+<a class="card" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/" data-c="머신러닝"><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/" data-c="딥러닝"><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/" data-c="AI리터러시"><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/" data-c="JSP프로그래밍"><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/" data-c="컴퓨터구조"><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<a class="card" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/" data-c="클라우드 컴퓨팅"><span class="name">클라우드 컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+</div>
+<p class="note">보기를 누르면 바로 채점되고 해설이 나옵니다. 푼 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
+</main>
+<script>
+document.querySelectorAll('.card').forEach(a => {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('knou-quiz-sum:' + a.dataset.c)); } catch (e) {}
+  if (s && s.done) {
+    const p = a.querySelector('.prog');
+    p.textContent = '푼 문제 ' + s.done + ' / ' + s.total + ' · 맞힘 ' + s.ok + ' (' + Math.round(s.ok * 100 / s.done) + '%)';
+    p.className = 'prog on';
+  }
+});
+</script>
+</body>
+</html>
