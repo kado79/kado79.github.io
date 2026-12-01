@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>방통대 컴퓨터과학과 예상문제</title>
 <style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --ok:#2f855a; --ng:#c53030; }
+:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --ok:#2f855a; --ng:#c53030; --star:#d69e2e; --onacc:#fff; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --ok:#5fc48a; --ng:#ff7b7b; }
+  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --ok:#5fc48a; --ng:#ff7b7b; --star:#f6c343; --onacc:#0d1b2e; }
 }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
@@ -28,14 +28,28 @@ h1 { font-size:22px; margin:0 0 4px; }
 .login button:disabled { opacity:.6; cursor:default; }
 .err { color:var(--ng); font-size:14px; min-height:1.4em; margin:8px 0 0; }
 .hint { color:var(--muted); font-size:13px; margin:10px 0 0; }
-.me { display:flex; align-items:center; gap:10px; margin:0 0 16px; color:var(--muted); font-size:14px; }
+.me { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 16px; color:var(--muted); font-size:14px; }
 .me b { color:var(--text); }
 .me button { font:inherit; font-size:13px; padding:3px 10px; border-radius:14px; border:1px solid var(--line);
              background:var(--card); color:var(--text); cursor:pointer; }
+.tabs { display:inline-flex; }
+.me .tabs button { padding:3px 10px; border-radius:0; }
+.me .tabs button:first-child { border-radius:14px 0 0 14px; }
+.me .tabs button:last-child { border-radius:0 14px 14px 0; border-left:none; }
+.me .tabs button.on { background:var(--accent); border-color:var(--accent); color:var(--onacc); font-weight:600; }
 .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
-.card { display:flex; flex-direction:column; border-radius:12px; background:var(--card); border:1px solid var(--line); }
+.card { position:relative; display:flex; flex-direction:column; border-radius:12px; background:var(--card); border:1px solid var(--line); }
+.card[hidden] { display:none; }
 .card:hover { border-color:var(--accent); }
 .card .main { display:flex; flex-direction:column; gap:2px; padding:16px 16px 10px; text-decoration:none; color:var(--text); }
+.card .term { padding-right:40px; min-height:1.5em; }   /* 별은 학년·학기 줄 오른쪽에 둔다. 과목 이름은 폭을 다 쓴다 */
+.star { position:absolute; top:4px; right:4px; width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+        padding:0; border:none; border-radius:50%; background:none; color:var(--muted); cursor:pointer; }
+.star:hover { background:var(--bg); }
+.star.on { color:var(--star); }
+.star path { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; }
+.star.on path { fill:currentColor; }
+.nofav { color:var(--muted); font-size:14px; background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:18px 16px; margin:0 0 12px; }
 .links { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 14px; }
 .links a { font-size:13px; padding:4px 11px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
            color:var(--accent); background:var(--bg); }
@@ -61,19 +75,20 @@ h1 { font-size:22px; margin:0 0 4px; }
   <p class="hint">처음 들어오면 학번과 이름이 함께 등록됩니다. 다음부터 같은 학번·이름으로 들어오면 어느 기기에서든 이어서 풀 수 있습니다.</p>
 </form>
 <section id="app" hidden>
-  <p class="me"><b id="who"></b><button id="out" type="button">나가기</button><span id="msg"></span></p>
+  <p class="me"><b id="who"></b><span class="tabs"><button id="fAll" type="button" class="on">전체</button><button id="fFav" type="button">즐겨찾기</button></span><button id="out" type="button">나가기</button><span id="msg"></span></p>
+  <p class="nofav" id="nofav" hidden>즐겨찾기한 과목이 없습니다. 과목 박스 오른쪽 위의 별을 누르면 여기에 모입니다.</p>
   <div class="grid">
-<div class="card" data-c="AI리터러시"><a class="main" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/"><span class="term">1학년2학기</span><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/">문제 풀기</a><a href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="C프로그래밍"><a class="main" href="C%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/"><span class="term">1학년2학기</span><span class="name">C프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="C%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/">문제 풀기</a><a href="C%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="프로그래밍언어론"><a class="main" href="%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%EC%96%B8%EC%96%B4%EB%A1%A0/"><span class="term">2학년2학기</span><span class="name">프로그래밍언어론</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%EC%96%B8%EC%96%B4%EB%A1%A0/">문제 풀기</a><a href="%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%EC%96%B8%EC%96%B4%EB%A1%A0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="오픈소스 기반 데이터분석"><a class="main" href="%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EA%B8%B0%EB%B0%98%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="term">2학년2학기</span><span class="name">오픈소스기반데이터분석</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EA%B8%B0%EB%B0%98%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/">문제 풀기</a><a href="%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EA%B8%B0%EB%B0%98%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="자료구조"><a class="main" href="%EC%9E%90%EB%A3%8C%EA%B5%AC%EC%A1%B0/"><span class="term">2학년2학기</span><span class="name">자료구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EC%9E%90%EB%A3%8C%EA%B5%AC%EC%A1%B0/">문제 풀기</a><a href="%EC%9E%90%EB%A3%8C%EA%B5%AC%EC%A1%B0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="머신러닝"><a class="main" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="term">3학년2학기</span><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/">문제 풀기</a><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></div></div>
-<div class="card" data-c="JSP프로그래밍"><a class="main" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/"><span class="term">3학년2학기</span><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/">문제 풀기</a><a href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="컴퓨터구조"><a class="main" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/"><span class="term">3학년2학기</span><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/">문제 풀기</a><a href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="UNIX시스템"><a class="main" href="UNIX%EC%8B%9C%EC%8A%A4%ED%85%9C/"><span class="term">3학년2학기</span><span class="name">UNIX시스템</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="UNIX%EC%8B%9C%EC%8A%A4%ED%85%9C/">문제 풀기</a><a href="UNIX%EC%8B%9C%EC%8A%A4%ED%85%9C/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
-<div class="card" data-c="딥러닝"><a class="main" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/"><span class="term">4학년2학기</span><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/">문제 풀기</a><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></div></div>
-<div class="card" data-c="클라우드 컴퓨팅"><a class="main" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/"><span class="term">4학년2학기</span><span class="name">클라우드컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/">문제 풀기</a><a href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="AI리터러시"><a class="main" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/"><span class="term">1학년2학기</span><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="AI리터러시 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/">문제 풀기</a><a href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="C프로그래밍"><a class="main" href="C%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/"><span class="term">1학년2학기</span><span class="name">C프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="C프로그래밍 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="C%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/">문제 풀기</a><a href="C%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="프로그래밍언어론"><a class="main" href="%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%EC%96%B8%EC%96%B4%EB%A1%A0/"><span class="term">2학년2학기</span><span class="name">프로그래밍언어론</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="프로그래밍언어론 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%EC%96%B8%EC%96%B4%EB%A1%A0/">문제 풀기</a><a href="%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%EC%96%B8%EC%96%B4%EB%A1%A0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="오픈소스 기반 데이터분석"><a class="main" href="%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EA%B8%B0%EB%B0%98%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/"><span class="term">2학년2학기</span><span class="name">오픈소스기반데이터분석</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="오픈소스기반데이터분석 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EA%B8%B0%EB%B0%98%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/">문제 풀기</a><a href="%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4%20%EA%B8%B0%EB%B0%98%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EB%B6%84%EC%84%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="자료구조"><a class="main" href="%EC%9E%90%EB%A3%8C%EA%B5%AC%EC%A1%B0/"><span class="term">2학년2학기</span><span class="name">자료구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="자료구조 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%EC%9E%90%EB%A3%8C%EA%B5%AC%EC%A1%B0/">문제 풀기</a><a href="%EC%9E%90%EB%A3%8C%EA%B5%AC%EC%A1%B0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="머신러닝"><a class="main" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="term">3학년2학기</span><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="머신러닝 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/">문제 풀기</a><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></div></div>
+<div class="card" data-c="JSP프로그래밍"><a class="main" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/"><span class="term">3학년2학기</span><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="JSP프로그래밍 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/">문제 풀기</a><a href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="컴퓨터구조"><a class="main" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/"><span class="term">3학년2학기</span><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="컴퓨터구조 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/">문제 풀기</a><a href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="UNIX시스템"><a class="main" href="UNIX%EC%8B%9C%EC%8A%A4%ED%85%9C/"><span class="term">3학년2학기</span><span class="name">UNIX시스템</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="UNIX시스템 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="UNIX%EC%8B%9C%EC%8A%A4%ED%85%9C/">문제 풀기</a><a href="UNIX%EC%8B%9C%EC%8A%A4%ED%85%9C/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="딥러닝"><a class="main" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/"><span class="term">4학년2학기</span><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="딥러닝 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/">문제 풀기</a><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></div></div>
+<div class="card" data-c="클라우드 컴퓨팅"><a class="main" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/"><span class="term">4학년2학기</span><span class="name">클라우드컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><button class="star" type="button" aria-pressed="false" aria-label="클라우드컴퓨팅 즐겨찾기" title="즐겨찾기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L2.9 9.4l6.3-.9z"/></svg></button><div class="links"><a href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/">문제 풀기</a><a href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
   </div>
   <p class="note">과목을 고르세요. 보기를 누르면 바로 채점되고 해설이 나옵니다.</p>
 </section>
@@ -83,8 +98,8 @@ const API = "https://script.google.com/macros/s/AKfycbzw8wv-B_8EbgPOqjRD5FI-TqBx
 let user = null;
 try { user = JSON.parse(localStorage.getItem('knou-user')); } catch (e) {}
 if (user && !(user.id && user.name)) user = null;   // 학번·이름이 다 있어야 들어간다
-async function call(body) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+async function call(body, keepalive) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), keepalive: !!keepalive });
   const j = await r.json();
   if (!j.ok) { const e = new Error(j.error || '저장소 오류'); e.auth = !!j.auth; throw e; }
   return j;
@@ -103,16 +118,70 @@ function localSums() {
   });
   return sums;
 }
+// 즐겨찾기(사용자 요청 2026-12-01): 과목 폴더 이름 목록. 이 기기와 저장소에 함께 둬 다른 기기에서도 같게 보인다.
+// 저장소는 Apps Script 를 고치지 않으려고 기존 save·load 요청을 쓴다 — 기록 시트에 과목 이름 '즐겨찾기' 인 줄(state = {list})
+const FAV = '즐겨찾기';
+let fav = new Set(), favVer = 0, favTimer = null, favPending = false, filter = 'all';
+try { if (localStorage.getItem('knou-filter') === 'fav') filter = 'fav'; } catch (e) {}
+const favKey = () => 'knou-fav:' + user.id;
+const keepFav = () => { try { localStorage.setItem(favKey(), JSON.stringify([...fav])); } catch (e) {} };
+// 저장소가 받았다고 답하기 전까지 '안 올라감' 표시를 남긴다. 별 누르고 곧바로 다른 페이지로 가면 전송이 끊길 수 있어서,
+// 다음에 목록을 열 때 이 표시가 있으면 저장소의 옛 목록으로 덮지 않고 이 기기 것을 다시 올린다
+const dirtyKey = () => 'knou-fav-dirty:' + user.id;
+const setDirty = d => { try { if (d) localStorage.setItem(dirtyKey(), '1'); else localStorage.removeItem(dirtyKey()); } catch (e) {} };
+const isDirty = () => { try { return localStorage.getItem(dirtyKey()) === '1'; } catch (e) { return false; } };
+function paintFav() {
+  let shown = 0;
+  document.querySelectorAll('.card').forEach(a => {
+    const on = fav.has(a.dataset.c), b = a.querySelector('.star');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? '즐겨찾기 해제' : '즐겨찾기';
+    a.hidden = filter === 'fav' && !on; if (!a.hidden) shown++;
+  });
+  fAll.className = filter === 'all' ? 'on' : ''; fFav.className = filter === 'fav' ? 'on' : '';
+  fAll.setAttribute('aria-pressed', filter === 'all' ? 'true' : 'false'); fFav.setAttribute('aria-pressed', filter === 'fav' ? 'true' : 'false');
+  nofav.hidden = shown > 0;
+}
+function pushFav(keep) {   // 별을 연달아 눌러도 마지막 상태만 한 번 보낸다(0.6초 모아서)
+  favPending = false; clearTimeout(favTimer);
+  const v = favVer, u = user;
+  return call({ action: 'save', id: u.id, name: u.name, course: FAV, state: { list: [...fav] }, done: 0, ok: 0, total: 0 }, keep)
+    .then(() => { if (v === favVer && user === u) setDirty(false); })
+    .catch(() => { if (!keep) msg.textContent = '즐겨찾기를 저장소에 올리지 못해 이 기기에만 저장했습니다'; });
+}
+function toggleFav(c) {
+  if (fav.has(c)) fav.delete(c); else fav.add(c);
+  favVer++; keepFav(); paintFav();
+  if (API) { setDirty(true); favPending = true; clearTimeout(favTimer); favTimer = setTimeout(() => pushFav(false), 600); }
+}
+function loadFav() {
+  try { fav = new Set(JSON.parse(localStorage.getItem(favKey())) || []); } catch (e) { fav = new Set(); }
+  paintFav();
+  if (!API) return;
+  if (isDirty()) { pushFav(false); return; }   // 지난번 바꾼 것이 저장소에 안 올라갔으면 이 기기 것을 올린다
+  const v = favVer, u = user;
+  call({ action: 'load', id: u.id, name: u.name, course: FAV }).then(j => {
+    if (v !== favVer || user !== u) return;   // 불러오는 사이에 별을 눌렀거나 나갔으면 지금 상태를 둔다
+    if (j.state && Array.isArray(j.state.list)) { fav = new Set(j.state.list); keepFav(); paintFav(); }
+    else if (fav.size) { setDirty(true); pushFav(false); }   // 저장소에 아직 없고 이 기기에만 있으면 올린다
+  }).catch(() => {});
+}
+function setFilter(f) { filter = f; try { localStorage.setItem('knou-filter', f); } catch (e) {} paintFav(); }
+document.querySelectorAll('.star').forEach(b => b.onclick = () => toggleFav(b.closest('.card').dataset.c));
+fAll.onclick = () => setFilter('all'); fFav.onclick = () => setFilter('fav');
+addEventListener('pagehide', () => { if (favPending && user) pushFav(true); });   // 별 누르고 바로 과목으로 넘어가도 저장
 function show(fresh) {
   login.hidden = !!user; app.hidden = !user;
   if (!user) { sid.focus(); return; }
   who.textContent = fmtId(user.id) + ' ' + user.name; msg.textContent = '';
-  paint(localSums());
+  paint(localSums()); loadFav();
   if (API && !fresh) call({ action: 'login', id: user.id, name: user.name }).then(j => paint(j.sums)).catch(e => {
     if (e.auth) { logout(); err.textContent = e.message; } else msg.textContent = '저장소에 연결하지 못해 이 기기 기록으로 보여 줍니다';
   });
 }
-function logout() { try { localStorage.removeItem('knou-user'); } catch (e) {} user = null; show(); }
+function logout() {
+  if (favPending) pushFav(false);
+  try { localStorage.removeItem('knou-user'); } catch (e) {} user = null; fav = new Set(); show();
+}
 // 학번은 앞 6자리-뒤 6자리. 두 칸으로 받고 저장소에는 12자리 숫자로 보낸다(화면에는 하이픈을 넣어 보인다)
 const fmtId = id => /^\d{12}$/.test(id) ? id.slice(0, 6) + '-' + id.slice(6) : id;
 sid.oninput = () => { sid.value = sid.value.replace(/\D/g, ''); if (sid.value.length === 6) sid2.focus(); };
