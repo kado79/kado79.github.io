@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>머신러닝 그림 용어사전</title>
+<script>   // 과목 페이지처럼 학번·이름을 넣은 사람만 본다
+let u = null; try { u = JSON.parse(localStorage.getItem('knou-user')); } catch (e) {}
+if (!(u && u.id && u.name)) location.replace('../?next=' + encodeURIComponent(location.pathname));
+</script>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --code:#eef1f5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --code:#262b34; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }
+main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+nav a { font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
+        color:var(--accent); background:var(--card); }
+nav a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+h1 { font-size:22px; line-height:1.4; margin:22px 0 10px; }
+h2 { font-size:19px; line-height:1.4; margin:32px 0 10px; padding-left:10px; border-left:4px solid var(--accent); }
+h3 { font-size:16px; margin:22px 0 6px; }
+p, li { overflow-wrap:anywhere; }
+ul, ol { padding-left:22px; }
+hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8px; background:#fff; }
+.tbl { overflow-x:auto; margin:10px 0 14px; }
+table { border-collapse:collapse; min-width:100%; font-size:14px; background:var(--card); }
+th, td { border:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
+th { background:var(--code); }
+code { font-family:Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
+pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre code { padding:0; background:none; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html" class=on>그림 용어사전</a></nav>
+<h1>머신러닝 그림 용어사전</h1>
+<p>요약집을 읽다가 막히는 용어를 그림으로 먼저 익히는 자료다. 요약집과 같은 강 순서로 정리했고, 공식은 넣지 않았다.</p>
+<ul>
+<li>큰 용어는 <strong>한 줄 뜻 → 그림 → 이름 풀이·동작·헷갈리는 짝</strong> 순서로 설명한다.</li>
+<li>강마다 끝에 있는 <strong>그 밖의 용어</strong> 표는 그림 없이 한 줄로 정리한 작은 용어다.</li>
+<li>맨 뒤 <strong>1분 복습표</strong>는 시험 직전에 용어 뜻만 빠르게 훑어보는 용도다.</li>
+</ul>
+<hr />
+<h2>0. 큰 그림 먼저</h2>
+<h3>인공지능 · 머신러닝 · 딥러닝</h3>
+<p><strong>한 줄 뜻</strong>: 셋은 크기가 다른 동심원이다. 인공지능이 가장 크고, 그 안에 머신러닝, 가장 안쪽에 딥러닝이 있다.</p>
+<p><img src="img/ai_ml_dl.png" width="483" alt="ai_ml_dl"></p>
+<ul>
+<li><strong>머신러닝</strong>: 사람이 규칙을 일일이 써 주지 않아도, 데이터를 보고 기계가 규칙을 스스로 찾아낸다.</li>
+<li><strong>딥러닝</strong>: 머신러닝 중에서 층을 깊게 쌓은 신경망(심층신경망)을 쓰는 방법이다.</li>
+<li><strong>약인공지능 / 강인공지능</strong>: 약인공지능은 지능이 있는 것처럼 행동하는 기계, 강인공지능은 실제로 사람처럼 생각하는 기계(AGI)다.</li>
+</ul>
+<h3>지도학습 · 비지도학습 · 강화학습</h3>
+<p><strong>한 줄 뜻</strong>: 정답을 주느냐(지도), 안 주느냐(비지도), 정답 대신 점수를 주느냐(강화)의 차이다.</p>
+<p><img src="img/learning_types.png" width="560" alt="learning_types"></p>
+<ul>
+<li><strong>지도학습</strong>: 문제와 정답(라벨)을 같이 보여 주며 가르친다. 분류·회귀에 쓴다.</li>
+<li><strong>비지도학습</strong>: 정답 없이 데이터만 준다. 비슷한 것끼리 묶는 군집화에 쓴다.</li>
+<li><strong>강화학습</strong>: 행동을 해 보고 잘하면 +, 못하면 − 보상을 받는다. 보상이 늦게 올 수도 있다(15강).</li>
+</ul>
+<h3>분류 · 회귀 · 군집화 · 특징추출</h3>
+<p><strong>한 줄 뜻</strong>: 머신러닝이 푸는 문제의 네 가지 종류다.</p>
+<p><img src="img/problem_types.png" width="615" alt="problem_types"></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>문제</th>
+<th>묻는 것</th>
+<th>학습 결과</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>분류</td>
+<td>어느 반인가?</td>
+<td>결정경계(반을 가르는 선)</td>
+<td>숫자 인식, 얼굴 인식</td>
+</tr>
+<tr>
+<td>회귀</td>
+<td>값이 얼마인가?</td>
+<td>회귀함수</td>
+<td>주가·판매량 예측</td>
+</tr>
+<tr>
+<td>군집화</td>
+<td>비슷한 것끼리 묶으면?</td>
+<td>서로 겹치지 않는 묶음</td>
+<td>영상 분할</td>
+</tr>
+<tr>
+<td>특징추출</td>
+<td>핵심만 남기면?</td>
+<td>변환함수</td>
+<td>얼굴 사진을 숫자 몇 개로</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1강 머신러닝 소개</h2>
+<h3>과다적합 (overfitting)</h3>
+<p><strong>한 줄 뜻</strong>: 학습 데이터를 너무 외워서, 처음 보는 데이터에서는 오히려 틀리는 현상이다.</p>
+<p><img src="img/overfit.png" width="515" alt="overfit"></p>
+<ul>
+<li><strong>비유</strong>: 기출문제 답을 통째로 외운 학생. 같은 문제는 맞히지만 숫자만 바뀌어도 못 푼다.</li>
+<li><strong>원인</strong>: 데이터에 섞인 잡음(노이즈), 너무 적은 데이터.</li>
+<li><strong>대책</strong>: 데이터를 충분히 모으기, 조기종료, 정규항, 여러 후보 모델 중 고르기. 신경망에서는 드롭아웃·데이터증대도 쓴다(11강).</li>
+<li><strong>일반화</strong>: 처음 보는 데이터에서도 잘 맞히는 능력. 머신러닝의 진짜 목표는 <strong>일반화오차</strong>(앞으로 들어올 모든 데이터에서의 오차)를 줄이는 것이다.</li>
+</ul>
+<h3>교차검증 (K-분절 교차검증)</h3>
+<p><strong>한 줄 뜻</strong>: 데이터를 K조각으로 나눠 한 조각씩 돌아가며 시험용으로 쓰고, 점수를 평균 낸다.</p>
+<p><img src="img/cv.png" width="512" alt="cv"></p>
+<ul>
+<li><strong>왜 필요한가</strong>: 일반화오차는 미래의 데이터까지 필요해서 직접 구할 수 없다. 그래서 학습에 쓰지 않은 데이터로 잰 <strong>테스트오차</strong>로 대신한다.</li>
+<li>데이터가 적을 때 모든 데이터를 한 번씩은 시험에 써 볼 수 있다는 것이 장점이다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>전처리</td>
+<td>중복·불필요한 데이터를 지우고 다루기 좋게 다듬는 일. 머신러닝 자체와는 직접 관련 없음</td>
+</tr>
+<tr>
+<td>특징추출</td>
+<td>데이터에서 핵심 정보만 뽑는 일. 계산량·메모리를 줄인다</td>
+</tr>
+<tr>
+<td>학습단계 / 추론단계</td>
+<td>학습 데이터로 규칙(함수)을 만드는 단계 / 그 규칙을 새 데이터에 적용해 판단하는 단계</td>
+</tr>
+<tr>
+<td>목적함수 · 오차함수</td>
+<td>학습이 이룰 목표를 수학으로 적은 것. 정답과 출력의 차이(오차)를 줄이는 것이 학습</td>
+</tr>
+<tr>
+<td>테스트오차(경험오차)</td>
+<td>학습에 안 쓴 데이터로 잰 오차. 일반화오차 대신 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2강 지도학습: 분류</h2>
+<h3>베이즈 분류기 (사전확률 · 사후확률)</h3>
+<p><strong>한 줄 뜻</strong>: "이 데이터가 각 반일 확률"을 계산해서, 확률이 더 큰 반으로 넣는다.</p>
+<p><img src="img/bayes.png" width="545" alt="bayes"></p>
+<ul>
+<li><strong>사전확률</strong>: 데이터를 보기 전에 원래 각 반이 차지하는 비율. (예: 학교에 파랑 반 학생이 90%)</li>
+<li><strong>우도(가능도)</strong>: 그 반이라면 이런 데이터가 나올 가능성. 그림의 종 모양 곡선이다.</li>
+<li><strong>사후확률</strong>: 데이터를 본 뒤 그 반일 확률. 사전확률과 우도를 함께 따져 구하고, 이 값이 큰 반으로 정한다.</li>
+<li><strong>그림 읽기</strong>: ①처럼 두 반의 인원이 같으면 경계가 한가운데에 있다. ②처럼 파랑 반이 훨씬 많으면 경계가 주황 쪽으로 밀려서, 같은 x 도 파랑 반이 된다.</li>
+<li><strong>확률기반 방법</strong>: 베이즈처럼 확률로 판단하는 방법. 데이터끼리의 관계로 판단하는 K-NN 은 데이터기반 방법이다.</li>
+</ul>
+<h3>K-NN (K-최근접이웃)</h3>
+<p><strong>한 줄 뜻</strong>: 새 데이터와 가장 가까운 K개 데이터를 보고, 그중 많은 쪽 반으로 정한다.</p>
+<p><img src="img/knn.png" width="319" alt="knn"></p>
+<ul>
+<li><strong>이름 풀이</strong>: K = 몇 개, Nearest Neighbor = 가장 가까운 이웃.</li>
+<li><strong>비유</strong>: 처음 온 동네에서 어느 팀 팬이 많은지 가장 가까운 집 K곳에 물어보고 다수결로 정하기.</li>
+<li><strong>순서</strong>: 모든 학습 데이터와 거리 재기 → 가장 가까운 K개 고르기 → 그 K개의 반 확인 → 다수결.</li>
+<li><strong>K 고르기</strong>: K=1이면 바로 옆 하나에 휘둘려 노이즈에 약하다(과다적합). K가 너무 크면 그냥 인원이 많은 반으로 쏠린다(사전확률에 의존). 그림처럼 K에 따라 답이 바뀔 수 있다.</li>
+<li><strong>설계할 것 2가지</strong>: 알맞은 K값, 거리를 재는 방법(거리함수).</li>
+<li><strong>베이즈와 비교</strong>: 베이즈는 분포 모양을 가정해 평균·표준편차만 기억하므로 가볍다. K-NN은 가정 없이 데이터를 전부 저장하고 매번 거리를 재서 무겁지만, 복잡한 경계에 유리하다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>결정경계 · 판별함수</td>
+<td>반을 가르는 경계선과 그 기준이 되는 함수</td>
+</tr>
+<tr>
+<td>우도비검정(LRT)</td>
+<td>두 반에서 x가 나올 가능성의 비율로 판정하는 방법</td>
+</tr>
+<tr>
+<td>최소거리분류기</td>
+<td>각 반의 평균(중심)과 거리가 가장 가까운 반으로 정함. 분포가 동그랄 때</td>
+</tr>
+<tr>
+<td>마할라노비스거리</td>
+<td>분포가 타원 모양일 때 그 모양을 반영해서 재는 거리</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>3강 지도학습: 회귀</h2>
+<h3>선형회귀 · 잔차</h3>
+<p><strong>한 줄 뜻</strong>: 점들 사이를 가장 잘 지나는 직선을 찾아 값을 예측한다.</p>
+<p><img src="img/linreg.png" width="371" alt="linreg"></p>
+<ul>
+<li><strong>회귀</strong>: 입력과 출력의 관계를 찾아 연속적인 값(점수, 가격)을 예측하는 지도학습이다. "회귀"는 데이터의 경향을 평균 쪽으로 되돌린다는 뜻이다.</li>
+<li><strong>잔차</strong>: 실제 값과 직선이 예측한 값의 차이(그림의 빨간 점선). 좋은 직선일수록 잔차가 작다.</li>
+<li><strong>왜 제곱해서 더하나</strong>: 잔차를 그냥 더하면 위(+)와 아래(−)가 서로 지워진다. 그래서 제곱해서 더한 값(평균제곱오차, MSE)이 가장 작은 직선을 고른다. 이 방법이 <strong>최소자승법(최소제곱법)</strong>이다.</li>
+<li><strong>보간법과 비교</strong>: 보간법은 모든 점을 정확히 지나 오차가 0이지만 곡선이 복잡하다. 회귀는 오차가 조금 있어도 전체 흐름을 보여 준다.</li>
+</ul>
+<h3>로지스틱회귀</h3>
+<p><strong>한 줄 뜻</strong>: 이름은 회귀지만, 결과를 0~1 사이 확률로 바꿔서 <strong>분류</strong>에 쓴다.</p>
+<p><img src="img/logistic.png" width="398" alt="logistic"></p>
+<ul>
+<li><strong>로지스틱함수</strong>: 어떤 값이 들어와도 0과 1 사이로 바꾸는 S자 곡선. 그 출력을 "그 반일 확률(사후확률)"로 본다.</li>
+<li><strong>오즈비</strong>: 한 반일 확률 ÷ 다른 반일 확률. <strong>로짓함수</strong>는 오즈비에 로그를 씌운 것이다.</li>
+<li><strong>학습 방법</strong>: 최대우도추정법으로 매개변수를 정한다. 식이 복잡해 한 번에 못 풀고 반복 계산(수치적 최적화)으로 찾는다. 선형회귀는 데이터에서 바로 계산한다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MSE / RMSE</td>
+<td>잔차를 제곱해 평균 낸 값 / 거기에 제곱근을 씌운 값. 예측 성능 평가에 씀</td>
+</tr>
+<tr>
+<td>다변량 선형회귀</td>
+<td>입력이 여러 개인 선형회귀. 직선 대신 평면(초평면)을 찾는다</td>
+</tr>
+<tr>
+<td>시계열예측</td>
+<td>시간 순서 데이터로 미래 값을 예측(주가·환율·판매량). 회귀의 대표 응용</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>4강 비지도학습: 군집화</h2>
+<h3>K-평균 군집화 (K-means)</h3>
+<p><strong>한 줄 뜻</strong>: 대표점 K개를 정해 놓고, "가까운 대표점 편으로 나누기 → 대표점을 가운데로 옮기기"를 반복한다.</p>
+<p><img src="img/kmeans.png" width="563" alt="kmeans"></p>
+<ul>
+<li><strong>이름 풀이</strong>: K = 묶음 개수(미리 정함), 평균(means) = 대표점이 각 묶음의 평균 위치라는 뜻.</li>
+<li><strong>순서</strong>: 초기화(대표점 K개 아무 데나) → 그룹 나누기 → 대표점 수정 → 더 바뀌지 않을 때까지 반복.</li>
+<li><strong>한계</strong>: 처음 대표점을 어디 찍느냐에 따라 결과가 달라진다(초기값 의존성). 반복할수록 좋아지긴 하지만 최고의 답이 아니라 근처의 괜찮은 답(지역 극소점)에서 멈출 수 있다.</li>
+<li><strong>분류와 차이</strong>: 분류는 정답(반 이름)이 있는 지도학습, 군집화는 정답 없이 묶는 비지도학습이다.</li>
+</ul>
+<h3>계층적 군집화 · 덴드로그램</h3>
+<p><strong>한 줄 뜻</strong>: 가까운 것끼리 차례로 합쳐 나무 모양 계층을 만들고, 원하는 높이에서 잘라 묶음을 정한다.</p>
+<p><img src="img/dendro.png" width="515" alt="dendro"></p>
+<ul>
+<li><strong>병합적 방법</strong>: 데이터 하나하나가 묶음인 상태에서 가까운 것끼리 합쳐 올라간다(아래에서 위로, bottom-up). 주로 이것을 쓴다.</li>
+<li><strong>분할적 방법</strong>: 전체를 한 묶음으로 두고 쪼개 내려간다(위에서 아래로, top-down). 경우의 수가 너무 많아 잘 안 쓴다.</li>
+<li><strong>덴드로그램</strong>: 합쳐진 순서와 거리를 보여 주는 나무 그림. 묶음 수가 오래 유지되는 높이에서 자르는 것이 보통이다.</li>
+<li><strong>K-평균과 차이</strong>: K-평균은 K를 미리 정해야 하고, 계층적 군집화는 다 그린 뒤 자를 위치로 묶음 수를 정한다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>최단연결법</td>
+<td>두 묶음에서 가장 가까운 점끼리의 거리. 동떨어진 묶음 찾기에 좋음</td>
+</tr>
+<tr>
+<td>최장연결법</td>
+<td>가장 먼 점끼리의 거리. 똘똘 뭉친 묶음을 만든다</td>
+</tr>
+<tr>
+<td>중심연결법</td>
+<td>두 묶음 중심 사이 거리. 튀는 값(특이값)에 강함</td>
+</tr>
+<tr>
+<td>평균연결법</td>
+<td>모든 점 쌍의 평균 거리. 퍼짐이 작은 묶음을 만든다</td>
+</tr>
+<tr>
+<td>Ward's 방법</td>
+<td>합쳤을 때 퍼짐이 가장 적게 늘어나는 쪽으로 합침. 비슷한 크기 묶음</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5강 특징추출</h2>
+<h3>차원의 저주</h3>
+<p><strong>한 줄 뜻</strong>: 특징(차원)이 너무 많으면 데이터가 넓은 공간에 흩어져서 오히려 성능이 떨어진다.</p>
+<p><img src="img/curse.png" width="498" alt="curse"></p>
+<ul>
+<li>그래서 특징 수를 줄이는 <strong>차원 축소</strong>가 필요하다. 5강의 PCA와 LDA가 대표 방법이다.</li>
+<li><strong>부분공간분석</strong>: 차원의 저주를 피하려고 데이터를 더 낮은 차원으로 옮겨(선형변환) 분석하는 것.</li>
+</ul>
+<h3>PCA (주성분분석)</h3>
+<p><strong>한 줄 뜻</strong>: 데이터가 가장 넓게 퍼진 방향을 찾아, 그 방향으로 눌러 담아 차원을 줄인다.</p>
+<p><img src="img/pca.png" width="531" alt="pca"></p>
+<ul>
+<li><strong>이름 풀이</strong>: Principal Component Analysis. 주성분 = 데이터를 가장 잘 설명하는 주된 방향.</li>
+<li><strong>왜 넓게 퍼진 방향인가</strong>: 넓게 퍼진 방향일수록 데이터끼리의 차이(정보)가 많이 남는다.</li>
+<li><strong>비지도학습</strong>: 데이터가 어느 반인지(클래스 정보)를 쓰지 않는다.</li>
+<li><strong>문제점</strong>: 직선(선형) 방향만 보니 휘어진 구조는 못 담고, 반 정보를 안 써서 분류에 중요한 차이가 사라질 수 있다. 이 약점 때문에 LDA가 필요하다.</li>
+<li><strong>Eigenface</strong>: 얼굴 사진에 PCA를 적용해 얻은 방향들을 다시 얼굴 그림으로 보여 준 것.</li>
+</ul>
+<h3>LDA (선형판별분석)</h3>
+<p><strong>한 줄 뜻</strong>: 반 정보를 이용해, 반끼리 가장 잘 갈라지는 방향으로 차원을 줄인다.</p>
+<p><img src="img/lda.png" width="565" alt="lda"></p>
+<ul>
+<li><strong>이름 풀이</strong>: Linear Discriminant Analysis. 판별 = 반을 가려낸다는 뜻.</li>
+<li><strong>기준</strong>: 같은 반 안의 퍼짐(클래스내 산점)은 작게, 반과 반 사이 거리(클래스간 산점)는 크게.</li>
+<li><strong>지도학습</strong>: 반 정보를 쓴다. PCA와 가장 큰 차이다.</li>
+<li><strong>차원 제한</strong>: 반이 M개면 줄인 특징은 최대 M−1개다.</li>
+<li><strong>작은 표본집합 문제</strong>: 데이터 수가 특징 수보다 적으면 LDA가 잘 안 된다. 먼저 PCA로 줄이고 LDA를 적용한다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기저벡터</td>
+<td>데이터를 눌러 담을(사영할) 방향</td>
+</tr>
+<tr>
+<td>수작업 특징추출 / 표현학습</td>
+<td>사람이 특징을 설계 / 모델(신경망)이 특징을 스스로 학습(예: DeepFace)</td>
+</tr>
+<tr>
+<td>거리기반 차원축소</td>
+<td>데이터 사이 거리를 유지하며 줄이는 방법. 새 데이터에는 못 쓰고 주로 그림으로 보기(시각화)용</td>
+</tr>
+<tr>
+<td>MDS · t-SNE · Isomap</td>
+<td>거리기반 방법 셋. 각각 보통 직선거리 / 확률로 본 닮은 정도 / 그래프 위 최단 경로(측지거리)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>6강 앙상블학습</h2>
+<h3>앙상블학습 · 배깅 · 보팅</h3>
+<p><strong>한 줄 뜻</strong>: 간단한 학습기 여러 개의 답을 모아 투표하면 하나보다 낫다.</p>
+<p><img src="img/bagging.png" width="571" alt="bagging"></p>
+<ul>
+<li><strong>앙상블</strong>: "합주"라는 뜻. 여러 학습기를 합쳐 성능을 높이는 방법 전체를 말한다.</li>
+<li><strong>배깅(bagging)</strong>: bootstrap aggregating 의 줄임말. 원래 데이터에서 <strong>복원추출</strong>(뽑은 것을 다시 넣고 또 뽑기)로 데이터 세트를 여러 개 만들어 학습기를 따로 학습시킨다.</li>
+<li><strong>배깅에 어울리는 모델</strong>: 데이터가 조금만 바뀌어도 결과가 크게 바뀌는 민감한 모델(K-NN, 다층퍼셉트론).</li>
+<li><strong>보팅(투표)</strong>: 여러 학습기의 결과를 같은 비중으로 합친다. 0/1로 표를 세면 하드보팅, 확률 같은 점수로 합치면 소프트보팅이다.</li>
+<li><strong>효과</strong>: 학습기끼리 실수가 서로 겹치지 않으면, 합칠수록 오차가 줄어든다.</li>
+</ul>
+<h3>부스팅 · AdaBoost</h3>
+<p><strong>한 줄 뜻</strong>: 학습기를 한 줄로 세워, 앞 학습기가 틀린 문제를 다음 학습기가 더 열심히 배우게 한다.</p>
+<p><img src="img/boosting.png" width="556" alt="boosting"></p>
+<ul>
+<li><strong>배깅과 차이</strong>: 배깅은 따로따로 동시에(병렬) 학습해 똑같이 투표하고, 부스팅은 차례대로(순차) 학습해 앞의 약점을 보완한다.</li>
+<li><strong>AdaBoost</strong>: 같은 데이터를 계속 쓰면서 틀린 데이터의 무게(가중치)를 키운다. 마지막에는 잘하는 학습기에 큰 비중을 주는 가중 투표로 합친다.</li>
+<li><strong>조건</strong>: 각 학습기의 오분류율이 0.5보다 작아야(동전 던지기보다는 나아야) 합칠수록 오차가 줄어든다. 두 반을 가르는 문제(이진분류)에 잘 맞는다.</li>
+<li>최초의 부스팅은 학습기마다 다른 데이터를 쓰는 필터링 방식이라 데이터가 아주 많이 필요했고, 그래서 AdaBoost가 나왔다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>학습기 차별화 3가지</td>
+<td>알고리즘을 다르게 / 설정값(파라미터)을 다르게 / 학습 데이터를 다르게</td>
+</tr>
+<tr>
+<td>병렬적 결합 / 순차적 결합</td>
+<td>한 번에 모두 합침(배깅+보팅) / 단계별로 합침(부스팅, 캐스케이딩)</td>
+</tr>
+<tr>
+<td>평균법</td>
+<td>숫자 출력을 평균 내서 합침(함수근사·회귀용)</td>
+</tr>
+<tr>
+<td>캐스케이딩</td>
+<td>앞 학습기가 확신하면 바로 답하고, 아니면 다음 학습기로 넘김</td>
+</tr>
+<tr>
+<td>전문가혼합</td>
+<td>입력에 따라 학습기마다 비중을 다르게 주는 합침</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>7강 결정트리와 랜덤포레스트</h2>
+<h3>결정트리 (decision tree)</h3>
+<p><strong>한 줄 뜻</strong>: 스무고개처럼 예/아니오 질문을 이어 가며 답을 찾는 나무 모양 모델이다.</p>
+<p><img src="img/dtree.png" width="512" alt="dtree"></p>
+<ul>
+<li><strong>구성</strong>: 뿌리(루트) 노드와 중간 노드는 질문(속성), 가지는 답(속성값), 맨 끝 잎(리프) 노드는 최종 결과다.</li>
+<li><strong>장점</strong>: 어떤 질문으로 그 답이 나왔는지 눈에 보여 결과를 설명할 수 있다(설명 능력). 학습도 빠르다.</li>
+<li><strong>약점</strong>: 나무가 깊어지면 데이터의 잡음까지 외운다(과다적합).</li>
+<li><strong>대책</strong>: <strong>조기종료</strong>(나무가 너무 깊어지기 전에 멈춤, 간단한 방법), <strong>가지치기</strong>(다 키운 뒤 필요 없는 가지를 잘라냄, 발전된 방법).</li>
+<li><strong>규칙 기반과 차이</strong>: 규칙 기반은 사람이 IF~THEN 규칙을 쓰고, 결정트리는 데이터로 질문을 자동으로 만든다.</li>
+</ul>
+<h3>불순도 (지니 불순도 · 정보이득)</h3>
+<p><strong>한 줄 뜻</strong>: 한 상자에 여러 반이 얼마나 섞여 있는지 재는 값이다. 질문은 나눈 뒤 상자가 순수해지는 것을 고른다.</p>
+<p><img src="img/impurity.png" width="512" alt="impurity"></p>
+<ul>
+<li><strong>지니 불순도</strong>: 섞일수록 커지고, 한 반만 남으면 0이다. 모든 잎의 불순도가 0이면 학습이 끝난다.</li>
+<li><strong>지니 평가지수</strong>: 나눈 뒤 생기는 자식 상자들의 불순도를 데이터 수 비율로 합친 값. <strong>낮은</strong> 질문을 고른다.</li>
+<li><strong>정보이득</strong>: 나누기 전과 후의 혼잡도(엔트로피) 차이. <strong>높은</strong> 질문을 고른다. 분류에 쓴다.</li>
+<li><strong>분산 감소량</strong>: 회귀(값 예측) 나무에서 쓰는 기준. <strong>Chi-square</strong>는 부모와 자식 상자의 차이가 통계적으로 의미 있는지 보는 기준이다.</li>
+</ul>
+<h3>랜덤포레스트</h3>
+<p><strong>한 줄 뜻</strong>: 결정트리 여러 그루를 따로 키워 투표시키는 숲이다.</p>
+<p><img src="img/rforest.png" width="571" alt="rforest"></p>
+<ul>
+<li><strong>이름 풀이</strong>: 랜덤 = 나무마다 복원추출로 무작위로 뽑은 다른 데이터를 쓴다(배깅). 포레스트 = 나무 여러 그루를 합친다.</li>
+<li><strong>합치는 법</strong>: 분류는 투표(보팅), 회귀는 나무들 출력의 평균.</li>
+<li><strong>효과</strong>: 나무 하나는 과다적합되기 쉽지만, 여러 그루를 합치면 새 데이터에서 더 잘 맞힌다(일반화 성능 향상).</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CART</td>
+<td>결정트리를 회귀(값 예측)까지 할 수 있게 확장한 것</td>
+</tr>
+<tr>
+<td>회귀 결정트리</td>
+<td>나누는 기준은 제곱오차, 잎의 출력은 그 잎 데이터 값들의 평균</td>
+</tr>
+<tr>
+<td>엔트로피</td>
+<td>혼잡도. 여러 반이 고르게 섞일수록 크다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>8강 SVM과 커널법</h2>
+<h3>SVM (서포트벡터머신) · 마진 · 서포트벡터</h3>
+<p><strong>한 줄 뜻</strong>: 두 반 사이에 "빈 길"을 내되, 그 길의 폭(마진)이 가장 넓어지는 경계선을 고른다.</p>
+<p><img src="img/svm.png" width="522" alt="svm"></p>
+<ul>
+<li><strong>왜 넓은 길인가</strong>: 학습 데이터를 다 맞히는 선은 여러 개다. 그중 양쪽 반에서 가장 멀리 떨어진 선이 새 데이터에도 가장 안전하다(일반화오차가 작다). 그래서 <strong>최대마진분류기</strong>라고 부른다.</li>
+<li><strong>마진</strong>: 경계선에서 가장 가까운 데이터까지의 거리(길 폭).</li>
+<li><strong>서포트벡터</strong>: 경계선에 가장 가까운 데이터(길 가장자리에 걸친 점). 경계는 이 점들만으로 정해진다. 멀리 있는 데이터는 영향이 없어서 저장할 것과 계산량이 크게 준다.</li>
+<li><strong>슬랙변수</strong>: 직선으로 완전히 나눌 수 없을 때 몇 개가 길 안이나 반대편으로 넘어가는 것을 허용하는 장치. 값이 클수록 심하게 틀린 것까지 허용한다.</li>
+</ul>
+<h3>커널법 (커널 트릭)</h3>
+<p><strong>한 줄 뜻</strong>: 직선으로 못 가르는 데이터를 높은 차원으로 올리면 갈라진다. 커널법은 실제로 올리지 않고 그 효과만 얻는 계산 요령이다.</p>
+<p><img src="img/kernel.png" width="531" alt="kernel"></p>
+<ul>
+<li><strong>고차원 매핑</strong>: 그림처럼 새 축을 하나 만들어 올리면 선 하나로 갈린다. 다만 실제로 올리면 계산량이 크게 는다.</li>
+<li><strong>커널함수</strong>: 두 데이터가 얼마나 닮았는지(내적)를 바로 계산해 주는 함수. 이것만 있으면 고차원으로 직접 바꾸지 않아도 된다.</li>
+<li><strong>커널 종류</strong>: 선형, 다항식, 시그모이드, 가우시안. 커널 안에서 사용자가 정하는 값을 <strong>하이퍼파라미터</strong>라고 한다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>선형분류기</td>
+<td>직선(초평면)으로 가르는 분류기. 단순해서 성능은 떨어지지만 과다적합이 적다</td>
+</tr>
+<tr>
+<td>1대나머지 방법</td>
+<td>반 수만큼 SVM을 만듦(내 반 vs 나머지). 흔히 쓰지만 애매한 영역·데이터 불균형 문제</td>
+</tr>
+<tr>
+<td>1대1 방법</td>
+<td>반 두 개씩 짝마다 SVM을 만들고 투표. 계산이 많다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>9강 신경망 개요, 다층퍼셉트론</h2>
+<h3>인공 뉴런 (가중치 · 바이어스 · 활성화함수)</h3>
+<p><strong>한 줄 뜻</strong>: 여러 입력에 중요도(가중치)를 곱해 모두 더하고, 그 합이 기준을 넘으면 신호를 내보내는 계산 단위다.</p>
+<p><img src="img/neuron.png" width="527" alt="neuron"></p>
+<ul>
+<li><strong>가중치</strong>: 입력마다 얼마나 중요한지 나타내는 숫자. 진짜 뇌세포의 시냅스(연결 세기)에 해당하고, 학습으로 정해진다.</li>
+<li><strong>바이어스</strong>: 뉴런이 얼마나 쉽게 켜지는지 기준을 조정하는 값.</li>
+<li><strong>활성화함수</strong>: 더한 값을 실제 출력으로 바꾸는 함수. 뉴런의 성격을 정한다.</li>
+<li><strong>뇌세포와 짝</strong>: 수상돌기 = 입력, 시냅스 = 가중치, 세포체 = 계산, 축색 = 출력.</li>
+<li><strong>인공신경망 3요소</strong>: 뉴런, 뉴런을 잇는 구조, 가중치를 고치는 학습 알고리즘.</li>
+</ul>
+<h3>활성화함수 종류</h3>
+<p><strong>한 줄 뜻</strong>: 뉴런이 입력 합을 어떤 모양으로 출력할지 정하는 함수다.</p>
+<p><img src="img/activations.png" width="606" alt="activations"></p>
+<ul>
+<li><strong>계단 함수</strong>: 기준을 넘으면 1, 아니면 0. 초기 뉴런(M-P 뉴런, 퍼셉트론)이 썼다.</li>
+<li><strong>시그모이드</strong>: 0~1 사이로 부드럽게 바꾼다. <strong>tanh(하이퍼탄젠트)</strong>: −1~1 사이.</li>
+<li><strong>ReLU</strong>: 음수는 0, 양수는 그대로 내보낸다. 딥러닝에서 기울기소멸을 줄여 많이 쓴다(11강).</li>
+<li>그 밖에 부호 함수, 선형 함수도 있다.</li>
+</ul>
+<h3>퍼셉트론과 XOR 문제</h3>
+<p><strong>한 줄 뜻</strong>: 퍼셉트론은 뉴런 하나로 된 최초의 신경망인데, 직선 하나로만 가를 수 있어서 XOR을 못 푼다.</p>
+<p><img src="img/xor.png" width="574" alt="xor"></p>
+<ul>
+<li><strong>퍼셉트론</strong>: 1958년 Rosenblatt가 만든 최초의 신경망 모델. 층이 하나(단층)이고, 정답을 보며 배우는 지도학습으로 패턴을 분류한다.</li>
+<li><strong>M-P 뉴런</strong>: 1943년 McCulloch와 Pitts가 만든 첫 뉴런 모델. 계단 함수를 쓴다.</li>
+<li><strong>XOR 문제</strong>: 두 입력이 서로 다를 때만 1인 문제. 그림처럼 같은 색끼리 직선 하나로는 모을 수 없다. 이것이 퍼셉트론의 한계다.</li>
+<li><strong>해결</strong>: 직선 두 개를 합치면 풀린다. 그 역할을 하는 것이 은닉층이 있는 다층퍼셉트론이다.</li>
+</ul>
+<h3>다층퍼셉트론 (MLP)</h3>
+<p><strong>한 줄 뜻</strong>: 입력층과 출력층 사이에 숨은 층(은닉층)을 넣은 신경망이다.</p>
+<p><img src="img/mlp.png" width="498" alt="mlp"></p>
+<ul>
+<li><strong>특징 3가지</strong>: 은닉층이 하나 이상, 비선형 활성화함수 사용, 오류역전파로 학습(10강).</li>
+<li><strong>표현 능력</strong>: 은닉층이 하나만 있어도 어떤 연속함수든 원하는 만큼 비슷하게 표현할 수 있다. 그래서 이제 문제는 "표현"이 아니라 "학습"이다.</li>
+<li><strong>전방향(피드포워드) 신경망</strong>: 정보가 입력 → 출력 한 방향으로만 흐르는 신경망. 되돌아가는 연결이 있으면 순환(회귀) 신경망이다(12강 RNN).</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>신경망</td>
+<td>생물의 신경회로를 흉내 낸 수학 함수</td>
+</tr>
+<tr>
+<td>신경망의 능력 3가지</td>
+<td>표현 능력, 학습 능력, 일반화 능력</td>
+</tr>
+<tr>
+<td>부울논리 접근 / 뇌 계산모형 접근</td>
+<td>사람이 규칙을 적는 방식(Deep Blue) / 신경망 방식(퍼셉트론, 딥러닝)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>10강 다층퍼셉트론의 학습</h2>
+<h3>기울기강하 · 학습률</h3>
+<p><strong>한 줄 뜻</strong>: 오차가 줄어드는 쪽(내리막)으로 가중치를 조금씩 옮기며 가장 낮은 곳을 찾는다.</p>
+<p><img src="img/gd.png" width="604" alt="gd"></p>
+<ul>
+<li><strong>비유</strong>: 눈을 가리고 산에서 내려올 때, 발밑이 기운 쪽으로 한 걸음씩 내딛는 것.</li>
+<li><strong>기울기</strong>: 지금 위치에서 오차가 어느 쪽으로 얼마나 커지는지. 그 반대 방향으로 간다.</li>
+<li><strong>학습률</strong>: 한 걸음의 크기. 너무 작으면 한참 걸리고, 너무 크면 바닥을 지나쳐 튕겨 나간다. 보통 1보다 작게 시작해 조정한다.</li>
+</ul>
+<h3>오류역전파 (backpropagation)</h3>
+<p><strong>한 줄 뜻</strong>: 출력에서 생긴 오차를 거꾸로 앞 층에 나눠 보내며, 층마다 가중치를 고친다.</p>
+<p><img src="img/backprop.png" width="527" alt="backprop"></p>
+<ul>
+<li><strong>흐름</strong>: ① 지금 가중치로 앞에서부터 계산해 출력을 낸다(전방향 계산). ② 정답과 비교해 오차를 구한다. ③ 오차를 출력층에서 은닉층 쪽으로 거꾸로 보내며 가중치를 고친다(역방향 계산).</li>
+<li>기울기강하를 다층퍼셉트론에 적용한 방법이고, 정답이 필요한 지도학습이다.</li>
+<li>다층퍼셉트론 학습 = 정답과 출력의 차이(평균제곱오차)가 가장 작아지는 가중치를 찾는 것.</li>
+</ul>
+<h3>지역극소 · 플라토</h3>
+<p><strong>한 줄 뜻</strong>: 진짜 바닥이 아닌 작은 골짜기에 갇히거나(지역극소), 평평한 곳에서 거의 안 움직이는(플라토) 학습 문제다.</p>
+<p><img src="img/local_min.png" width="459" alt="local_min"></p>
+<ul>
+<li><strong>지역극소</strong>: 주변보다는 낮지만 가장 낮은 곳(전역극소)은 아닌 골짜기. 대책: 학습률 조정, 시작 가중치를 바꿔 여러 번 학습, 은닉노드를 충분히.</li>
+<li><strong>플라토</strong>: 오차가 거의 줄지 않는 평평한 구간. 학습이 오래 걸린다. 대책: 모멘텀(11강).</li>
+<li><strong>MLP 학습 때 고려할 4가지</strong>: 지역극소, 수렴 속도, 언제 멈출지(학습종료점), 은닉뉴런 수.</li>
+</ul>
+<h3>온라인 · 배치 · 미니배치 학습</h3>
+<p><strong>한 줄 뜻</strong>: 데이터를 몇 개 볼 때마다 가중치를 고치느냐의 차이다.</p>
+<p><img src="img/batch_modes.png" width="556" alt="batch_modes"></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>방식</th>
+<th>고치는 때</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>온라인</td>
+<td>데이터 하나 볼 때마다</td>
+<td>빠르지만 흔들림이 큼</td>
+</tr>
+<tr>
+<td>배치</td>
+<td>전체를 다 본 뒤 한 번</td>
+<td>안정적이지만 느림</td>
+</tr>
+<tr>
+<td>미니배치</td>
+<td>작은 묶음마다</td>
+<td>둘의 중간. 가장 많이 씀</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>에포크</strong>: 전체 학습 데이터를 한 바퀴 다 본 것.</li>
+</ul>
+<h3>학습종료점 · 검증데이터</h3>
+<p><strong>한 줄 뜻</strong>: 학습을 너무 오래 하면 과다적합되니, 학습에 안 쓴 검증데이터의 오차가 늘기 시작할 때 멈춘다.</p>
+<p><img src="img/early_stop.png" width="444" alt="early_stop"></p>
+<ul>
+<li>학습 데이터 오차는 계속 줄지만, 검증 데이터 오차는 어느 순간부터 다시 커진다. 그때부터가 과다적합이다.</li>
+<li>그 직전에 멈추는 것을 <strong>조기종료</strong>라고 한다.</li>
+</ul>
+<h3>소프트맥스 · 교차엔트로피</h3>
+<p><strong>한 줄 뜻</strong>: 소프트맥스는 출력 점수를 합이 1인 확률로 바꾸고, 교차엔트로피는 그 확률이 정답과 얼마나 다른지 잰다.</p>
+<p><img src="img/softmax.png" width="501" alt="softmax"></p>
+<ul>
+<li><strong>출력층 고르기</strong>: 값 예측(회귀)은 선형 출력 + 제곱오차, 분류는 시그모이드나 소프트맥스 출력 + 교차엔트로피.</li>
+<li>정답 반에 준 확률이 낮을수록 교차엔트로피(벌점)가 커진다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MNIST</td>
+<td>28×28 흑백 손글씨 숫자 0~9, 7만 개(학습 6만, 테스트 1만)</td>
+</tr>
+<tr>
+<td>입력 정규화</td>
+<td>입력값을 0~1로 맞춤. 값이 너무 크면 뉴런이 포화돼 학습이 어렵다</td>
+</tr>
+<tr>
+<td>학습곡선</td>
+<td>에포크마다 오차를 그린 그래프</td>
+</tr>
+<tr>
+<td>은닉뉴런 수</td>
+<td>많으면 표현력은 높지만 계산이 늘고 과다적합 가능성이 커진다</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>11강 딥러닝의 등장, 학습성능 향상, CNN</h2>
+<h3>기울기소멸</h3>
+<p><strong>한 줄 뜻</strong>: 층이 깊으면 거꾸로 전달되는 오차 신호가 앞으로 갈수록 약해져서, 앞쪽 층이 거의 배우지 못한다.</p>
+<p><img src="img/vanishing.png" width="670" alt="vanishing"></p>
+<ul>
+<li><strong>원인</strong>: 시그모이드 같은 함수는 양 끝이 평평해서(셀포화) 기울기가 거의 0이 된다. 이 작은 값이 층마다 곱해지며 점점 사라진다.</li>
+<li><strong>해결</strong>: ReLU 계열 활성화함수(기울기가 줄지 않음), 좋은 초기 가중치, 배치정규화 등.</li>
+<li><strong>딥러닝이 어려움을 이겨낸 4가지</strong>: 큰 학습 데이터, GPU 같은 컴퓨터 성능, 학습 기법 개발, CNN·LSTM 같은 새 모델.</li>
+</ul>
+<h3>모멘텀 · 적응적 학습률</h3>
+<p><strong>한 줄 뜻</strong>: 모멘텀은 이전에 가던 방향의 "관성"을 더해 덜 흔들리고 빨리 내려가게 한다.</p>
+<p><img src="img/momentum.png" width="425" alt="momentum"></p>
+<ul>
+<li><strong>비유</strong>: 공이 비탈을 구를 때 속도가 붙어 작은 턱은 넘어가는 것.</li>
+<li><strong>NAG</strong>: 모멘텀의 변형. 관성만큼 미리 가 본 자리에서 방향을 정한다.</li>
+<li><strong>적응적 학습률</strong>: 가중치마다 걸음 크기를 알아서 다르게 조절한다. RMSProp, AdaDelta, <strong>Adam</strong>(RMSProp + 모멘텀)이 있다.</li>
+</ul>
+<h3>배치정규화</h3>
+<p><strong>한 줄 뜻</strong>: 층에 들어가는 값들의 분포를 매번 비슷하게 맞춰 학습을 빠르고 안정적으로 만든다.</p>
+<p><img src="img/batchnorm.png" width="531" alt="batchnorm"></p>
+<ul>
+<li>활성화함수에 들어가는 값이 한쪽으로 쏠리면 포화가 생기고 학습이 느려진다. 이를 막아 준다.</li>
+</ul>
+<h3>드롭아웃</h3>
+<p><strong>한 줄 뜻</strong>: 학습할 때마다 은닉 뉴런 몇 개를 무작위로 빼고 학습한다.</p>
+<p><img src="img/dropout.png" width="527" alt="dropout"></p>
+<ul>
+<li><strong>효과</strong>: 작은 모델 여러 개를 평균 내는 효과가 나서 새 데이터에 강해진다(일반화).</li>
+<li><strong>과다적합 대책 4가지</strong>: 조기종료, 정규항, 드롭아웃, 데이터증대.</li>
+</ul>
+<h3>CNN (합성곱신경망) · 필터 · 특징맵</h3>
+<p><strong>한 줄 뜻</strong>: 작은 필터를 이미지 위로 한 칸씩 옮기며 무늬가 있는 곳을 찾아내는, 영상에 강한 신경망이다.</p>
+<p><img src="img/conv.png" width="556" alt="conv"></p>
+<ul>
+<li><strong>필터</strong>: 커널, 마스크, 윈도라고도 부른다. 필터의 숫자(가중치)는 사람이 정하지 않고 학습으로 정해진다.</li>
+<li><strong>특징맵</strong>: 필터가 지나가며 적은 점수표. 진한 곳이 그 무늬가 있는 곳이다.</li>
+<li><strong>CNN의 핵심 2가지</strong>: <strong>부분 연결</strong>(이미지 일부만 본다), <strong>가중치 공유</strong>(같은 필터를 이미지 전체에 돌려 쓴다). 그래서 가중치 수가 적다.</li>
+</ul>
+<h3>풀링</h3>
+<p><strong>한 줄 뜻</strong>: 특징맵을 구역으로 나눠 대표값만 남겨 크기를 줄인다.</p>
+<p><img src="img/pooling.png" width="483" alt="pooling"></p>
+<ul>
+<li><strong>최대풀링</strong>: 구역에서 가장 큰 값. <strong>평균풀링</strong>: 구역의 평균.</li>
+<li><strong>효과</strong>: 계산이 빨라지고, 위치가 조금 바뀌어도 같은 결과가 나온다. 배울 가중치가 없다.</li>
+</ul>
+<h3>CNN 전체 구조</h3>
+<p><strong>한 줄 뜻</strong>: 합성곱층과 풀링층이 특징을 찾고, 완전연결층이 마지막 판단을 한다.</p>
+<p><img src="img/cnn_arch.png" width="585" alt="cnn_arch"></p>
+<ul>
+<li><strong>세 가지 층</strong>: 콘볼루션(합성곱)층, 풀링층, 완전연결층.</li>
+<li><strong>LeNet-5</strong>: CNN의 첫 성공 사례(손글씨 숫자 인식).</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>종단간(end-to-end) 학습</td>
+<td>특징 뽑기와 분류를 따로 하지 않고 한꺼번에 학습</td>
+</tr>
+<tr>
+<td>안장점</td>
+<td>기울기가 0이지만 최솟값이 아닌 말안장 모양의 점. 플라토의 원인</td>
+</tr>
+<tr>
+<td>확률적 기울기강하</td>
+<td>샘플 하나씩 보고 고침. 흔들림 덕분에 지역극소를 벗어나기 쉽다</td>
+</tr>
+<tr>
+<td>simulated annealing</td>
+<td>학습률을 처음에 크게 했다가 점점 줄이는 방법</td>
+</tr>
+<tr>
+<td>2차 미분 방법</td>
+<td>곡률까지 써서 빨리 찾지만 계산이 오래 걸려 잘 안 씀</td>
+</tr>
+<tr>
+<td>정규항</td>
+<td>가중치가 너무 커지지 않게 오차에 벌점을 더하는 것</td>
+</tr>
+<tr>
+<td>데이터증대</td>
+<td>학습 데이터를 뒤집기·자르기 등으로 불려서 과다적합을 줄임</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>12강 순환신경망, LSTM과 GRU</h2>
+<h3>RNN (순환신경망)</h3>
+<p><strong>한 줄 뜻</strong>: 문장처럼 순서가 있는 데이터를 한 칸씩 읽으며, 앞의 내용을 기억해 다음 칸으로 넘기는 신경망이다.</p>
+<p><img src="img/rnn.png" width="571" alt="rnn"></p>
+<ul>
+<li><strong>순차데이터</strong>: 음성, 문장, 동영상, 주가처럼 순서가 중요하고, 길이가 제각각이며, 앞뒤 문맥이 서로 영향을 주는 데이터.</li>
+<li><strong>순환에지</strong>: 은닉층이 자기 자신에게 다시 연결된 선. 직전 정보를 다음 입력과 함께 쓰게 해 준다.</li>
+<li><strong>펼친 구조</strong>: 순환을 시간 순서대로 펼쳐 그린 것(그림 오른쪽). 모든 칸이 같은 가중치를 공유한다.</li>
+<li><strong>BPTT</strong>: 펼친 구조를 따라 오차를 거꾸로 보내는 RNN의 학습 방법.</li>
+</ul>
+<h3>입출력 구조 (1:m · m:1 · m:n)</h3>
+<p><strong>한 줄 뜻</strong>: 입력 몇 개에 출력 몇 개가 대응하느냐로 RNN 쓰임새를 나눈다.</p>
+<p><img src="img/seq_types.png" width="585" alt="seq_types"></p>
+<ul>
+<li>이미지 설명은 1:m, 감정 분류는 m:1, 기계번역은 m:n 이다. 1:1 도 있다.</li>
+</ul>
+<h3>LSTM · GRU</h3>
+<p><strong>한 줄 뜻</strong>: RNN이 오래된 내용을 잊어버리는 문제를, 무엇을 기억하고 잊을지 정하는 "문(게이트)"으로 해결한 구조다.</p>
+<p><img src="img/lstm.png" width="571" alt="lstm"></p>
+<ul>
+<li><strong>장기의존성 문제</strong>: 기본 RNN은 문장이 길어지면 앞부분 내용의 영향이 사라진다. LSTM이 해결한다.</li>
+<li><strong>셀 상태</strong>: LSTM 안에서 기억을 길게 실어 나르는 통로(컨베이어 벨트).</li>
+<li><strong>LSTM 게이트 3개</strong>: 망각게이트(과거 기억을 얼마나 잊을지), 입력게이트(새 정보를 얼마나 넣을지), 출력게이트(얼마나 내보낼지).</li>
+<li><strong>GRU</strong>: LSTM을 단순하게 만든 것. 셀 상태가 따로 없고 게이트가 2개(리셋게이트, 갱신게이트)다. 갱신게이트가 LSTM의 입력+망각 게이트 역할을 한다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기울기폭발 · 클리핑</td>
+<td>기울기가 너무 커지는 문제 / 일정 크기를 넘으면 잘라 줄이는 해결책</td>
+</tr>
+<tr>
+<td>다층 RNN · 양방향 RNN</td>
+<td>RNN을 여러 층 쌓은 것 / 앞에서 뒤로, 뒤에서 앞으로 둘 다 읽는 것</td>
+</tr>
+<tr>
+<td>vanilla RNN</td>
+<td>게이트 없는 가장 기본 RNN</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>13강 딥러닝 응용: 컴퓨터비전</h2>
+<h3>ResNet · 잔차 모듈 · 스킵연결</h3>
+<p><strong>한 줄 뜻</strong>: 입력을 층 몇 개를 건너뛰어 출력에 그대로 더해 주는 지름길을 만들어, 아주 깊은 망도 학습되게 했다.</p>
+<p><img src="img/resnet.png" width="512" alt="resnet"></p>
+<ul>
+<li><strong>잔차</strong>: 입력에서 고쳐야 할 부분. 층들은 전체를 새로 만들지 않고 이 부분만 배운다.</li>
+<li>2015년 대회 우승, 152층.</li>
+<li><strong>대회 우승 모델 순서</strong>: AlexNet(2012, 8층) → GoogLeNet(2014, 22층, 인셉션 모듈) → ResNet(2015, 152층).</li>
+</ul>
+<h3>오토인코더</h3>
+<p><strong>한 줄 뜻</strong>: 입력을 작게 압축했다가 다시 원래대로 복원하도록 학습하는 신경망이다.</p>
+<p><img src="img/autoencoder.png" width="556" alt="autoencoder"></p>
+<ul>
+<li><strong>인코더</strong>: 입력을 압축한다. 압축된 결과를 코드(특징)라고 한다. <strong>디코더</strong>: 코드를 원래 모양으로 복원한다.</li>
+<li><strong>목적</strong>: 데이터의 핵심만 담은 압축 특징을 얻는 것.</li>
+<li><strong>U-Net</strong>: 스킵연결이 있는 변형 오토인코더. 의료영상 분할에 쓴다.</li>
+</ul>
+<h3>GAN (생성적 적대 신경망)</h3>
+<p><strong>한 줄 뜻</strong>: 가짜를 만드는 생성기와 가짜를 가려내는 판별기가 서로 겨루며 진짜 같은 이미지를 만든다.</p>
+<p><img src="img/gan.png" width="571" alt="gan"></p>
+<ul>
+<li><strong>비유</strong>: 위조지폐범(생성기 G)과 경찰(판별기 D). 경찰이 날카로워질수록 위조범도 더 정교해진다.</li>
+<li><strong>영상생성</strong>: 랜덤 노이즈나 문장에서 새 영상을 만드는 일. 대표 모델이 GAN이다.</li>
+<li><strong>GAN 변형</strong>: cGAN(짝이 있는 영상 변환), Cycle GAN(짝 없는 변환), Progressive GAN(고해상도), StyleGAN(스타일 조정).</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>컴퓨터비전 응용 4분류</td>
+<td>영상이해, 영상변환, 영상생성, 다양한 입력 형태로의 확장</td>
+</tr>
+<tr>
+<td>영상이해</td>
+<td>영상을 보고 무엇이 어디 있는지 정보를 뽑음(객체인식, 객체검출, 영상설명)</td>
+</tr>
+<tr>
+<td>영상변환</td>
+<td>영상을 새 영상으로 바꿈(영상분할, 영상개선, Super Resolution = 저해상도를 고해상도로)</td>
+</tr>
+<tr>
+<td>VQA</td>
+<td>영상을 보고 질문에 답하기(영상 + 자연어)</td>
+</tr>
+<tr>
+<td>ILSVRC</td>
+<td>ImageNet 이미지 분류 대회. 2012년부터 딥러닝이 우승</td>
+</tr>
+<tr>
+<td>인셉션 모듈</td>
+<td>여러 크기의 필터를 한 층에서 동시에 쓰고, 1×1 합성곱으로 두께를 줄임(GoogLeNet)</td>
+</tr>
+<tr>
+<td>YOLO / R-CNN</td>
+<td>영역 후보 없이 한 번에 찾아 빠르고 실시간 가능(정확도는 낮음) / 후보 영역을 먼저 뽑아 정확하지만 느림</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>14강 딥러닝 응용: 자연어처리, 대규모 언어모델</h2>
+<h3>원핫인코딩 · 워드임베딩</h3>
+<p><strong>한 줄 뜻</strong>: 컴퓨터가 단어를 다루려면 숫자로 바꿔야 한다. 원핫은 긴 0/1 줄, 임베딩은 뜻을 담은 짧은 숫자 목록이다.</p>
+<p><img src="img/onehot_embed.png" width="670" alt="onehot_embed"></p>
+<ul>
+<li><strong>원핫인코딩</strong>: 단어 수만큼 긴 줄에서 한 칸만 1. 단어가 많으면 줄이 너무 길고, 단어끼리 닮았는지 알 수 없다.</li>
+<li><strong>워드임베딩</strong>: 단어를 짧은 실수 목록(밀집벡터)으로 바꿔, 뜻이 비슷한 단어가 가까이 놓이게 한다. 대표가 <strong>Word2Vec</strong>이다.</li>
+<li><strong>CBoW / Skip-gram</strong>: Word2Vec의 두 방식. 주변 단어로 가운데 단어 맞히기 / 가운데 단어로 주변 단어 맞히기.</li>
+</ul>
+<h3>Seq2Seq · Attention (어텐션)</h3>
+<p><strong>한 줄 뜻</strong>: Seq2Seq는 문장을 한 덩어리로 요약했다가 다른 문장으로 풀어내고, 어텐션은 단어를 낼 때마다 중요한 입력 단어를 다시 골라 본다.</p>
+<p><img src="img/seq2seq_attn.png" width="585" alt="seq2seq_attn"></p>
+<ul>
+<li><strong>Seq2Seq</strong>: 인코더가 입력 문장을 <strong>문맥벡터</strong> 하나로 압축하고, 디코더가 이를 풀어 출력 문장을 만든다. 번역, 대화에 쓴다.</li>
+<li><strong>한계</strong>: 문장이 길면 한 덩어리에 다 못 담아 앞부분 정보를 잃는다.</li>
+<li><strong>어텐션</strong>: 출력 단어마다 인코더의 모든 단어를 다시 보고, 관련 있는 단어에 더 집중한다.</li>
+</ul>
+<h3>Transformer · BERT · GPT · LLM</h3>
+<p><strong>한 줄 뜻</strong>: 트랜스포머는 RNN 없이 어텐션만으로 만든 모델이고, BERT와 GPT는 그 반쪽씩을 쓰며, 이를 크게 키운 것이 LLM이다.</p>
+<p><img src="img/transformer_family.png" width="629" alt="transformer_family"></p>
+<ul>
+<li><strong>Transformer</strong>: RNN을 없애고 어텐션만 쓴다. 순서는 위치 정보(positional encoding)로 알려 준다. 한꺼번에 계산해 학습이 빠르다.</li>
+<li><strong>BERT</strong>: 트랜스포머의 인코더 부분. 많은 글로 <strong>사전학습</strong>한 뒤 목적에 맞게 <strong>미세조정</strong>한다.</li>
+<li><strong>LLM(대규모 언어모델)</strong>: 사전학습 언어모델을 매우 크게(파라미터 100억 개 이상) 키운 것. 가르치지 않은 능력이 생기는 창발적 능력, 예시만 보고 따라 하는 문맥내 학습이 특징이다.</li>
+<li><strong>RAG</strong>: 외부 자료를 검색해 그 내용을 바탕으로 답하게 해 환각(그럴듯한 거짓말)을 줄인다. <strong>CoT</strong>: 풀이 과정을 단계별로 쓰도록 유도하는 프롬프트.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>자연어처리(NLP)</td>
+<td>컴퓨터로 사람의 말을 이해·번역·조작하는 분야. 음성신호처리, 대화수행, 텍스트분석</td>
+</tr>
+<tr>
+<td>토큰화 / 정제 / 정규화</td>
+<td>글을 단위로 자르기 / 쓸모없는 단어 빼기 / 표기가 다른 같은 말을 하나로</td>
+</tr>
+<tr>
+<td>BoW</td>
+<td>단어가 몇 번 나왔는지만 센 표현. 순서는 무시</td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>많이 나오되 다른 문서엔 드문 단어에 큰 점수(흔한 단어는 작게)</td>
+</tr>
+<tr>
+<td>추출 요약 / 추상적 요약</td>
+<td>원문 문장을 골라 잇기 / 새 문장으로 쓰기</td>
+</tr>
+<tr>
+<td>언어모델</td>
+<td>단어 나열이 얼마나 자연스러운지 확률로 알려 주는 모델</td>
+</tr>
+<tr>
+<td>지시학습 / 정렬학습</td>
+<td>질문-답 예시로 가르침 / 사람이 좋아하는 답에 맞추는 강화학습</td>
+</tr>
+<tr>
+<td>PEFT, 제로샷·퓨샷</td>
+<td>일부만 고쳐 싸게 미세조정 / 예시 없이·예시 몇 개로 바로 시키기</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>15강 강화학습</h2>
+<h3>강화학습 (에이전트 · 환경 · 보상 · 정책)</h3>
+<p><strong>한 줄 뜻</strong>: 정답 대신 보상(점수)을 받으며, 보상의 합이 가장 커지는 행동 방법을 스스로 찾는다.</p>
+<p><img src="img/rl_loop.png" width="512" alt="rl_loop"></p>
+<ul>
+<li><strong>에이전트</strong>: 배우고 행동하는 쪽. <strong>환경</strong>: 에이전트가 행동하는 세상(게임, 미로).</li>
+<li><strong>상태 → 행동 → 보상</strong>: 에이전트가 지금 상황(상태)을 보고 행동하면, 환경이 다음 상태와 보상을 돌려준다.</li>
+<li><strong>정책</strong>: 어떤 상태에서 어떤 행동을 할지 정한 규칙. 누적 보상이 가장 큰 정책이 최적정책이다.</li>
+<li><strong>할인율</strong>: 먼 미래의 보상을 얼마나 덜 쳐 줄지 정하는 값.</li>
+</ul>
+<h3>Q-학습 · 탐험과 탐사</h3>
+<p><strong>한 줄 뜻</strong>: 상태마다 "이 행동을 하면 앞으로 얼마나 보상을 받을까(Q-값)"를 표에 적어 가며 배운다.</p>
+<p><img src="img/qlearning.png" width="585" alt="qlearning"></p>
+<ul>
+<li><strong>Q-값(행동가치)</strong>: 어떤 상태에서 어떤 행동을 했을 때 앞으로 받을 보상의 기대값. 표(Q-테이블)에서 가장 큰 칸을 고르면 된다.</li>
+<li><strong>탐사(이용)</strong>: 지금까지 알아낸 가장 좋은 행동을 고른다. <strong>탐험</strong>: 새 길을 찾으려고 무작위로 시도한다.</li>
+<li><strong>엡실론 탐욕</strong>: 작은 확률(엡실론)로는 탐험, 나머지는 탐사. 시간이 갈수록 탐험을 줄인다.</li>
+<li><strong>DQN</strong>: 상태가 너무 많아 표로 못 적을 때 Q-값을 신경망으로 계산하는 방법을 안정시킨 것. 경험재현과 목표망을 쓴다.</li>
+</ul>
+<h3>그 밖의 용어</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>쉬운 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MDP</td>
+<td>에이전트와 환경의 주고받기를 수학으로 쓴 틀. 상태, 행동, 상태전이확률, 보상, 할인율</td>
+</tr>
+<tr>
+<td>마르코프 성질</td>
+<td>다음 일은 지금 상태만으로 정해지고, 과거 선택은 영향을 주지 않는다</td>
+</tr>
+<tr>
+<td>상태가치 / 행동가치</td>
+<td>그 상태에 있을 때 기대 보상 / 그 상태에서 그 행동까지 골랐을 때 기대 보상(= Q)</td>
+</tr>
+<tr>
+<td>결정론적 / 비결정론적</td>
+<td>같은 조건이면 결과가 같음 / 같은 조건에도 결과가 달라질 수 있음(장기, 바둑)</td>
+</tr>
+<tr>
+<td>신뢰요소 알파</td>
+<td>결과가 매번 달라지는 환경에서 Q-값을 얼마나 조금씩 고칠지 정하는 값</td>
+</tr>
+<tr>
+<td>Q-신경망</td>
+<td>Q-테이블 대신 신경망으로 Q-값을 계산. 불안정해 수렴이 보장되지 않음</td>
+</tr>
+<tr>
+<td>경험재현 / 목표망</td>
+<td>경험을 모아 두고 무작위로 꺼내 학습 / 목표값 계산용 신경망을 따로 두고 가끔만 갱신</td>
+</tr>
+<tr>
+<td>AlphaGo 계열</td>
+<td>AlphaGo는 사람 기보 사용, AlphaGo Zero는 규칙만 알고 자기 대국, MuZero는 규칙도 모름</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1분 복습표</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>한 줄 뜻</th>
+<th>강</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>지도 / 비지도 / 강화학습</td>
+<td>정답을 줌 / 정답 없음 / 정답 대신 보상</td>
+<td>1</td>
+</tr>
+<tr>
+<td>과다적합</td>
+<td>학습 데이터만 외워 새 데이터에서 틀림</td>
+<td>1</td>
+</tr>
+<tr>
+<td>교차검증</td>
+<td>데이터를 K조각으로 나눠 돌아가며 시험</td>
+<td>1</td>
+</tr>
+<tr>
+<td>베이즈 분류기</td>
+<td>각 반일 확률(사후확률)이 큰 쪽으로</td>
+<td>2</td>
+</tr>
+<tr>
+<td>사전확률 / 사후확률</td>
+<td>보기 전 반의 비율 / 본 뒤 그 반일 확률</td>
+<td>2</td>
+</tr>
+<tr>
+<td>K-NN</td>
+<td>가까운 K개 이웃의 다수결</td>
+<td>2</td>
+</tr>
+<tr>
+<td>선형회귀 / 잔차</td>
+<td>점들을 지나는 직선으로 값 예측 / 실제와 예측의 차이</td>
+<td>3</td>
+</tr>
+<tr>
+<td>로지스틱회귀</td>
+<td>S자 곡선으로 확률을 내서 분류</td>
+<td>3</td>
+</tr>
+<tr>
+<td>K-평균</td>
+<td>대표점 K개로 나누고 가운데로 옮기기 반복</td>
+<td>4</td>
+</tr>
+<tr>
+<td>계층적 군집화</td>
+<td>가까운 것부터 합쳐 나무(덴드로그램)를 만듦</td>
+<td>4</td>
+</tr>
+<tr>
+<td>차원의 저주</td>
+<td>특징이 너무 많으면 공간이 비어 성능 저하</td>
+<td>5</td>
+</tr>
+<tr>
+<td>PCA</td>
+<td>가장 넓게 퍼진 방향으로 줄임(반 정보 안 씀)</td>
+<td>5</td>
+</tr>
+<tr>
+<td>LDA</td>
+<td>반이 가장 잘 갈리는 방향으로 줄임(반 정보 씀)</td>
+<td>5</td>
+</tr>
+<tr>
+<td>배깅 / 보팅</td>
+<td>복원추출로 여러 세트 학습 / 같은 비중으로 투표</td>
+<td>6</td>
+</tr>
+<tr>
+<td>부스팅 · AdaBoost</td>
+<td>앞이 틀린 것을 다음이 더 열심히, 가중 투표</td>
+<td>6</td>
+</tr>
+<tr>
+<td>결정트리</td>
+<td>예/아니오 질문을 이어 가는 나무</td>
+<td>7</td>
+</tr>
+<tr>
+<td>지니 불순도 / 정보이득</td>
+<td>섞인 정도(낮게) / 나눈 뒤 줄어든 혼잡도(높게)</td>
+<td>7</td>
+</tr>
+<tr>
+<td>랜덤포레스트</td>
+<td>결정트리 여러 그루의 투표</td>
+<td>7</td>
+</tr>
+<tr>
+<td>SVM · 마진 · 서포트벡터</td>
+<td>빈 길이 가장 넓은 경계 / 길 폭 / 길 가장자리 점</td>
+<td>8</td>
+</tr>
+<tr>
+<td>커널법</td>
+<td>고차원으로 올린 효과를 계산 요령으로 얻음</td>
+<td>8</td>
+</tr>
+<tr>
+<td>뉴런 · 가중치 · 바이어스</td>
+<td>입력×중요도를 더해 기준 넘으면 출력</td>
+<td>9</td>
+</tr>
+<tr>
+<td>활성화함수</td>
+<td>계단·시그모이드(0~1)·tanh(−1~1)·ReLU</td>
+<td>9</td>
+</tr>
+<tr>
+<td>퍼셉트론 · XOR</td>
+<td>직선 하나뿐이라 XOR을 못 풂</td>
+<td>9</td>
+</tr>
+<tr>
+<td>다층퍼셉트론</td>
+<td>은닉층을 넣어 XOR 해결</td>
+<td>9</td>
+</tr>
+<tr>
+<td>기울기강하 · 학습률</td>
+<td>내리막으로 한 걸음씩 / 걸음 크기</td>
+<td>10</td>
+</tr>
+<tr>
+<td>오류역전파</td>
+<td>오차를 거꾸로 보내 가중치 수정</td>
+<td>10</td>
+</tr>
+<tr>
+<td>지역극소 / 플라토</td>
+<td>작은 골짜기에 갇힘 / 평평해서 느림</td>
+<td>10</td>
+</tr>
+<tr>
+<td>온라인 / 배치 / 미니배치</td>
+<td>하나마다 / 전체 한 번 / 묶음마다 수정</td>
+<td>10</td>
+</tr>
+<tr>
+<td>소프트맥스 / 교차엔트로피</td>
+<td>합이 1인 확률로 / 정답과의 차이(분류용 오차)</td>
+<td>10</td>
+</tr>
+<tr>
+<td>기울기소멸</td>
+<td>앞쪽 층으로 갈수록 오차 신호가 사라짐</td>
+<td>11</td>
+</tr>
+<tr>
+<td>모멘텀 / Adam</td>
+<td>관성을 더함 / RMSProp + 모멘텀</td>
+<td>11</td>
+</tr>
+<tr>
+<td>배치정규화</td>
+<td>층 입력 분포를 고르게 맞춤</td>
+<td>11</td>
+</tr>
+<tr>
+<td>드롭아웃</td>
+<td>뉴런 몇 개를 무작위로 쉬게 함</td>
+<td>11</td>
+</tr>
+<tr>
+<td>CNN · 필터 · 특징맵</td>
+<td>필터를 옮기며 무늬 찾기 / 그 결과표</td>
+<td>11</td>
+</tr>
+<tr>
+<td>풀링</td>
+<td>구역 대표값만 남겨 크기 줄임</td>
+<td>11</td>
+</tr>
+<tr>
+<td>RNN</td>
+<td>앞 내용을 기억해 다음 칸으로 넘김</td>
+<td>12</td>
+</tr>
+<tr>
+<td>LSTM / GRU</td>
+<td>게이트 3개 + 셀 상태 / 게이트 2개, 더 단순</td>
+<td>12</td>
+</tr>
+<tr>
+<td>ResNet · 스킵연결</td>
+<td>입력을 건너뛰어 더하는 지름길</td>
+<td>13</td>
+</tr>
+<tr>
+<td>오토인코더</td>
+<td>압축했다가 복원</td>
+<td>13</td>
+</tr>
+<tr>
+<td>GAN</td>
+<td>생성기와 판별기의 대결</td>
+<td>13</td>
+</tr>
+<tr>
+<td>원핫 / 워드임베딩</td>
+<td>긴 0/1 줄 / 뜻을 담은 짧은 숫자 목록</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Seq2Seq / 어텐션</td>
+<td>한 덩어리로 요약 후 풀기 / 중요한 단어 다시 보기</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Transformer · BERT · LLM</td>
+<td>어텐션만 쓰는 모델 / 인코더 기반 / 크게 키운 언어모델</td>
+<td>14</td>
+</tr>
+<tr>
+<td>강화학습 · 정책</td>
+<td>보상 합이 최대가 되는 행동 규칙 찾기</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Q-학습 · 엡실론 탐욕</td>
+<td>Q-값 표로 행동 고르기 / 가끔 무작위 탐험</td>
+<td>15</td>
+</tr>
+</tbody>
+</table></div>
+</main>
+</body>
+</html>

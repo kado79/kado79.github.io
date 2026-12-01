@@ -33,9 +33,13 @@ h1 { font-size:22px; margin:0 0 4px; }
 .me button { font:inherit; font-size:13px; padding:3px 10px; border-radius:14px; border:1px solid var(--line);
              background:var(--card); color:var(--text); cursor:pointer; }
 .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px; }
-.card { display:flex; flex-direction:column; gap:2px; padding:16px; border-radius:12px; text-decoration:none;
-        color:var(--text); background:var(--card); border:1px solid var(--line); }
+.card { display:flex; flex-direction:column; border-radius:12px; background:var(--card); border:1px solid var(--line); }
 .card:hover { border-color:var(--accent); }
+.card .main { display:flex; flex-direction:column; gap:2px; padding:16px 16px 10px; text-decoration:none; color:var(--text); }
+.links { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 14px; }
+.links a { font-size:13px; padding:4px 11px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
+           color:var(--accent); background:var(--bg); }
+.links a:hover { border-color:var(--accent); }
 .term { font-size:13px; font-weight:600; color:var(--accent); }
 .name { font-size:18px; font-weight:700; }
 .meta { font-size:14px; color:var(--muted); }
@@ -59,12 +63,12 @@ h1 { font-size:22px; margin:0 0 4px; }
 <section id="app" hidden>
   <p class="me"><b id="who"></b><button id="out" type="button">나가기</button><span id="msg"></span></p>
   <div class="grid">
-<a class="card" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/" data-c="AI리터러시"><span class="term">1학년2학기</span><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/" data-c="머신러닝"><span class="term">3학년2학기</span><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/" data-c="JSP프로그래밍"><span class="term">3학년2학기</span><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/" data-c="컴퓨터구조"><span class="term">3학년2학기</span><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/" data-c="딥러닝"><span class="term">4학년2학기</span><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a>
-<a class="card" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/" data-c="클라우드 컴퓨팅"><span class="term">4학년2학기</span><span class="name">클라우드컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a>
+<div class="card" data-c="AI리터러시"><a class="main" href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/"><span class="term">1학년2학기</span><span class="name">AI리터러시</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/">문제 풀기</a><a href="AI%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="머신러닝"><a class="main" href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/"><span class="term">3학년2학기</span><span class="name">머신러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/">문제 풀기</a><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D/%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></div></div>
+<div class="card" data-c="JSP프로그래밍"><a class="main" href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/"><span class="term">3학년2학기</span><span class="name">JSP프로그래밍</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/">문제 풀기</a><a href="JSP%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="컴퓨터구조"><a class="main" href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/"><span class="term">3학년2학기</span><span class="name">컴퓨터구조</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/">문제 풀기</a><a href="%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B5%AC%EC%A1%B0/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
+<div class="card" data-c="딥러닝"><a class="main" href="%EB%94%A5%EB%9F%AC%EB%8B%9D/"><span class="term">4학년2학기</span><span class="name">딥러닝</span><span class="meta">150문제 · 하</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/">문제 풀기</a><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%EB%94%A5%EB%9F%AC%EB%8B%9D/%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></div></div>
+<div class="card" data-c="클라우드 컴퓨팅"><a class="main" href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/"><span class="term">4학년2학기</span><span class="name">클라우드컴퓨팅</span><span class="meta">150문제 · 하 100 · 중 50</span><span class="prog">아직 안 풀었음</span></a><div class="links"><a href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/">문제 풀기</a><a href="%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C%20%EC%BB%B4%ED%93%A8%ED%8C%85/%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a></div></div>
   </div>
   <p class="note">과목을 고르세요. 보기를 누르면 바로 채점되고 해설이 나옵니다.</p>
 </section>

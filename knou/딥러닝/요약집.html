@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>딥러닝 요약집</title>
+<script>   // 과목 페이지처럼 학번·이름을 넣은 사람만 본다
+let u = null; try { u = JSON.parse(localStorage.getItem('knou-user')); } catch (e) {}
+if (!(u && u.id && u.name)) location.replace('../?next=' + encodeURIComponent(location.pathname));
+</script>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --code:#eef1f5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --code:#262b34; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }
+main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+nav a { font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
+        color:var(--accent); background:var(--card); }
+nav a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+h1 { font-size:22px; line-height:1.4; margin:22px 0 10px; }
+h2 { font-size:19px; line-height:1.4; margin:32px 0 10px; padding-left:10px; border-left:4px solid var(--accent); }
+h3 { font-size:16px; margin:22px 0 6px; }
+p, li { overflow-wrap:anywhere; }
+ul, ol { padding-left:22px; }
+hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8px; background:#fff; }
+.tbl { overflow-x:auto; margin:10px 0 14px; }
+table { border-collapse:collapse; min-width:100%; font-size:14px; background:var(--card); }
+th, td { border:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
+th { background:var(--code); }
+code { font-family:Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
+pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre code { padding:0; background:none; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html" class=on>요약집</a><a href="%EA%B7%B8%EB%A6%BC%EC%9A%A9%EC%96%B4%EC%82%AC%EC%A0%84.html">그림 용어사전</a></nav>
+<h1>딥러닝 기말시험 대비 요약집</h1>
+<p>자료: 딥러닝 강의록. 쪽 번호(p.)는 각 강의록 PDF 의 쪽 번호.</p>
+<h1>과목 전체 개관</h1>
+<h2>1. 과목 흐름</h2>
+<p>딥러닝은 뇌의 신경세포를 흉내 낸 뉴런 하나(1강)에서 시작해, 층을 쌓은 다층 퍼셉트론과 역전파(2강)로 넓어진다. 3~5강은 이것을 실제로 돌리는 도구(프레임워크)와, 깊은 망을 잘 학습시키는 기술(경사 하강법, 초기화, 규제)을 다룬다.
+6~9강은 이미지를 잘 보는 합성곱 신경망이 LeNet-5에서 AlexNet, VGGNet, GoogLeNet, ResNet으로 깊어지는 역사다. 10강은 압축·복원(오토인코더)과 서로 겨루며 만드는 GAN이다.
+11~15강은 순서가 있는 데이터로 넘어가 RNN과 LSTM, 인코더-디코더와 어텐션을 거쳐 트랜스포머가 나오고, 마지막에 이를 키운 GPT와 ChatGPT로 끝난다.</p>
+<h2>2. 강별 한 줄 요약</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>강</th>
+<th>주제</th>
+<th>한 줄로</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>신경망의 개요</td>
+<td>뉴런 하나(단층 퍼셉트론)는 직선으로만 나눠서 XOR 같은 문제를 못 푼다</td>
+</tr>
+<tr>
+<td>2</td>
+<td>다층 퍼셉트론과 역전파</td>
+<td>은닉층이 직선을 여러 개 합쳐 어려운 문제를 풀고, 오차를 거꾸로 전달해 학습한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td>딥러닝 프레임워크</td>
+<td>텐서플로와 Keras로 텐서, 자동 미분, 모델 구성(Sequential, 함수형, 서브클래싱)을 한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td>학습 기술(1)</td>
+<td>경사 하강법의 종류, 경사 소멸·과적합 문제, 가중치 초기화를 다룬다</td>
+</tr>
+<tr>
+<td>5</td>
+<td>학습 기술(2)</td>
+<td>모멘텀·Adam 같은 최적화기, 규제·드롭아웃·조기 종료·배치 정규화로 학습을 돕는다</td>
+</tr>
+<tr>
+<td>6</td>
+<td>합성곱 신경망(1)</td>
+<td>합성곱층이 특징을 찾고 풀링층이 크기를 줄이며, 필터는 학습으로 정해진다</td>
+</tr>
+<tr>
+<td>7</td>
+<td>합성곱 신경망(2)</td>
+<td>최초의 대표 CNN인 LeNet-5로 손글씨 숫자를 알아본다</td>
+</tr>
+<tr>
+<td>8</td>
+<td>심층 CNN(1)</td>
+<td>AlexNet이 딥러닝 시대를 열었고, VGGNet은 3x3 필터만 깊게 쌓았다</td>
+</tr>
+<tr>
+<td>9</td>
+<td>심층 CNN(2)</td>
+<td>GoogLeNet은 인셉션 모듈, ResNet은 잔차 학습(숏컷)으로 더 깊게 쌓는다</td>
+</tr>
+<tr>
+<td>10</td>
+<td>오토인코더와 GAN</td>
+<td>오토인코더는 압축 후 복원, GAN은 생성자와 판별자가 겨뤄 가짜 이미지를 만든다</td>
+</tr>
+<tr>
+<td>11</td>
+<td>RNN(1)</td>
+<td>앞 시점의 기억을 뒤로 넘기는 RNN, 기억 소실을 줄인 LSTM·GRU</td>
+</tr>
+<tr>
+<td>12</td>
+<td>RNN(2)</td>
+<td>파이토치 기본, RNN 텍스트 분류, 인코더-디코더와 어텐션</td>
+</tr>
+<tr>
+<td>13</td>
+<td>트랜스포머(1)</td>
+<td>RNN 대신 셀프 어텐션으로 단어 관계를 한꺼번에 병렬 계산한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td>트랜스포머(2)</td>
+<td>파이토치 코드에서 인코더·디코더·계층이 어떻게 조립되는지 큰 구조를 본다</td>
+</tr>
+<tr>
+<td>15</td>
+<td>초거대 언어 모델</td>
+<td>GPT 시리즈와 ChatGPT, 사전 학습·미세 조정과 사람 피드백 교정</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. 헷갈리는 개념 비교</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단층 퍼셉트론 (1강)</td>
+<td>다층 퍼셉트론 (2강)</td>
+<td>단층은 직선 하나뿐, 다층은 은닉층이 직선을 결합해 다양한 경계를 만든다</td>
+</tr>
+<tr>
+<td>경사 소멸 (4강)</td>
+<td>과적합 (4강)</td>
+<td>경사 소멸은 앞쪽 층이 학습 안 되는 문제, 과적합은 학습 데이터에만 맞는 문제</td>
+</tr>
+<tr>
+<td>배치 정규화 (5·8강)</td>
+<td>계층 정규화 (13강)</td>
+<td>배치 정규화는 미니배치 기준이라 배치 크기에 민감, 계층 정규화는 토큰 벡터 단위라 가변 길이에 적합</td>
+</tr>
+<tr>
+<td>합성곱층</td>
+<td>풀링층 (6강)</td>
+<td>합성곱층은 특징 추출에 학습 가중치가 있고, 풀링층은 크기만 줄이며 가중치가 없다</td>
+</tr>
+<tr>
+<td>GoogLeNet</td>
+<td>ResNet (9강)</td>
+<td>2014 우승·인셉션 모듈·보조 분류기, 2015 우승·잔차 학습·숏컷 연결</td>
+</tr>
+<tr>
+<td>오토인코더</td>
+<td>GAN (10강)</td>
+<td>입력을 압축·복원, 노이즈로 실제 같은 이미지를 생성</td>
+</tr>
+<tr>
+<td>RNN</td>
+<td>트랜스포머 (11·13강)</td>
+<td>RNN은 순차 계산이라 긴 시퀀스에 약하고, 트랜스포머는 병렬 계산으로 강하다</td>
+</tr>
+<tr>
+<td>GPT</td>
+<td>BERT (15강)</td>
+<td>GPT는 디코더만 써서 다음 토큰 예측, BERT는 인코더만 써서 가려진 단어 예측</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. 시험 전략</h2>
+<h3>꼭 챙길 것 (개념 문제로 나올 만한 것)</h3>
+<ul>
+<li>단층 퍼셉트론은 선형 결정경계만 만들어 XOR을 못 푼다 (1강)</li>
+<li>학습 성능을 제한하는 4가지 문제: 부족한 데이터, 불안정한 경사, 과적합, 방대한 계산량 (1강)</li>
+<li>활성함수는 비선형, 바이어스는 활성화 수준 조정 (1강)</li>
+<li>시그모이드(이진 분류)와 소프트맥스(다중 클래스 출력층)의 쓰임 (2강)</li>
+<li>즉시 실행(TF 2.0 기본)과 지연 실행, Sequential·함수형·서브클래싱 API의 차이 (3강)</li>
+<li>배치·SGD·미니배치의 업데이트 횟수와 미니배치의 장점 (4강)</li>
+<li>지역 최소치와 안장점의 모양 차이, Glorot와 He 초기화의 기준 (4강)</li>
+<li>모멘텀과 NAG, AdaGrad와 RMSProp의 차이 (5강)</li>
+<li>드롭아웃과 배치 정규화는 훈련과 추론에서 동작이 다르다 (5강)</li>
+<li>CNN은 가중치 공유로 공간 정보를 유지하고, 스트라이드와 패딩의 뜻 (6강)</li>
+<li>AlexNet(2012)과 VGGNet(3x3 필터), LeNet-5 원형과 현대 방식의 차이 (7·8강)</li>
+<li>ResNet의 잔차 학습과 GoogLeNet 인셉션 모듈의 1x1 합성곱 (9강)</li>
+<li>오토인코더의 인코더·디코더, GAN의 판별 네트워크와 생성 네트워크 역할 (10강)</li>
+<li>LSTM의 셀 상태(장기기억)와 은닉 상태(단기기억), LSTM과 GRU의 구성 차이 (11강)</li>
+<li>셀프 어텐션과 크로스 어텐션, 인코더 계층·디코더 계층의 구성 (13·14강)</li>
+<li>사전 학습과 미세 조정, SFT와 RM으로 이어지는 ChatGPT 교정 (15강)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>활성함수·경사 하강법·최적화기·규제의 수식 외우기와 갱신 계산</li>
+<li>역전파 델타 유도와 편미분 계산</li>
+<li>합성곱·풀링 손계산과 특징맵 크기 계산</li>
+<li>층별 크기·필터 수·가중치 개수·연산량 숫자 표</li>
+<li>위치 인코딩, 셀프 어텐션 점수, 계층 정규화 계산 단계</li>
+<li>RNN·LSTM 순전파·역전파 단계별 식</li>
+<li>Keras·파이토치·텐서플로 구현 코드 따라가기</li>
+<li>클래스 생성자 인자 표와 모델 크기별 숫자 표</li>
+</ul>
+<hr />
+<h1>강별 요약</h1>
+<h2>01강 신경망의 개요 (인공 신경망의 개념, 신경망의 기본 구조, 단층 피드포워드 신경망)</h2>
+<h3>한 줄로 말하면</h3>
+<p>사람 뇌의 신경세포를 흉내 낸 인공 신경망이 무엇이고, 뉴런 하나(단층 퍼셉트론)가 어떻게 입력을 받아 답을 내는지 다룬다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>인공 신경망</strong>: 생물의 두뇌 신경 시스템 원리를 바탕으로 설계한 계산 시스템 (p.4)</li>
+<li><strong>생물학적 뉴런 구성</strong>: 수상돌기, 신경세포체, 축삭돌기, 시냅스로 이루어진다 (p.4)</li>
+<li><strong>뉴런의 기본 구조</strong>: 입력에 가중치를 곱해 더하고 바이어스를 보탠 값을 활성함수에 넣어 출력을 만든다 (p.12)</li>
+<li><strong>활성함수</strong>: 가중합을 출력으로 바꿔 주는 함수. 일반적으로 비선형이며, 값이 음수면 출력을 억제하고 양수면 출력을 낸다 (p.13)</li>
+<li><strong>바이어스(bias)</strong>: 뉴런이 얼마나 쉽게 활성화되는지 그 기준 수준을 조정한다 (p.13)</li>
+<li><strong>단위 계단 함수</strong>: 0 이상이면 1, 0 미만이면 0만 내놓는 함수 (p.14)</li>
+<li><strong>피드포워드 신경망</strong>: 입력층에서 출력층 방향으로만 뉴런 층이 연결되는 구조 (p.20)</li>
+<li><strong>단층 퍼셉트론</strong>: 단위 계단 함수를 쓰는 뉴런 하나짜리 신경망. 특징 공간을 직선(선형 결정경계)으로만 나눈다 (p.21, p.43)</li>
+<li><strong>심층 신경망</strong>: 층을 많이 쌓은 신경망. 층이 많을수록 더 높은 차원의 표현이 가능하다 (p.10)</li>
+<li><strong>딥러닝</strong>: 심층 신경망으로 데이터를 학습해 문제를 푸는 이론과 기술을 연구하는 기계학습의 한 분야 (p.10)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>활성함수</td>
+<td>바이어스</td>
+<td>활성함수는 입력 가중합을 출력으로 바꾸고, 바이어스는 활성화되는 수준을 조정한다</td>
+</tr>
+<tr>
+<td>단층 퍼셉트론</td>
+<td>심층 신경망</td>
+<td>단층은 직선 하나로만 나눠 XOR 같은 문제를 못 풀고, 심층은 층이 많아 복잡한 표현이 가능하다</td>
+</tr>
+<tr>
+<td>딥러닝</td>
+<td>심층 신경망</td>
+<td>딥러닝은 기계학습의 한 분야(이론·기술)이고, 심층 신경망은 층이 많은 신경망 구조 자체다</td>
+</tr>
+<tr>
+<td>첫째 은닉층</td>
+<td>둘째 은닉층</td>
+<td>첫째는 선분 같은 단순한 모양에, 둘째는 더 복잡한 모양에 반응한다 (p.8~9)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>인공 신경망의 정의와 생물학적 뉴런의 구성 요소 4가지</li>
+<li>활성함수는 일반적으로 비선형이고, 바이어스는 활성화 수준을 조정한다</li>
+<li>단층 퍼셉트론은 선형 결정경계만 만들 수 있어 XOR 같은 선형 분리 불가 문제를 학습하지 못한다</li>
+<li>학습 성능을 제한하는 4가지 문제: 부족한 학습 데이터, 불안정한 경사, 과적합, 방대한 계산량</li>
+<li>단위 계단 함수는 0과 1만 내놓아 맞게 분류하면 오차가 0이 되고 학습이 멈추므로, 실행마다 결정경계가 달라지는 일반화 오류 문제가 생긴다</li>
+<li>붓꽃 데이터는 세 종류를 각 50개씩 모은 것이고, 특징은 꽃받침·꽃잎의 길이와 폭이다</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>활성함수별 수식 외우기 (Logistic, tanh, erf, GELU, swish 등)</li>
+<li>퍼셉트론 가중치 갱신식 계산</li>
+<li>붓꽃 실습 코드(Perceptron 클래스, 학습 루프) 따라가기</li>
+<li>실습 결과로 나온 결정경계 숫자</li>
+</ul>
+<hr />
+<h2>02강 다층 퍼셉트론과 역전파 (다층 퍼셉트론의 개념, 역전파 학습, 다중 클래스 분류)</h2>
+<h3>한 줄로 말하면</h3>
+<p>뉴런 층을 여러 겹 쌓은 다층 퍼셉트론이 직선 하나로 못 푸는 문제를 어떻게 풀고, 오차를 거꾸로 전달하는 역전파로 어떻게 학습하는지 다룬다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>다층 퍼셉트론(MLP)</strong>: 입력층, 은닉층, 출력층으로 이루어진 신경망 (p.8)</li>
+<li><strong>은닉층의 역할</strong>: 은닉 뉴런들이 직선을 여러 개 만들고 출력층이 이를 합쳐, 직선 하나로 못 푸는 문제를 푼다 (p.6)</li>
+<li><strong>시그모이드 함수</strong>: 미분 가능한 활성함수로, 뉴런마다 0~1 사이 값을 낸다 (p.9)</li>
+<li><strong>경사 하강법</strong>: 손실함수가 줄어드는 방향으로 가중치를 조금씩 고치는 방법. 고치는 크기를 정하는 값이 학습률이다 (p.10)</li>
+<li><strong>손실함수(MSE)</strong>: 출력과 정답의 차이를 제곱해 더한 값으로, 오차의 크기를 재는 잣대 (p.11)</li>
+<li><strong>역전파 알고리즘</strong>: 지도학습 방식이며, 출력층에서 입력층 방향으로 오차를 거꾸로 전달해 은닉층 가중치까지 고친다 (p.12~19, p.59)</li>
+<li><strong>체인 룰(chain rule)</strong>: 여러 단계로 이어진 함수의 변화율을 단계별 변화율의 곱으로 구하는 규칙. 역전파가 이것을 쓴다 (p.13)</li>
+<li><strong>델타</strong>: 뉴런의 입력 값이 손실에 미치는 영향을 나타내는 값. 가중치를 고치는 크기는 델타에 앞 층 출력을 곱해 정해진다 (p.14~18)</li>
+<li><strong>모멘텀</strong>: 이전 업데이트의 방향과 속도를 일정 비율 반영해 경사 하강법을 개선한다 (p.20, p.60)</li>
+<li><strong>소프트맥스(softmax)</strong>: 다중 클래스 분류의 출력층에 쓰며, 출력을 클래스별 확률(합이 1)로 바꿔 준다 (p.48, p.60)</li>
+<li><strong>교차 엔트로피</strong>: 예측 확률분포와 정답 확률분포의 차이를 재는 손실함수 (p.49, p.60)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단층 퍼셉트론</td>
+<td>다층 퍼셉트론</td>
+<td>단층은 직선 결정경계 1개, 다층은 은닉층이 직선을 결합해 띠 모양 등 다양한 경계를 만든다</td>
+</tr>
+<tr>
+<td>출력층 델타</td>
+<td>은닉층 델타</td>
+<td>출력층은 정답과의 차이를 바로 쓰고, 은닉층은 다음 층의 델타를 거꾸로 전달받아 구한다</td>
+</tr>
+<tr>
+<td>시그모이드</td>
+<td>소프트맥스</td>
+<td>시그모이드는 뉴런별 0~1 출력(이진 분류), 소프트맥스는 합이 1인 확률분포(다중 클래스 출력층)</td>
+</tr>
+<tr>
+<td>MSE</td>
+<td>교차 엔트로피</td>
+<td>MSE는 차이의 제곱, 교차 엔트로피는 확률분포 차이를 재는 손실로 다중 분류에 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>은닉층이 1개 이상인 다층 피드포워드 신경망은 다양한 형태의 결정경계를 표현할 수 있다</li>
+<li>역전파는 지도학습이고, 미분 가능한 활성함수를 쓰며, 출력층에서 입력층 방향으로 체인 룰을 적용한다</li>
+<li>은닉층의 델타는 다음 층의 델타를 가중치로 모아 거꾸로 전달해 구한다</li>
+<li>모멘텀은 이전 시점의 속도를 일정 비율 반영한다</li>
+<li>다중 클래스 분류는 출력층에 소프트맥스, 손실에 교차 엔트로피를 쓴다</li>
+<li>추론할 때는 출력 중 가장 큰 값의 클래스를 고른다 (argmax)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>시그모이드 도함수와 델타 유도 과정 (출력층·은닉층 편미분 계산)</li>
+<li>가중치 변화량·모멘텀 갱신식 계산</li>
+<li>Dense 클래스, BP_Model 클래스, fit 순서 등 실습 코드 따라가기</li>
+<li>가중치 초기화 코드, ohe(원-핫 변환) 구현</li>
+</ul>
+<hr />
+<h2>03강 딥러닝 프레임워크 (텐서플로, 텐서, 자동 미분, Keras를 이용한 모델 구현)</h2>
+<h3>한 줄로 말하면</h3>
+<p>딥러닝을 쉽게 만들어 주는 도구인 텐서플로와 Keras가 무엇이고, 텐서·자동 미분·모델 구성 방식을 어떻게 쓰는지 다룬다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>딥러닝 프레임워크</strong>: 딥러닝용으로 만든 라이브러리로 미리 만든 네트워크와 도구를 준다. 예: 텐서플로, 파이토치, MXNet, JAX, 카페 (p.4)</li>
+<li><strong>프레임워크 주요 기능</strong>: 자동 미분, 기본 신경망 구성 요소, 손실함수·최적화 도구, 계산 자원 활용, 모델 저장·불러오기 (p.4)</li>
+<li><strong>지연 실행(lazy execution)</strong>: 계산 그래프를 먼저 짜 두고 세션을 만든 뒤 데이터를 넣어 실행하는 방식. 텐서플로 1.x 방식 (p.6)</li>
+<li><strong>즉시 실행(eager execution)</strong>: 일반 파이썬 코드처럼 호출하는 즉시 계산되는 방식. 텐서플로 2.0부터 기본 (p.9)</li>
+<li><strong>그래프 실행(graph execution)</strong>: 계산을 tf.Graph(데이터 흐름 형태의 계산 구조)로 실행하는 방식. 즉시 실행의 성능을 높이려고 제공된다 (p.9, p.29)</li>
+<li><strong>텐서(tensor)</strong>: 같은 자료형의 데이터를 담는 다차원 배열 (p.12)</li>
+<li><strong>텐서의 차원(랭크)</strong>: 0차는 스칼라, 1차는 벡터, 2차는 행렬, 3차 이상은 다차원 배열 (p.12)</li>
+<li><strong>tf.Variable</strong>: 값을 바꿀 수 있는 텐서로, 모델의 가중치·바이어스 같은 파라미터에 쓴다 (p.14, p.17~18)</li>
+<li><strong>tf.GradientTape</strong>: 계산 과정을 기록해 두었다가 미분값을 자동으로 구해 주는 자동 미분 도구 (p.22~23)</li>
+<li><strong>tf.function</strong>: 파이썬 함수를 그래프 실행 방식으로 돌려 주는 기능 (p.30~32)</li>
+<li><strong>Keras</strong>: 딥러닝 모델을 편리하게 만들고 훈련하는 고수준 라이브러리 (p.34, p.50)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>지연 실행</td>
+<td>즉시 실행</td>
+<td>지연은 그래프를 짠 뒤 세션에서 실행(TF 1.x), 즉시는 호출하자마자 실행(TF 2.0 기본)</td>
+</tr>
+<tr>
+<td>즉시 실행</td>
+<td>그래프 실행</td>
+<td>즉시는 직관적이고 테스트가 쉽지만 느리고, 그래프는 최적화·병렬처리로 빠르다</td>
+</tr>
+<tr>
+<td>Sequential</td>
+<td>함수형 API</td>
+<td>Sequential은 순서대로 쌓는 단순 모델, 함수형은 잔차 학습 블록 같은 비순차 연결 모델</td>
+</tr>
+<tr>
+<td>함수형 API</td>
+<td>서브클래싱 API</td>
+<td>함수형은 층 출력을 다음 층에 넘겨 구성, 서브클래싱은 Model을 상속해 층 정의와 계산 정의를 직접 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>지연 실행, 즉시 실행, 그래프 실행의 구분과 각각의 버전·특징</li>
+<li>즉시 실행의 장점은 직관적 코드와 테스트 용이, 단점은 실행이 느린 것</li>
+<li>그래프 실행의 장점은 최적화 컴파일로 빠름, 병렬처리, 파이썬 인터프리터 없는 장치에서도 사용 가능</li>
+<li>텐서는 같은 자료형의 다차원 배열이며, 차원 수에 따라 스칼라·벡터·행렬로 나뉜다</li>
+<li>학습 대상이 아닌 변수(trainable=False)를 미분하려면 watch로 따로 지정해야 한다</li>
+<li>Keras 모델 구성 3방식(Sequential, 함수형 API, 서브클래싱 API)과 compile, fit, predict의 순서</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>placeholder와 Session을 쓰는 TF 1.x 코드 따라가기</li>
+<li>텐서 연산 예 (assign_add, reduce_sum, matmul 결과 계산)</li>
+<li>GradientTape 미분 계산 예와 선형회귀 train_step 코드</li>
+<li>Keras 모델 구성 코드와 Dense 기본값, compile·fit 인자 외우기</li>
+</ul>
+<hr />
+<h2>04강 딥러닝의 학습 기술(1) (최적화와 경사 하강법, 심층 신경망의 학습 문제, 가중치 초기화)</h2>
+<h3>한 줄로 말하면</h3>
+<p>딥러닝 학습을 최적화 문제로 보고 경사 하강법의 종류, 심층망 학습이 잘 안 되는 이유(경사 소멸·과적합), 가중치 초기화 방법을 다룬다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>최적화 문제</strong>: 목적함수를 가장 좋게 만드는 파라미터를 찾는 문제. 딥러닝은 손실함수를 최소화하는 문제다 (p.4)</li>
+<li><strong>볼록 최적화</strong>: 목적함수가 볼록함수(한 골짜기만 있는 함수)인 문제로, 경사 하강법으로 해를 구할 수 있다 (p.5)</li>
+<li><strong>경사 하강법</strong>: 경사의 반대 방향으로 조금씩 이동하며 최솟값에 다가가는 방법 (p.6)</li>
+<li><strong>학습률</strong>: 한 번에 얼마나 이동할지 정하는 크기 계수 (p.8)</li>
+<li><strong>지역 최소치·안장점</strong>: 기울기가 0이지만 진짜 최솟값이 아닌 지점. 볼록하지 않은 함수에서 탐색이 실패하는 원인 (p.13)</li>
+<li><strong>배치 경사 하강법</strong>: 모든 훈련 표본의 경사를 평균 내어 한 번 업데이트하는 방식 (p.15)</li>
+<li><strong>확률적 경사 하강법(SGD)</strong>: 무작위로 고른 표본 하나의 경사로 업데이트하는 방식 (p.16~17)</li>
+<li><strong>미니배치 SGD</strong>: 표본을 작은 묶음으로 나눠 묶음마다 업데이트하는 방식 (p.20)</li>
+<li><strong>동적 학습률</strong>: 학습이 진행될수록 학습률을 점점 줄이는 방법 (p.18, p.39)</li>
+<li><strong>경사 소멸(vanishing gradient)</strong>: 입력층 쪽으로 갈수록 경사가 0에 가까워져 가중치가 거의 업데이트되지 않는 현상 (p.27)</li>
+<li><strong>과적합(overfitting)</strong>: 학습 데이터에 지나치게 맞춰져 새 데이터에서 성능이 떨어지는 현상. 개선은 드롭아웃, 규제, 데이터 증강 (p.30)</li>
+<li><strong>Glorot·He 초기화</strong>: 가중치 초기값을 층의 입출력 크기에 맞춰 정해 학습 초기를 안정시킨다 (p.33~36, p.39)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>배치</td>
+<td>SGD, 미니배치</td>
+<td>에폭당 업데이트가 배치는 1회, SGD는 표본 수만큼, 미니배치는 묶음 수만큼이다</td>
+</tr>
+<tr>
+<td>SGD</td>
+<td>미니배치 SGD</td>
+<td>SGD는 경로가 불규칙하고, 미니배치는 더 안정적이며 GPU 병렬처리에 유리하다</td>
+</tr>
+<tr>
+<td>지역 최소치</td>
+<td>안장점</td>
+<td>지역 최소치는 진짜 최솟값이 아닌 골짜기, 안장점은 한쪽은 오르고 한쪽은 내리는 말안장 모양이다</td>
+</tr>
+<tr>
+<td>Glorot 초기화</td>
+<td>He 초기화</td>
+<td>Glorot는 입력 수와 출력 수를 함께, He는 입력 수만 기준으로 하며 예제에서 각각 시그모이드와 ReLU에 썼다</td>
+</tr>
+<tr>
+<td>경사 소멸</td>
+<td>과적합</td>
+<td>경사 소멸은 앞쪽 층이 학습되지 않는 문제, 과적합은 학습 데이터에만 맞는 문제다</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>경사 하강법은 경사의 반대 방향으로 이동하며, 볼록 최적화에서는 해를 구할 수 있다</li>
+<li>볼록하지 않은 목적함수에서는 지역 최소치·안장점·고원 때문에 성공이 보장되지 않는다</li>
+<li>SGD의 불규칙성은 지역 최소치·안장점을 벗어나는 데 도움이 되지만, 극소점 근처에서 수렴이 어려워 동적 학습률을 쓴다</li>
+<li>미니배치 SGD는 벡터화·병렬처리가 가능해 GPU 행렬 연산에 유리하다</li>
+<li>경사 소멸은 시그모이드가 양 끝에서 포화되어 경사가 0에 가까워지기 때문에 심한 현상이다</li>
+<li>심층망 학습 개선 기술: ReLU 등 활성함수, 적절한 초기화, 배치 정규화, 규제, 드롭아웃</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>경사 하강법 갱신식 계산과 단계별 값 표 따라가기</li>
+<li>배치·SGD·미니배치 손실·갱신식 외우기</li>
+<li>동적 학습률 클래스(구간별 상수, 지수, 다항 감소) 인자 값 외우기</li>
+<li>Glorot·He의 한계값·표준편차 공식과 Keras 초기화 코드</li>
+</ul>
+<hr />
+<h2>05강 딥러닝의 학습 기술(2) (최적화기의 개선, 과적합과 규제, 배치 정규화, 조기 종료)</h2>
+<h3>한 줄로 말하면</h3>
+<p>학습을 더 빠르고 안정적으로 만드는 최적화기들(모멘텀, Adam 등)과, 과적합을 막는 규제·드롭아웃·조기 종료, 학습을 안정시키는 배치 정규화를 다룬다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>모멘텀</strong>: 이전 업데이트 양을 일정 비율 반영해 이동 방향에 관성을 준다 (p.4)</li>
+<li><strong>네스테로프 가속 경사(NAG)</strong>: 모멘텀만큼 미리 이동한 위치에서 경사를 계산해 방향을 더 잘 잡는다 (p.6)</li>
+<li><strong>AdaGrad</strong>: 파라미터별로 경사 제곱을 계속 누적해 학습률을 알아서 조정한다 (p.8)</li>
+<li><strong>RMSProp</strong>: 경사 제곱을 지수 이동 평균(최근 값에 더 큰 비중)으로 모아 학습률을 조정한다 (p.10)</li>
+<li><strong>Adam</strong>: 모멘텀과 RMSProp을 합친 최적화 알고리즘 (p.12)</li>
+<li><strong>과적합</strong>: 훈련 데이터에 지나치게 맞춰져 새 데이터 성능이 낮아지는 현상 (p.15)</li>
+<li><strong>규제(regularization)</strong>: 모델 복잡도를 낮춰 더 단순한 모델로 만드는 처리 (p.16)</li>
+<li><strong>조기 종료(early stopping)</strong>: 검증 데이터의 손실이 늘어나기 시작하면 훈련을 일찍 멈춘다 (p.18)</li>
+<li><strong>가중치 감쇠, ℓ1·ℓ2 규제</strong>: 가중치가 커지지 않도록 억누르거나 크기에 벌점을 주는 규제 (p.20~21)</li>
+<li><strong>드롭아웃</strong>: 학습 중 뉴런을 무작위로 일시 제거하는 방법. 비율은 보통 10~50% (p.25~26)</li>
+<li><strong>배치 정규화</strong>: 층 입력의 분포가 흔들리는 내부 공변량 변화를 완화하는 기법 (p.29)</li>
+<li><strong>내부 공변량 변화</strong>: 앞 층의 파라미터가 바뀌어서 뒤 층 입력의 분포가 학습 중 변하는 현상 (p.29)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>모멘텀</td>
+<td>NAG</td>
+<td>모멘텀은 현재 위치에서, NAG는 모멘텀만큼 이동한 위치에서 경사를 계산한다</td>
+</tr>
+<tr>
+<td>AdaGrad</td>
+<td>RMSProp</td>
+<td>AdaGrad는 경사 제곱을 계속 더하고, RMSProp은 지수 이동 평균을 쓴다</td>
+</tr>
+<tr>
+<td>ℓ1 규제</td>
+<td>ℓ2 규제</td>
+<td>ℓ1은 가중치 절댓값의 합, ℓ2는 가중치 제곱의 합을 벌점으로 더한다</td>
+</tr>
+<tr>
+<td>드롭아웃 훈련</td>
+<td>드롭아웃 추론</td>
+<td>훈련 때는 뉴런을 무작위로 제거하고, 추론 때는 모든 뉴런이 동작한다</td>
+</tr>
+<tr>
+<td>배치 정규화 학습</td>
+<td>배치 정규화 추론</td>
+<td>학습 때는 미니배치의 통계를, 추론 때는 전체 학습 데이터에서 추정한 값을 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>NAG는 경사를 모멘텀만큼 이동한 위치에서 계산한다</li>
+<li>AdaGrad와 RMSProp은 파라미터별로 학습률을 적응적으로 적용하고, Adam은 모멘텀과 RMSProp을 결합한 것이다</li>
+<li>과적합은 훈련 데이터에 지나치게 맞춰진 상태이고, 규제는 모델 복잡도를 낮추는 처리다</li>
+<li>조기 종료는 검증 손실이 증가할 때 멈추며, 검증 손실의 최저점이 최적 지점이다</li>
+<li>드롭아웃은 학습 중 뉴런을 무작위로 제거하고 추론 때는 모든 뉴런을 쓴다</li>
+<li>배치 정규화는 내부 공변량 변화를 완화하며, 학습 속도와 성능을 높이고 초기화에 덜 민감하게 만든다. 활성함수 앞에 적용한다</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>모멘텀, NAG, AdaGrad, RMSProp, Adam의 갱신식과 단계별 계산</li>
+<li>가중치 감쇠, ℓ1, ℓ2 수식 외우기</li>
+<li>배치 정규화의 평균·분산 계산 4단계와 추론 단계 식</li>
+<li>Keras 코드(EarlyStopping 인자, Dropout, BatchNormalization)와 MNIST 실습 숫자 결과</li>
+</ul>
+<hr />
+<h2>06강 합성곱 신경망(1) (합성곱의 이해, 합성곱 신경망의 구조)</h2>
+<h3>한 줄로 말하면</h3>
+<p>이미지에서 특징을 찾는 합성곱 신경망(CNN)이 어떤 층들로 이루어져 있고 각 층이 무슨 일을 하는지 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>영상처리 / 컴퓨터 비전</strong>: 영상처리는 이미지를 좋게 만들거나 바꾸는 기술, 컴퓨터 비전은 이미지를 이해하고 판단하는 기술 (p.4)</li>
+<li><strong>RGB 이미지 / 그레이스케일</strong>: RGB는 빨강·초록·파랑 3채널, 그레이스케일은 밝기만 담은 1채널 (p.5)</li>
+<li><strong>합성곱(Convolution)</strong>: 필터를 이미지 위로 옮기며 특정 패턴·특징을 찾아내는 기본 연산. 결과물이 특징맵 (p.7)</li>
+<li><strong>CNN의 필터</strong>: 사람이 값을 정하지 않고, 학습하면서 특징을 잘 찾도록 가중치가 자동으로 조정됨 (p.12)</li>
+<li><strong>합성곱층</strong>: 필터(커널)를 적용해 특징을 뽑는 층. 필터 크기는 보통 홀수(3×3, 5×5) (p.17)</li>
+<li><strong>다채널 합성곱</strong>: 필터 하나가 채널마다 가중치를 갖고, 채널별 결과를 합쳐 특징맵 1개를 만듦. 필터가 N개면 특징맵도 N개 (p.22~24)</li>
+<li><strong>스트라이드(Stride)</strong>: 필터가 한 번에 움직이는 간격. 크면 출력 특징맵이 작아짐 (p.25)</li>
+<li><strong>패딩(Padding)</strong>: 입력 가장자리에 0 같은 값을 덧붙이는 것. 출력 크기를 유지하고 모서리 특징을 잘 반영 (p.26)</li>
+<li><strong>풀링층</strong>: 특징맵 크기를 줄여(다운샘플링) 연산량을 줄이고 중요한 특징을 강조. 학습되는 가중치가 없음 (p.31)</li>
+<li><strong>완전연결층</strong>: 모든 뉴런이 다음 층 모든 뉴런과 연결된 층. 뽑힌 특징으로 최종 분류를 함 (p.36)</li>
+<li><strong>소프트맥스(Softmax)</strong>: 다중 클래스 출력층에서 클래스별 확률(0~1)로 바꿔 주며 합이 항상 1 (p.37)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>영상처리</td>
+<td>컴퓨터 비전</td>
+<td>이미지를 변형·개선 vs 이미지를 이해·판단 (p.4)</td>
+</tr>
+<tr>
+<td>기존 영상처리 필터</td>
+<td>CNN 필터</td>
+<td>사람이 정한 고정값 vs 학습으로 자동 조정 (p.12)</td>
+</tr>
+<tr>
+<td>합성곱층</td>
+<td>풀링층</td>
+<td>특징 추출·학습 가중치 있음 vs 크기 축소·가중치 없음·채널 수 불변 (p.17, p.33)</td>
+</tr>
+<tr>
+<td>최대 풀링</td>
+<td>평균 풀링</td>
+<td>영역 안 가장 큰 값 vs 영역 안 평균값 (p.32)</td>
+</tr>
+<tr>
+<td>스트라이드</td>
+<td>패딩</td>
+<td>필터 이동 간격 vs 가장자리 값 덧붙이기 (p.25~26)</td>
+</tr>
+<tr>
+<td>CNN</td>
+<td>MLP</td>
+<td>공간 정보 유지·가중치 공유 vs 이미지를 1차원으로 펼쳐 위치 정보 활용 어려움 (p.14)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>CNN 전체 흐름은 입력, 합성곱층, 풀링층, 완전연결층, 출력 순서이며 각 층의 역할을 구분한다.</li>
+<li>CNN 필터는 사람이 정하지 않고 학습으로 자동 조정된다.</li>
+<li>풀링층의 특징은 학습 가중치 없음, 채널 수 불변, 연산량 감소다.</li>
+<li>패딩을 쓰지 않으면 합성곱 후 출력이 입력보다 작아진다.</li>
+<li>3채널 입력은 필터 하나가 채널별 가중치를 가지며 특징맵 1개가 나온다.</li>
+<li>소프트맥스는 다중 클래스 출력층에, ReLU는 CNN 은닉층에 자주 쓴다.</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>합성곱 손계산(4×4 입력·3채널 계산), 특징맵 크기 공식 계산, 풀링 후 크기 계산, 최대·평균 풀링 값 계산, 소프트맥스 확률 계산, Keras 코드(Conv2D·MaxPooling2D·Dense) 따라가기</li>
+</ul>
+<hr />
+<h2>07강 합성곱 신경망(2) (LeNet-5 모델의 구성·특징, LeNet-5 모델의 구현)</h2>
+<h3>한 줄로 말하면</h3>
+<p>최초의 대표 CNN인 LeNet-5가 어떤 층으로 짜여 있고 손글씨 숫자를 어떻게 알아보는지 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>LeNet-5</strong>: 얀 르쿤 연구팀이 1998년에 만든 손글씨 분류용 합성곱 신경망 (p.4)</li>
+<li><strong>LeNet-5 구성</strong>: 합성곱층 3개(C1, C3, C5), 평균 풀링층 2개(S2, S4), 완전연결층(F6), 출력 (p.31)</li>
+<li><strong>층별 역할</strong>: C층은 특징 찾기(선·곡선·모서리), S층은 크기 줄이기(요약), F6·출력은 숫자 판단 (p.5)</li>
+<li><strong>MNIST</strong>: 0~9 손글씨 28x28 이미지, 학습 60,000개와 테스트 10,000개 (p.7)</li>
+<li><strong>입력 32x32</strong>: MNIST에 패딩을 넣어 32x32의 중앙에 놓고 처리 (p.7)</li>
+<li><strong>C3의 선택적 연결</strong>: 앞 층 특징맵을 모두 쓰지 않고 일부만 골라 합성곱. 연산량을 줄이고 서로 보완되는 특징을 뽑음 (p.11~13)</li>
+<li><strong>활성함수</strong>: 합성곱층과 F6은 Tanh, 풀링층은 없음 (p.6)</li>
+<li><strong>방사형 기저 함수(RBF)</strong>: 입력과 가중치 사이의 거리를 바탕으로 값을 계산하는 출력 방식. 값이 0인 노드가 인식된 숫자 (p.17~18)</li>
+<li><strong>RBF 신경망 특징</strong>: 은닉층이 1개라 MLP보다 학습이 빠르고, 출력층이 선형이라 가중치 계산이 쉬움 (p.18)</li>
+<li><strong>원-핫 인코딩</strong>: 정답을 10개 클래스 벡터로 바꾸는 표현 (p.25)</li>
+<li><strong>RBFLayer</strong>: Keras 층을 이어받아 직접 만든 사용자 정의 층 (p.27)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LeNet-5 원형</td>
+<td>현대 방식</td>
+<td>RBF 출력·MSE 계열 손실 vs Softmax 출력·Cross-entropy 손실 (p.19)</td>
+</tr>
+<tr>
+<td>원-핫(Categorical)</td>
+<td>클래스 인덱스(Sparse)</td>
+<td>메모리·속도는 낮음, 확률적 정답 표현 가능 vs 메모리·속도 우수, 정답은 하나만 (p.26)</td>
+</tr>
+<tr>
+<td>합성곱층 C1·C3·C5</td>
+<td>평균 풀링층 S2·S4</td>
+<td>특징 찾기·Tanh 사용 vs 크기 줄이기·활성함수 없음 (p.5~6)</td>
+</tr>
+<tr>
+<td>원형 구조</td>
+<td>구현 코드</td>
+<td>풀링이 평균 풀링 vs 코드는 MaxPooling2D 사용 (p.6, p.28)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>LeNet-5는 얀 르쿤, 1998년, 손글씨 분류용이며 합성곱 3개와 평균 풀링 2개, 완전연결 F6, 출력으로 이루어진다.</li>
+<li>크기 흐름은 32x32 입력, C1 6개, S2 6개, C3 16개, S4 16개, C5 120개, F6 84개, 출력 10개 순서다.</li>
+<li>MNIST 28x28을 32x32로 키우는 이유는 패딩을 넣어 중앙에 배치하기 위해서다.</li>
+<li>C3는 합성곱을 선택적으로 적용해 연산량을 줄이고 상호보완적 특징을 뽑는다.</li>
+<li>출력은 RBF(거리 기반)이고, 원형은 RBF·MSE 계열, 현대는 Softmax·Cross-entropy다.</li>
+<li>원-핫은 확률적 정답 표현이 가능하고, 클래스 인덱스는 메모리·속도에서 유리하다.</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>층별 특징맵 크기 계산(공식 적용), 합성곱·평균 풀링 손계산, 구현 절차(np.pad·reshape 전처리, 모델 코드, compile·fit·evaluate), RBFLayer 내부 코드</li>
+</ul>
+<hr />
+<h2>08강 심층 합성곱 신경망(1) (AlexNet 모델의 구성·특징·구현, VGGNet 모델의 구성·특징·구현)</h2>
+<h3>한 줄로 말하면</h3>
+<p>이미지 인식 대회(ILSVRC)에서 딥러닝 시대를 연 AlexNet과, 3x3 필터만 깊게 쌓은 VGGNet의 특징을 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>ILSVRC</strong>: 이미지 인식(분류) 경진대회. 2010·2011년은 전통 컴퓨터 비전이, 2012년부터는 딥러닝이 우승 (p.4)</li>
+<li><strong>AlexNet</strong>: 2012년 ILSVRC 우승(에러율 16.4%). 합성곱 5개와 완전연결 3개, GPU 2개 병렬 구조, 마지막은 1,000개 클래스 소프트맥스 (p.5~6)</li>
+<li><strong>ReLU 사용</strong>: Tanh보다 학습이 훨씬 빨라 학습시간을 6배 줄임 (p.8)</li>
+<li><strong>다중 GPU 학습</strong>: GPU 2개 병렬처리로 CPU로 50~60일 걸릴 학습을 5~6일에 끝냄 (p.9)</li>
+<li><strong>LRN(Local Response Normalization)</strong>: AlexNet이 처음 도입한 정규화. 다른 특징맵의 같은 위치 값으로 정규화하며 지금은 배치 정규화로 대체 (p.10)</li>
+<li><strong>오버래핑 최대풀링</strong>: 풀링 영역을 겹치게 하는 방식. AlexNet은 3x3 풀링을 스트라이드 2로 수행 (p.12)</li>
+<li><strong>데이터 증강</strong>: 좌우 반전(2배), 랜덤 크롭(2,048배), PCA Color Augmentation(주성분분석으로 RGB 색을 바꿈) (p.13~15)</li>
+<li><strong>Dropout(드롭아웃)</strong>: 은닉층 노드 연결 일부를 생략하는 기술. 2012년 힌튼이 소개 (p.16)</li>
+<li><strong>VGGNet</strong>: 2014년 옥스퍼드 VGG 연구소가 개발, ILSVRC-2014 준우승. 이름의 숫자는 가중치 층 수(VGGNet16, VGGNet19) (p.25)</li>
+<li><strong>VGG의 LRN 실험</strong>: LRN이 정확도 향상에 큰 효과가 없어 깊은 구조엔 쓰지 않음. 층이 깊어질수록(11→19층) 에러율은 감소 (p.26)</li>
+<li><strong>3x3 필터만 사용</strong>: 작은 필터를 여러 번 쓰면 가중치가 적어져 연산량·메모리가 줄고 학습이 빨라짐 (p.28~29)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AlexNet</td>
+<td>VGGNet</td>
+<td>2012 우승·큰 필터 섞어 사용 vs 2014 준우승·3x3 필터만 사용 (p.25)</td>
+</tr>
+<tr>
+<td>배치 정규화</td>
+<td>LRN</td>
+<td>미니배치 전체 기준·학습 파라미터 있음·현재 필수 vs 한 이미지 안 인접 채널 기준·파라미터 없음·거의 안 씀 (p.11)</td>
+</tr>
+<tr>
+<td>오버래핑 풀링(AlexNet)</td>
+<td>VGG 풀링</td>
+<td>3x3·스트라이드 2로 겹침 vs 2x2·스트라이드 2로 안 겹침 (p.12, p.27)</td>
+</tr>
+<tr>
+<td>AlexNet 구현</td>
+<td>VGGNet16 구현</td>
+<td>Sequential 방식·Dropout 있음 vs 층을 직접 연결하는 방식·Dropout 없음 (p.19~36)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>AlexNet은 2012 ILSVRC 우승, 합성곱 5 + 완전연결 3, 2개 GPU 병렬 구조다.</li>
+<li>AlexNet에 쓰인 기법은 ReLU, LRN, 오버래핑 풀링, 데이터 증강, 드롭아웃 다섯 가지다.</li>
+<li>LRN은 AlexNet이 처음 도입했고 학습 파라미터가 없으며 지금은 배치 정규화로 대체됐다.</li>
+<li>데이터 증강은 좌우 반전, 랜덤 크롭, PCA 색 변환으로 학습 데이터를 늘린다.</li>
+<li>VGGNet 모델명의 숫자는 가중치 층 수이고, conv3-64는 3x3 필터 64개를 뜻한다.</li>
+<li>VGGNet은 3x3 필터만 써서 같은 결과를 적은 가중치로 얻어 연산량과 메모리를 줄인다.</li>
+<li>VGG 연구에서 LRN은 효과가 없었고 층이 깊을수록 에러율이 낮아졌다.</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>LRN 수식, AlexNet 층별 크기·필터·스트라이드 표, VGGNet16 크기 변화 숫자, 7x7 한 번 vs 3x3 세 번 가중치 개수 계산, AlexNet·VGGNet16 Keras 구현 절차</li>
+</ul>
+<hr />
+<h2>09강 심층 합성곱 신경망(2) (GoogLeNet 모델의 구성·특징·구현, ResNet 모델의 구성·특징·구현)</h2>
+<h3>한 줄로 말하면</h3>
+<p>층을 깊게 쌓으면서도 잘 학습되게 만든 두 방법, GoogLeNet의 인셉션 모듈과 ResNet의 잔차 학습을 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>ILSVRC 흐름</strong>: 2012 AlexNet(딥러닝 최초 도입), 2014 GoogLeNet, 2015 ResNet(에러율 3.6%로 사람 인지 능력 5%를 처음 넘음) (p.4)</li>
+<li><strong>GoogLeNet</strong>: 2014년 구글이 개발, ILSVRC-2014 우승(에러율 6.7%). 인셉션 모듈로 22층까지 깊게 만듦 (p.5)</li>
+<li><strong>일반 인셉션 모듈</strong>: 1x1, 3x3, 5x5 합성곱과 3x3 최대 풀링을 병렬로 두고 결과를 이어 붙여(Filter concatenation) 다음 단계로 넘김 (p.7)</li>
+<li><strong>차원 축소 인셉션 모듈</strong>: 1x1 합성곱을 추가해 연산량을 줄여 계산 속도를 높임 (p.8)</li>
+<li><strong>시작 부분(STEM)</strong>: 기본 합성곱 모델을 씀. 인셉션 모듈을 넣어도 성능 개선이 없었기 때문 (p.10)</li>
+<li><strong>보조 분류기</strong>: 중간 두 곳에 둔 새 구조. 층이 깊어질 때 생기는 경사 소멸(기울기가 사라지는 문제)을 해결하고 기울기 조정·정규화 효과를 냄 (p.11)</li>
+<li><strong>전역 평균 풀링(Global Average Pooling)</strong>: 특징맵 각각의 평균을 구해 1차원 벡터로 만듦. GoogLeNet 끝 부분에서 최대 풀링 대신 사용 (p.12~13)</li>
+<li><strong>ResNet</strong>: 2015년 Microsoft Research Asia가 개발, ILSVRC-2015 우승(에러율 3.57%), 152층, 잔차 학습 도입 (p.27, p.40)</li>
+<li><strong>깊이 실험</strong>: 20층과 56층을 비교하니 56층의 학습·테스트 에러가 모두 더 나쁨. 깊다고 무조건 좋은 것은 아님 (p.29)</li>
+<li><strong>잔차 학습(Residual Learning)</strong>: 목표를 직접 학습하지 않고, 출력과 입력의 차이(잔차)를 학습하게 바꾼 방법 (p.31)</li>
+<li><strong>숏컷 연결(스킵 연결)</strong>: 입력을 출력으로 바로 이어 주는 연결. 각 블록은 작은 정보만 추가로 학습 (p.31)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GoogLeNet</td>
+<td>ResNet</td>
+<td>2014 우승·22층·인셉션 모듈 vs 2015 우승·152층·잔차 학습 (p.5, p.27)</td>
+</tr>
+<tr>
+<td>일반 인셉션</td>
+<td>차원 축소 인셉션</td>
+<td>병렬 합성곱만 vs 1x1 합성곱을 더해 연산량 감소 (p.7~8)</td>
+</tr>
+<tr>
+<td>기존 학습 층</td>
+<td>잔차 학습 블록</td>
+<td>목표 함수를 직접 학습 vs 입력과의 차이(잔차)를 학습하고 숏컷으로 더함 (p.31)</td>
+</tr>
+<tr>
+<td>보조 분류기</td>
+<td>숏컷 연결</td>
+<td>각각 GoogLeNet, ResNet이 경사 소멸에 대응하는 방법 (p.11, p.31)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>GoogLeNet은 2014년 구글이 만들어 ILSVRC-2014에서 우승했고 인셉션 모듈로 22층까지 깊게 만들었다.</li>
+<li>인셉션 모듈은 여러 크기의 합성곱과 풀링을 병렬로 둔 뒤 결과를 이어 붙이며, 1x1 합성곱을 넣으면 연산량이 준다.</li>
+<li>STEM에 인셉션 모듈을 쓰지 않은 이유는 넣어도 성능 개선 효과가 없었기 때문이다.</li>
+<li>보조 분류기는 중간 두 곳에 두어 경사 소멸을 해결하고 정규화 효과를 낸다.</li>
+<li>GoogLeNet 끝 부분은 최대 풀링 대신 전역 평균 풀링을 쓰고 소프트맥스로 출력한다.</li>
+<li>ResNet은 2015년 Microsoft Research Asia가 만들어 우승했고(3.57%, 152층) 사람의 인지 능력(5%)을 처음 넘었다.</li>
+<li>56층이 20층보다 에러가 높았다는 실험은, 층이 깊다고 성능이 좋은 것은 아님을 보여 준다.</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>1x1 차원 축소 연산량 계산(5.3M), 학습률 감소 계산, loss_weights 값, GoogLeNet·ResNet 함수형 API 구현 순서, ResidualUnit 클래스 코드, 층 반복 수(3·4·6·3) 코드</li>
+</ul>
+<hr />
+<h2>10강 오토인코더와 적대적 생성 신경망 (오토인코더의 이해·구현, GAN의 이해·구현)</h2>
+<h3>한 줄로 말하면</h3>
+<p>데이터를 압축했다가 복원하는 오토인코더와, 생성자와 판별자가 서로 겨루며 진짜 같은 이미지를 만드는 GAN을 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>오토인코더</strong>: 입력을 인코딩했다가 본래 형태로 디코딩하는 비지도학습 신경망. 입력층과 출력층의 수가 같다는 점만 빼면 다층 퍼셉트론과 비슷 (p.4)</li>
+<li><strong>인코더 / 잠재 벡터 / 디코더</strong>: 인코더는 입력을 저차원으로 압축, 그 결과가 잠재 벡터, 디코더는 잠재 벡터를 입력과 비슷하게 복원 (p.4)</li>
+<li><strong>재구성</strong>: 압축 후 입력과 비슷하게 복원하므로 오토인코더를 재구성이라고도 부름 (p.37)</li>
+<li><strong>오토인코더 활용</strong>: 데이터 압축(손실 압축), 데이터 시각화, 차원 축소, 중요한 특징 추출 (p.6~9)</li>
+<li><strong>차원의 저주</strong>: 고차원일수록 데이터 밀도가 낮아져 성능이 떨어지는 현상. 오토인코더는 특징 수를 줄여 대응 (p.8)</li>
+<li><strong>매니폴드 / 매니폴드 학습</strong>: 고차원 공간에 내재한 저차원 공간 / 그 공간으로 데이터를 옮기는 함수를 찾는 과정 (p.10)</li>
+<li><strong>오토인코더 유형</strong>: Stacked(여러 층으로 쌓아 정교하게), 노이즈 제거(Denoising, 노이즈를 더한 입력을 깨끗하게 복원), 변이형(Variational, 평균·분산을 학습해 샘플링으로 생성) (p.11~12)</li>
+<li><strong>적대적 생성 신경망(GAN)</strong>: 실제와 비슷한 이미지를 만드는 비지도 학습 기반 생성모델. 상반된 두 네트워크로 구성 (p.22)</li>
+<li><strong>생성 네트워크(Generator)</strong>: 노이즈 벡터를 받아 이미지를 만듦 (p.23)</li>
+<li><strong>판별 네트워크(Discriminator)</strong>: 실제 데이터와 생성된 데이터를 구별 (p.23)</li>
+<li><strong>GAN의 균형점</strong>: 실제 데이터 분포를 근사하도록 학습하며, 균형점에서 판별기는 진짜·가짜를 0.5 확률로 판단 (p.24)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>오토인코더</td>
+<td>GAN</td>
+<td>입력을 압축·복원(재구성) vs 노이즈로 실제 같은 이미지 생성 (p.4, p.22)</td>
+</tr>
+<tr>
+<td>인코더</td>
+<td>디코더</td>
+<td>압축 vs 복원 (p.4)</td>
+</tr>
+<tr>
+<td>판별 네트워크</td>
+<td>생성 네트워크</td>
+<td>진짜는 진짜로, 가짜는 가짜로 가려내려 함 vs 가짜를 진짜로 속이려 함 (p.26~27)</td>
+</tr>
+<tr>
+<td>변이형 오토인코더</td>
+<td>기본 오토인코더</td>
+<td>정규분포(평균·분산)로 표현 vs 한 점으로 표현 (p.12)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>오토인코더는 비지도학습이며 인코더, 잠재 벡터, 디코더의 역할을 구분해야 한다.</li>
+<li>오토인코더는 입력이 곧 정답이라서 재구성이라고도 부른다.</li>
+<li>오토인코더의 활용은 데이터 압축, 시각화, 차원의 저주 대응, 중요한 특징 추출이다.</li>
+<li>차원의 저주는 데이터 밀도가 낮아져 성능이 떨어지는 현상이고, 매니폴드는 고차원에 내재한 저차원 공간이다.</li>
+<li>오토인코더 유형은 기본, Stacked, 노이즈 제거, 변이형이며 변이형은 평균과 분산을 학습한다.</li>
+<li>GAN은 생성 네트워크와 판별 네트워크가 서로 경쟁하는 비지도 학습 기반 생성모델이며, 균형점에서 판별기는 0.5로 판단한다.</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>오토인코더 수식(압축·복원·오차 평균), GAN 목적함수와 D(x)·D(G(z)) 기호 해석, MNIST 오토인코더 구현, 노이즈 생성 코드, VAE 인코더 층 크기, fashion_mnist GAN 구현·학습 루프</li>
+</ul>
+<hr />
+<h2>11강 RNN(1) (RNN, RNN의 학습, LSTM과 GRU)</h2>
+<h3>한 줄로 말하면</h3>
+<p>순서가 있는 데이터(문장 등)를 다루려고 앞 시점의 기억을 뒤로 넘겨 주는 신경망 RNN과, 그 기억이 길어질수록 사라지는 문제를 줄인 LSTM·GRU를 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>시퀀스(sequence)</strong>: 항목이 순서대로 나열된 데이터. 문장, 구매 기록, 음악, 시계열 등 (p.4)</li>
+<li><strong>RNN</strong>: 현재 입력과 이전 시점까지의 정보를 함께 써서 추론하는 신경망 (p.4)</li>
+<li><strong>은닉 상태(hidden state)</strong>: 이전 시점의 기억을 다음 시점으로 넘겨 주는 값 (p.4)</li>
+<li><strong>피드포워드와의 차이</strong>: 피드포워드는 입력에서 출력까지 한 번으로 끝나지만, RNN은 시점마다 계산하고 은닉 상태끼리 이어진다 (p.5)</li>
+<li><strong>파라미터 공유</strong>: 같은 가중치를 모든 시점에서 반복해 쓴다 (p.6, p.13)</li>
+<li><strong>시퀀스 입력 → 벡터 출력</strong>: 마지막 시점에서만 출력. 예: 영화 리뷰 감정 분석 (p.8)</li>
+<li><strong>벡터 입력 → 시퀀스 출력</strong>: 입력 하나로 시점마다 출력. 예: 이미지를 설명하는 문장 생성 (p.9)</li>
+<li><strong>장기 의존성 문제</strong>: 시퀀스가 길어질수록 앞쪽 정보가 뒤로 전달되지 않는 RNN의 약점. 역전파 때 기울기가 점점 0으로 줄어드는 것이 원인 (p.23, p.32)</li>
+<li><strong>LSTM</strong>: 중요한 정보와 잊어도 될 정보를 모델이 직접 학습하게 한 구조. 걸러내는 장치로 게이트를 둔다 (p.26)</li>
+<li><strong>셀 상태 c / 은닉 상태 h</strong>: c는 장기기억, h는 단기기억 (p.26)</li>
+<li><strong>망각·입력·출력 게이트</strong>: 각각 무엇을 잊을지, 입력 중 무엇을 기억할지, 출력에 어떤 정보만 남길지 정한다 (p.26)</li>
+<li><strong>GRU</strong>: LSTM을 단순화한 모델. 상태 벡터 하나에 업데이트·리셋 게이트 두 개 (p.30)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>피드포워드</td>
+<td>RNN</td>
+<td>시점 간 연결이 없음 / 은닉 상태가 시점 간에 이어짐 (p.5)</td>
+</tr>
+<tr>
+<td>감정 분석 유형</td>
+<td>이미지 설명 문장 생성 유형</td>
+<td>시퀀스에서 벡터 / 벡터에서 시퀀스 (p.8~9)</td>
+</tr>
+<tr>
+<td>LSTM 셀 상태 c</td>
+<td>은닉 상태 h</td>
+<td>장기기억 / 단기기억 (p.26)</td>
+</tr>
+<tr>
+<td>LSTM</td>
+<td>GRU</td>
+<td>상태 두 개와 게이트 세 개 / 상태 하나와 게이트 두 개 (p.30)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>RNN은 이전 시점의 은닉 상태를 넘겨 현재 입력과 이전 정보를 함께 쓴다 (p.4)</li>
+<li>감정 분석은 시퀀스에서 벡터, 이미지 설명 문장 생성은 벡터에서 시퀀스 유형이다 (p.8~9)</li>
+<li>같은 가중치를 모든 시점에서 공유하므로 기울기는 모든 시점을 합쳐 구한다 (p.22)</li>
+<li>장기 의존성 문제는 기울기가 0에 가까워져 앞쪽 정보가 전달되지 않는 것이다 (p.23)</li>
+<li>LSTM은 c(장기)와 h(단기)를 나누고 세 게이트의 역할을 구분해야 한다 (p.26)</li>
+<li>LSTM·GRU는 장기 의존성 문제를 완화할 뿐 완전히 해결하거나 보장하지는 않는다 (p.31)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>RNN 순전파 식 따라가기, 파라미터 차원 계산, 역전파 단계별 식(tanh 미분·야코비 행렬 포함), LSTM 순전파 일곱 단계 식, 원소별 곱 계산 예</li>
+</ul>
+<hr />
+<h2>12강 RNN(2) (파이토치, RNN을 이용한 텍스트 분류, 인코더-디코더)</h2>
+<h3>한 줄로 말하면</h3>
+<p>딥러닝 도구 파이토치의 기본 사용법을 익히고, RNN으로 이름이 어느 언어인지 분류해 본 뒤, 입력 문장을 요약해 다른 문장으로 바꾸는 인코더-디코더와 어텐션을 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>PyTorch(파이토치)</strong>: Meta가 만든 Python 기반 딥러닝 프레임워크. NumPy와 비슷한 문법에 GPU도 쓸 수 있다 (p.4)</li>
+<li><strong>텐서(tensor)</strong>: N차원 배열을 일반화한 자료 구조 (p.4)</li>
+<li><strong><strong>init</strong>()</strong>: 모델의 구조(설계도)를 정의. 생성할 때 한 번만 실행 (p.6)</li>
+<li><strong>forward()</strong>: 데이터가 흐르는 순전파를 정의. 입력이 들어올 때마다 실행. Keras의 call()에 대응 (p.7)</li>
+<li><strong>autograd(자동 미분)</strong>: 연산 과정을 연산 그래프로 기록했다가 미분값을 자동 계산. 쓰려면 requires_grad를 켜야 한다 (p.8~9)</li>
+<li><strong>backward()</strong>: 연산 그래프를 거꾸로 따라가며 미분값을 계산 (p.8)</li>
+<li><strong>torch.no_grad()</strong>: 추론·평가 때 미분 기록을 하지 않게 한다 (p.10, p.22)</li>
+<li><strong>Character-Level RNN</strong>: 단어를 문자 하나씩 입력받아 어느 언어 범주인지 분류. 마지막 은닉 상태로 분류한다 (p.12)</li>
+<li><strong>LogSoftmax와 NLLLoss</strong>: 출력이 log 확률 형태라서 손실함수는 NLLLoss를 짝으로 쓴다 (p.13)</li>
+<li><strong>train()과 eval()</strong>: 학습 모드와 평가 모드 전환 (p.15, p.22)</li>
+<li><strong>clip_grad_norm_</strong>: 기울기 크기를 일정 한도로 제한 (p.18)</li>
+<li><strong>혼동 행렬(confusion)</strong>: 행은 실제 클래스, 열은 예측 클래스. 행의 합이 1이 되게 정규화 (p.22)</li>
+<li><strong>인코더-디코더(seq2seq)</strong>: 인코더가 입력을 문맥 벡터(context vector)로 요약하면 디코더가 이를 풀어 출력 시퀀스를 만든다. 대표 예는 번역 (p.28)</li>
+<li><strong>어텐션(attention)</strong>: 디코더가 출력할 때마다 더 중요한 부분에 집중하게 하여, 긴 입력의 앞쪽 정보가 사라지는 문제를 해결 (p.30, p.35)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>init</strong>()</td>
+<td>forward()</td>
+<td>구조를 정의, 한 번 실행 / 순전파를 정의, 입력마다 실행 (p.6~7)</td>
+</tr>
+<tr>
+<td>loss.backward()</td>
+<td>optimizer.step()</td>
+<td>기울기를 계산 / 계산된 기울기로 파라미터를 고침 (p.10)</td>
+</tr>
+<tr>
+<td>인코더</td>
+<td>디코더</td>
+<td>입력을 문맥 벡터로 요약 / 문맥 벡터를 풀어 출력 생성 (p.28)</td>
+</tr>
+<tr>
+<td>기본 seq2seq</td>
+<td>어텐션</td>
+<td>문맥 벡터가 마지막 은닉 상태 하나로 고정 / 출력 시점마다 중요한 부분을 새로 반영 (p.30)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>파이토치는 Meta 개발, Python 기반, GPU 활용이 가능하고 텐서가 기본 자료 구조다 (p.4)</li>
+<li>학습 한 단계는 이전 기울기 초기화, 순전파, 손실 계산, 역전파, 파라미터 갱신 순서다 (p.10)</li>
+<li>추론할 때는 no_grad로 미분 기록을 끈다 (p.10)</li>
+<li>문자 단위 RNN 분류는 LogSoftmax와 NLLLoss를 짝으로 쓰고 마지막 은닉 상태로 분류한다 (p.13)</li>
+<li>혼동 행렬은 행이 실제, 열이 예측이다 (p.22)</li>
+<li>어텐션은 긴 시퀀스에서 앞쪽 정보가 문맥 벡터에 거의 남지 않는 문제를 해결한다 (p.35)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>autograd 값 계산 예제, CharRNN 클래스 코드 따라가기, train()·evaluate() 코드 흐름, nn.RNN forward 동등 구현, Luong·Bahdanau 어텐션 식</li>
+</ul>
+<hr />
+<h2>13강 트랜스포머(1) (트랜스포머의 개요, 트랜스포머의 세부 구조)</h2>
+<h3>한 줄로 말하면</h3>
+<p>RNN 대신 셀프 어텐션으로 문장 속 단어들의 관계를 한꺼번에 계산하는 트랜스포머가 왜 나왔고 어떤 부품으로 이루어졌는지 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>트랜스포머(Transformer)</strong>: 2017년 구글이 제안. 기계 번역에서 뛰어났고 이후 초거대 언어 모델(LLM)의 기반이 되었다 (p.4)</li>
+<li><strong>RNN의 문제</strong>: 앞 시점 계산이 끝나야 다음을 계산하므로 병렬화가 안 되고, 장기 의존성 문제가 있다 (p.5)</li>
+<li><strong>트랜스포머의 장점</strong>: 한 층에서 모든 위치를 동시에 계산(병렬화)하고, 셀프 어텐션으로 더 긴 시퀀스를 다룬다 (p.6)</li>
+<li><strong>위치 인코딩(Positional Encoding)</strong>: 단어 임베딩에 위치를 나타내는 값을 더해 순서 정보를 준다. 같은 단어도 위치에 따라 역할이 다르기 때문 (p.9)</li>
+<li><strong>셀프(self) 어텐션</strong>: 같은 문장 안의 단어끼리 관계를 계산. Q(Query)와 K(Key)의 유사도로 가중치를 정하고 V(Value)의 가중평균을 출력한다 (p.11~12)</li>
+<li><strong>크로스(cross) 어텐션</strong>: 인코더와 디코더 사이에서 작용 (p.11)</li>
+<li><strong>멀티 헤드 어텐션</strong>: 어텐션을 헤드 수만큼 여러 번 계산해 서로 다른 특징을 뽑는다 (p.18)</li>
+<li><strong>잔차 연결(residual connection)</strong>: 입력을 출력에 더하는 지름길. 경사 소멸(기울기가 사라지는 문제)을 줄이고 정보를 보존 (p.19)</li>
+<li><strong>계층 정규화(layer normalization)</strong>: 각 토큰 벡터를 평균 0, 분산 1로 맞춰 값의 분포를 안정시킨다 (p.20~21)</li>
+<li><strong>Feed Forward</strong>: 완전연결층을 두 번 적용 (p.23)</li>
+<li><strong>Masked Multi-Head Attention</strong>: 디코더가 학습 때 뒤쪽 정답을 엿보지 못하게 뒤 위치를 가리고 앞쪽만 본다. 인과 셀프 어텐션이라고도 함 (p.25)</li>
+<li><strong>최대 경로 길이</strong>: 단어 사이 정보가 거치는 길이. RNN은 길고 트랜스포머는 모든 단어가 직접 연결되어 가장 짧다 (p.29)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RNN</td>
+<td>트랜스포머</td>
+<td>순차 계산, 긴 시퀀스에 한계 / 병렬 계산, 긴 시퀀스에 강함 (p.5~6)</td>
+</tr>
+<tr>
+<td>셀프 어텐션</td>
+<td>크로스 어텐션</td>
+<td>같은 문장 안의 단어끼리 / 인코더 출력과 디코더 사이 (p.11)</td>
+</tr>
+<tr>
+<td>배치 정규화</td>
+<td>계층 정규화</td>
+<td>배치 단위로 계산해 배치 크기에 민감 / 토큰 벡터 단위라 작은 배치·가변 길이에 적합 (p.22)</td>
+</tr>
+<tr>
+<td>학습</td>
+<td>추론(번역)</td>
+<td>소스·타깃을 한 번에 주고 병렬 학습 / [START]부터 한 단어씩 순차 예측 (p.27)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>RNN의 문제는 병렬화 불가와 장기 의존성이고, 트랜스포머는 병렬 계산과 셀프 어텐션으로 해결한다 (p.5~6)</li>
+<li>위치 정보는 단어 임베딩에 위치 인코딩을 더해서 넣는다 (p.9)</li>
+<li>셀프 어텐션의 가중치는 Q와 K의 유사도, 출력은 V의 가중평균이다 (p.12)</li>
+<li>잔차 연결은 경사 소멸을 줄이고 정보를 보존한다 (p.19)</li>
+<li>디코더의 마스킹은 정답 엿보기를 막기 위한 것이다 (p.25)</li>
+<li>크로스 어텐션에서 K와 V는 인코더 출력, Q는 디코더에서 만든다 (p.26)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>위치 인코딩 사인·코사인 식과 계산 예, 셀프 어텐션 점수 계산 단계, 멀티 헤드 차원 계산, 계층 정규화 평균·분산 식, Feed Forward 식, 복잡도 표 숫자</li>
+</ul>
+<hr />
+<h2>14강 트랜스포머(2) (PyTorch Transformer, Encoder, Decoder, Encoder Layer, Decoder Layer)</h2>
+<h3>한 줄로 말하면</h3>
+<p>13강에서 배운 트랜스포머가 파이토치 코드에서 어떤 클래스들로 조립되어 있는지 큰 구조 위주로 훑어본다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>Transformer 클래스</strong>: 파이토치의 트랜스포머 모듈. 인코더와 디코더로 구성된다 (p.4)</li>
+<li><strong>d_model</strong>: 입력 임베딩의 차원. 기본값 512 (p.4)</li>
+<li><strong>nhead</strong>: 멀티 헤드 어텐션의 헤드 수. 기본값 8 (p.4)</li>
+<li><strong>계층 수</strong>: 인코더와 디코더를 기본 각 6층 쌓는다 (p.4)</li>
+<li><strong>dim_feedforward</strong>: 피드포워드 중간층의 차원. 기본값 2048 (p.4)</li>
+<li><strong>memory</strong>: 인코더의 출력. 디코더 입력(tgt)과 함께 디코더에 넘긴다 (p.10)</li>
+<li><strong>src와 tgt</strong>: 각각 인코더 입력, 디코더 입력 (p.9~10)</li>
+<li><strong>TransformerEncoder와 TransformerEncoderLayer</strong>: 계층 하나가 Layer, 그것을 여러 개 쌓은 것이 Encoder. 디코더도 같다 (p.12, p.16)</li>
+<li><strong>인코더 계층 구성</strong>: 셀프 어텐션 하나와 피드포워드로 이루어진다 (p.21)</li>
+<li><strong>디코더 계층 구성</strong>: 셀프 어텐션과 인코더 출력을 쓰는 어텐션, 피드포워드로 이루어진다 (p.30)</li>
+<li><strong>Post-LN과 Pre-LN</strong>: 정규화를 부계층 뒤에 하느냐 앞에 하느냐의 차이. 기본은 Post-LN (p.24, p.37)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Post-LN</td>
+<td>Pre-LN</td>
+<td>더한 뒤 정규화(기본, 원 논문 구조) / 정규화한 뒤 부계층에 넣고 더함 (p.24)</td>
+</tr>
+<tr>
+<td>인코더 계층</td>
+<td>디코더 계층</td>
+<td>어텐션 1개, 정규화 2개 / 어텐션 2개, 정규화 3개 (p.21, p.30)</td>
+</tr>
+<tr>
+<td>셀프 어텐션 블록</td>
+<td>크로스 어텐션 블록</td>
+<td>Q·K·V가 모두 자기 입력 / Q는 디코더, K·V는 인코더 출력 (p.26, p.36)</td>
+</tr>
+<tr>
+<td>TransformerEncoder</td>
+<td>TransformerEncoderLayer</td>
+<td>계층을 여러 개 쌓은 묶음 / 계층 하나 (p.12)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>기본값은 d_model 512, nhead 8, 인코더·디코더 각 6층, 피드포워드 2048이다 (p.4)</li>
+<li>d_model은 입력 임베딩 차원이다 (p.4)</li>
+<li>인코더 출력 memory를 디코더에 넘겨 크로스 어텐션에 쓴다 (p.10)</li>
+<li>디코더 계층에는 어텐션 2개와 정규화 3개, 인코더 계층에는 어텐션 1개와 정규화 2개가 있다 (p.21, p.30)</li>
+<li>정규화 위치 설정이 기본이면 Post-LN, 바꾸면 Pre-LN이다 (p.24)</li>
+<li>파이토치 구현은 초기 트랜스포머 구조를 그대로 따른다 (p.37)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>클래스 생성자 인자 전체 표, 생성 순서 코드 따라가기, forward 코드, 마스크 인자 이름, 복제 함수와 마스크 감지 함수 내용, 피드포워드·계층 정규화 식</li>
+</ul>
+<hr />
+<h2>15강 초거대 언어 모델 (GPT, GPT-2, GPT-3, ChatGPT)</h2>
+<h3>한 줄로 말하면</h3>
+<p>단어의 다음 등장 확률을 맞히는 언어 모델이 트랜스포머와 만나 GPT 시리즈와 ChatGPT로 커진 과정과, 사람 피드백으로 답변을 교정하는 방법을 배운다.</p>
+<h3>꼭 알 것</h3>
+<ul>
+<li><strong>언어 모델(LM)</strong>: 단어의 등장 확률을 예측하는 모델. 확률분포로 단어를 반복해 뽑아 글을 만들면 생성형 AI (p.4)</li>
+<li><strong>LLM</strong>: 트랜스포머의 층과 파라미터를 늘릴수록 성능이 오르는 것을 보고 등장한 매우 큰 언어 모델 (p.4)</li>
+<li><strong>전이 학습(Transfer Learning)</strong>: 사전 학습 후 미세 조정하는 두 단계 학습 (p.6)</li>
+<li><strong>사전 학습(pre-training)</strong>: 분야의 일반적 이해를 높이는 학습 (p.7)</li>
+<li><strong>미세 조정(fine-tuning)</strong>: 사전 학습된 모델을 세부 분야에 맞게 조정 (p.8)</li>
+<li><strong>GPT</strong>: OpenAI의 2018년 모델. 트랜스포머의 디코더만 사용하고 인과 셀프 어텐션이 필요 (p.9)</li>
+<li><strong>BERT</strong>: 구글의 2018년 모델. 트랜스포머의 인코더만 사용 (p.10)</li>
+<li><strong>자기지도학습(Self-Supervised Learning)</strong>: 사람이 레이블을 달지 않고 대량의 텍스트만으로 사전 학습 (p.12)</li>
+<li><strong>BPE(Byte Pair Encoding)</strong>: 단어의 일부(subword)를 토큰으로 쓰는 방식 (p.14)</li>
+<li><strong>GPT-2</strong>: 태스크별 미세 조정 없이 언어 모델 하나로 여러 태스크를 수행 (p.16)</li>
+<li><strong>GPT-3</strong>: 파라미터 1,750억 개까지 키운 모델. 희소(sparse) 어텐션(일부 key에만 어텐션)을 도입 (p.21~23)</li>
+<li><strong>프롬프트(prompt)</strong>: 모델에게 태스크를 지시하는 텍스트. 주는 방식에 따라 품질이 달라진다 (p.26)</li>
+<li><strong>환각(hallucination)</strong>: 사실이 아닌 내용을 지어내는 GPT-3의 문제 (p.34)</li>
+<li><strong>SFT, RM, RLHF</strong>: 사람이 쓴 답안으로 미세 조정한 모델, 사람이 매긴 순위로 보상을 예측하는 모델, 그 보상으로 강화학습해 사람 기준에 맞추는 방식 (p.35~37)</li>
+</ul>
+<h3>헷갈리는 것 구분</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>이것</th>
+<th>저것</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT</td>
+<td>BERT</td>
+<td>디코더만 사용, 다음 토큰 예측 / 인코더만 사용, 가려진 단어 등을 예측 (p.9~10)</td>
+</tr>
+<tr>
+<td>사전 학습</td>
+<td>미세 조정</td>
+<td>일반적 이해를 쌓음 / 세부 분야에 맞춤 (p.7~8)</td>
+</tr>
+<tr>
+<td>GPT-2·GPT-3</td>
+<td>GPT</td>
+<td>태스크별 미세 조정이 필요 없음 / 사전 학습 후 태스크별 미세 조정 (p.16)</td>
+</tr>
+<tr>
+<td>SFT</td>
+<td>RM</td>
+<td>사람이 쓴 답안으로 지도 미세 조정 / 사람이 매긴 순위로 보상 예측 (p.35~36)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>시험에 나올 만한 것</h3>
+<ul>
+<li>언어 모델은 단어의 등장 확률을 예측하며, 이를 반복해 글을 생성하면 생성형 AI다 (p.4)</li>
+<li>전이 학습은 사전 학습에 이은 미세 조정 두 단계다 (p.6~8)</li>
+<li>GPT는 디코더만, BERT는 인코더만 쓴다 (p.9~10)</li>
+<li>GPT 사전 학습은 레이블이 필요 없는 자기지도학습이다 (p.12)</li>
+<li>모델이 클수록 성능이 오르며, GPT-3는 희소 어텐션으로 연결 수를 줄였다 (p.21~23)</li>
+<li>GPT-3는 환각 같은 문제가 있었고, ChatGPT는 RLHF(SFT, RM, 강화학습 순서)로 교정했으나 완전히 해결되지는 않았다 (p.34~40)</li>
+</ul>
+<h3>버려도 되는 것</h3>
+<ul>
+<li>NPLM 구조 단계, GPT-2 모델 크기별 층 수·차원 표, 희소 어텐션 복잡도 계산, 학습 데이터 규모 숫자</li>
+</ul>
+<hr />
+</main>
+</body>
+</html>
