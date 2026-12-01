@@ -160,7 +160,7 @@ bAll.onclick = () => { mode = 'all'; render(); scrollTo(0, 0); };
 bNg.onclick = () => { mode = 'ng'; render(); scrollTo(0, 0); };
 bRetry.onclick = () => { st.miss.forEach(n => delete st.a[n]); save(); render(); scrollTo(0, 0); };
 bReset.onclick = () => { if (confirm('푼 기록을 모두 지울까요?')) { st = { a: {}, miss: [] }; save(); mode = 'all'; render(); } };
-if (ACC && user) who.textContent = user.id + ' ' + user.name;
+if (ACC && user) who.textContent = (/^\d{12}$/.test(user.id) ? user.id.slice(0, 6) + '-' + user.id.slice(6) : user.id) + ' ' + user.name;
 if (ACC && user && API) {   // 저장소에서 이 학번의 기록을 불러온 뒤 보여 준다
   list.innerHTML = '<p class="empty">기록을 불러오는 중…</p>';
   call({ action: 'load', id: user.id, name: user.name, course: D.course })
