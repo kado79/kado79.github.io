@@ -153,10 +153,17 @@ function toggleFav(c) {
   favVer++; keepFav(); paintFav();
   if (API) { setDirty(true); favPending = true; clearTimeout(favTimer); favTimer = setTimeout(() => pushFav(false), 600); }
 }
-function loadFav() {
+// 목록이 짧은 간격으로 거듭 열려도 저장소를 두드리지 않게 한다. 2026-12-05 한 맥 Safari 에서 이 페이지가 1초에 7번꼴로
+// 5시간 넘게 다시 열려 login·즐겨찾기 불러오기가 하루 23만 건가량 나갔다 — 이 페이지 코드에는 스스로 다시 여는 곳이 없어 브라우저 쪽 원인으로 본다.
+// 마지막으로 저장소를 부른 때를 이 기기에 적어 두고, 30초 안에 다시 열리면 이 기기 기록으로만 보여 준다(과목 페이지가 푼 요약을 이 기기에 적는다)
+const SYNC_GAP = 30000;
+const syncKey = () => 'knou-sync-at:' + user.id;
+function recentSync() { try { const d = Date.now() - Number(localStorage.getItem(syncKey())); return d >= 0 && d < SYNC_GAP; } catch (e) { return false; } }
+const markSync = () => { try { localStorage.setItem(syncKey(), String(Date.now())); } catch (e) {} };
+function loadFav(quiet) {
   try { fav = new Set(JSON.parse(localStorage.getItem(favKey())) || []); } catch (e) { fav = new Set(); }
   paintFav();
-  if (!API) return;
+  if (!API || quiet) return;   // 30초 안에 다시 열린 목록은 이 기기 즐겨찾기만 보인다(안 올라간 것은 다음에 열 때 올린다)
   if (isDirty()) { pushFav(false); return; }   // 지난번 바꾼 것이 저장소에 안 올라갔으면 이 기기 것을 올린다
   const v = favVer, u = user;
   call({ action: 'load', id: u.id, name: u.name, course: FAV }).then(j => {
@@ -173,8 +180,10 @@ function show(fresh) {
   login.hidden = !!user; app.hidden = !user;
   if (!user) { sid.focus(); return; }
   who.textContent = fmtId(user.id) + ' ' + user.name; msg.textContent = '';
-  paint(localSums()); loadFav();
-  if (API && !fresh) call({ action: 'login', id: user.id, name: user.name }).then(j => paint(j.sums)).catch(e => {
+  const quiet = !fresh && recentSync();   // 같은 브라우저에서 30초 안에 다시 열렸으면 저장소를 부르지 않는다
+  if (API && !quiet) markSync();
+  paint(localSums()); loadFav(quiet);
+  if (API && !fresh && !quiet) call({ action: 'login', id: user.id, name: user.name }).then(j => paint(j.sums)).catch(e => {
     if (e.auth) { logout(); err.textContent = e.message; } else msg.textContent = '저장소에 연결하지 못해 이 기기 기록으로 보여 줍니다';
   });
 }
