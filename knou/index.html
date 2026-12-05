@@ -94,7 +94,7 @@ h1 { font-size:22px; margin:0 0 4px; }
 </section>
 </main>
 <script>
-const API = "https://busanfriend.duckdns.org:7070/api/knou/quiz";
+const API = "https://busanfriend.com/api/knou/quiz";
 let user = null;
 try { user = JSON.parse(localStorage.getItem('knou-user')); } catch (e) {}
 if (user && !(user.id && user.name)) user = null;   // 학번·이름이 다 있어야 들어간다
