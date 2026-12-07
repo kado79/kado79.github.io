@@ -10,43 +10,103 @@ let u = null; try { u = JSON.parse(localStorage.getItem('knou-user')); } catch (
 if (!(u && u.id && u.name)) location.replace('../?next=' + encodeURIComponent(location.pathname));
 </script>
 <style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --code:#eef1f5; }
+:root { --bg:#f3f5f8; --card:#fff; --text:#1f2733; --muted:#677285; --line:#e1e5eb; --accent:#2b6cb0; --onacc:#fff;
+        --code:#eef1f5; --th:#eaf0f7; --zebra:#f8fafc;
+        --goal:#5b6b82; --key:#2b6cb0; --proc:#2c7a7b; --cmp:#6b46c1; --exam:#c05621; --skip:#8a95a6; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --code:#262b34; }
+  :root { --bg:#121519; --card:#1b1f26; --text:#e4e8ee; --muted:#939dad; --line:#2c323c; --accent:#6aa8ff; --onacc:#0d1b2e;
+          --code:#262c35; --th:#242b36; --zebra:#1f242b;
+          --goal:#9fb0c6; --key:#6aa8ff; --proc:#4fd1c5; --cmp:#b794f4; --exam:#f6ad55; --skip:#7c8798; }
 }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
-       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }
-main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
-nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--text); font-size:16px; line-height:1.75; word-break:keep-all;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }   /* keep-all: 한글 낱말 중간에서 줄을 바꾸지 않는다 */
+main { max-width:860px; margin:0 auto; padding:16px 14px 90px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
 nav a { font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
         color:var(--accent); background:var(--card); }
-nav a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+nav a.on { background:var(--accent); border-color:var(--accent); color:var(--onacc); }
 h1 { font-size:22px; line-height:1.4; margin:22px 0 10px; }
-h2 { font-size:19px; line-height:1.4; margin:32px 0 10px; padding-left:10px; border-left:4px solid var(--accent); }
-h3 { font-size:16px; margin:22px 0 6px; }
+h1.title { font-size:24px; margin:14px 0 4px; }
+.lead { color:var(--muted); font-size:14px; }
+.lead p { margin:0 0 4px; }
 p, li { overflow-wrap:anywhere; }
-ul, ol { padding-left:22px; }
-hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+ul, ol { padding-left:22px; margin:6px 0 10px; }
+li { margin:4px 0; }
+li::marker { color:var(--muted); }
 img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8px; background:#fff; }
-.tbl { overflow-x:auto; margin:10px 0 14px; }
-table { border-collapse:collapse; min-width:100%; font-size:14px; background:var(--card); }
-th, td { border:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
-th { background:var(--code); }
+/* 목차 */
+.toc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px 10px; margin:14px 0 6px; scroll-margin-top:10px; }
+.toc b { display:block; font-size:13px; color:var(--muted); margin:4px 0 2px; }
+.toc ol { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:0 16px; }
+.toc li { margin:0; }
+.toc a { display:flex; gap:8px; padding:4px 6px; border-radius:6px; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.5; }
+.toc a:hover { background:var(--th); }
+.toc .n { flex:none; min-width:2.6em; color:var(--accent); font-weight:700; }
+/* 큰 묶음(과목 전체 개관·강별 요약)과 강마다 카드 */
+.part > h1 { font-size:20px; margin:34px 0 0; padding-bottom:6px; border-bottom:2px solid var(--line); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 22px 8px; margin:16px 0; scroll-margin-top:10px; }
+.card > h2 { font-size:19px; line-height:1.45; margin:0 0 10px; }
+.card > h2 .no { display:inline-block; margin-right:8px; padding:1px 10px; border-radius:10px; font-size:14px; vertical-align:2px;
+                 background:var(--accent); color:var(--onacc); }
+.card > h2 small { display:block; margin-top:4px; font-size:14px; font-weight:400; color:var(--muted); }
+/* 강 안의 소단원: 학습목표·핵심 개념·공식·비교·시험 포인트를 색 이름표로 나눈다 */
+.blk { --k:var(--accent); margin:12px 0 18px; }
+.blk > h3 { display:inline-block; margin:0 0 6px; padding:2px 12px; border-radius:999px; font-size:14px; line-height:1.6;
+            color:var(--k); background:var(--th); background:color-mix(in srgb, var(--k) 13%, transparent); }
+.blk.other > h3 { display:block; padding:0 0 0 10px; border-radius:0; border-left:3px solid var(--accent); background:none; color:var(--text); font-size:16px; }
+.blk.goal { --k:var(--goal); } .blk.key { --k:var(--key); } .blk.proc { --k:var(--proc); }
+.blk.cmp { --k:var(--cmp); } .blk.skip { --k:var(--skip); opacity:.8; }
+.blk.exam { --k:var(--exam); padding:12px 16px 4px; border-radius:12px;
+            background:var(--zebra); background:color-mix(in srgb, var(--exam) 7%, var(--card));
+            border:1px solid var(--line); border-color:color-mix(in srgb, var(--exam) 35%, var(--card)); }
+.blk.key li > strong:first-child, .lbl > strong { color:var(--k); }
+.sub { margin:16px 0 4px; }
+.sub-note { display:block; font-size:14px; color:var(--muted); }
+.lbl ul { margin-top:2px; }
+.note { font-size:14px; color:var(--muted); }
+.pg { margin-left:3px; padding:0 6px; border-radius:6px; font-size:12px; font-weight:400; white-space:nowrap; vertical-align:1px;
+      color:var(--muted); background:var(--code); }
+/* 표 */
+.tbl { overflow-x:auto; margin:8px 0 16px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.6; background:var(--card); }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:break-word; }
+th + th, td + td { border-left:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:0; }
+th { background:var(--th); }
+tbody tr:nth-child(even) td { background:var(--zebra); }
+td:first-child:not(:only-child) { font-weight:600; }
 code { font-family:Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
 pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 pre code { padding:0; background:none; }
+.totop { position:fixed; right:14px; bottom:14px; padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none;
+         color:var(--onacc); background:var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.25); }
+@media (max-width:600px) {
+  main { padding:12px 10px 90px; }
+  .card { padding:14px 14px 6px; border-radius:12px; }
+  .blk.exam { padding:10px 12px 2px; }
+}
 </style>
 </head>
 <body>
 <main>
 <nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html" class=on>요약집</a></nav>
-<h1>JSP프로그래밍 기말시험 대비 요약집</h1>
+<h1 class="title">JSP프로그래밍 기말시험 대비 요약집</h1>
+<div class="lead">
 <p>자료: JSP프로그래밍 강의록. 쪽 번호(p.)는 각 강의록 PDF 의 쪽 번호.</p>
-<h1>과목 전체 개관</h1>
-<h2>1. 과목 전체 흐름</h2>
+</div>
+<div class="toc" id="toc"><b>과목 전체 개관</b><ol><li><a href="#s1">과목 전체 흐름</a></li><li><a href="#s2">15개 강의 한 줄 요약</a></li><li><a href="#s3">헷갈리는 개념 비교</a></li><li><a href="#s4">시험 직전 암기 포인트 15</a></li></ol><b>강별 요약</b><ol><li><a href="#s5"><span class="n">01강</span>웹과 자바</a></li><li><a href="#s6"><span class="n">02강</span>개발환경 설정하기</a></li><li><a href="#s7"><span class="n">03강</span>JSP 개요</a></li><li><a href="#s8"><span class="n">04강</span>JSP 동작원리</a></li><li><a href="#s9"><span class="n">05강</span>요청과 응답</a></li><li><a href="#s10"><span class="n">06강</span>내장 객체와 영역</a></li><li><a href="#s11"><span class="n">07강</span>모듈화된 JSP 페이지 만들기</a></li><li><a href="#s12"><span class="n">08강</span>쿠키 사용하기</a></li><li><a href="#s13"><span class="n">09강</span>세션 사용하기</a></li><li><a href="#s14"><span class="n">10강</span>자바빈 사용하기</a></li><li><a href="#s15"><span class="n">11강</span>JDBC를 이용한 데이터베이스 프로그래밍</a></li><li><a href="#s16"><span class="n">12강</span>DAO와 DTO</a></li><li><a href="#s17"><span class="n">13강</span>표현언어</a></li><li><a href="#s18"><span class="n">14강</span>표준 태그 라이브러리</a></li><li><a href="#s19"><span class="n">15강</span>회원관리 시스템 만들기</a></li></ol></div>
+<section class="part"><h1>과목 전체 개관</h1>
+
+
+<section class="card" id="s1"><h2>1. 과목 전체 흐름</h2>
+
 <p>JSP프로그래밍은 웹·HTTP 프로토콜의 기본 개념(1강)과 JDK·Eclipse·Tomcat 개발 환경(2강)에서 출발해, JSP의 구성 요소(3강)와 번역·컴파일·출력 버퍼 중심의 동작 원리(4강)를 익힌다. 이어 request/response 내장 객체(5강), 4가지 영역과 속성 공유(6강), include·forward를 이용한 페이지 모듈화(7강)로 서버 측 처리를 배우고, HTTP가 Stateless이므로 쿠키(8강)와 세션(9강)으로 상태를 유지하는 방법을 다룬다. 자바빈(10강)으로 폼 데이터를 캡슐화한 뒤 JDBC로 MariaDB를 연동(11강)하고 DAO·DTO로 구조화(12강)하며, 표현 언어(13강)와 JSTL(14강)로 스크립트 없는 화면을 작성한다. 마지막 회원관리 시스템(15강)은 세션·자바빈·DAO/DTO·EL·JSTL을 한데 모아 완성하는 종합 실습이다.</p>
-<h2>2. 15개 강의 한 줄 요약</h2>
+
+</section>
+<section class="card" id="s2"><h2>2. 15개 강의 한 줄 요약</h2>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -133,8 +193,13 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h2>3. 헷갈리는 개념 비교</h2>
-<h3>3-1. 웹 서버 vs WAS</h3>
+
+</section>
+<section class="card" id="s3"><h2>3. 헷갈리는 개념 비교</h2>
+
+
+<section class="blk other"><h3>3-1. 웹 서버 vs WAS</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -161,7 +226,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-2. 정적 include vs 동적 include</h3>
+
+</section>
+<section class="blk other"><h3>3-2. 정적 include vs 동적 include</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -188,7 +256,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-3. sendRedirect() vs <code>&lt;jsp:forward&gt;</code></h3>
+
+</section>
+<section class="blk other"><h3>3-3. sendRedirect() vs <code>&lt;jsp:forward&gt;</code></h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -220,7 +291,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-4. 쿠키 vs 세션</h3>
+
+</section>
+<section class="blk other"><h3>3-4. 쿠키 vs 세션</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -252,7 +326,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-5. GET vs POST</h3>
+
+</section>
+<section class="blk other"><h3>3-5. GET vs POST</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -279,7 +356,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-6. 4가지 영역(scope)</h3>
+
+</section>
+<section class="blk other"><h3>3-6. 4가지 영역(scope)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -311,7 +391,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-7. 이름이 비슷해 헷갈리는 쌍</h3>
+
+</section>
+<section class="blk other"><h3>3-7. 이름이 비슷해 헷갈리는 쌍</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -350,7 +433,11 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h2>4. 시험 직전 암기 포인트 15</h2>
+
+</section>
+</section>
+<section class="card" id="s4"><h2>4. 시험 직전 암기 포인트 15</h2>
+
 <ol>
 <li>내장 객체 9개와 클래스: request(HttpServletRequest)·response(HttpServletResponse)·session(HttpSession)·application(ServletContext)·out(JspWriter)·config(ServletConfig)·page(this와 같음)·pageContext(PageContext)·exception(Throwable, isErrorPage="true"인 페이지에서만). 웹 컨테이너가 자동 생성해 선언 없이 사용.</li>
 <li>스크립트 요소 3종: 스크립트릿 <code>&lt;% %&gt;</code> / 표현식 <code>&lt;%= %&gt;</code>(세미콜론 없음, <code>&lt;% out.print(수식); %&gt;</code>와 동일) / 선언 <code>&lt;%! %&gt;</code>. 지시어 3종 page·include·taglib, 표준 액션 태그 jsp:include·forward·param·useBean, EL <code>${param.name}</code> ≡ <code>&lt;%= request.getParameter("name") %&gt;</code>.</li>
@@ -368,74 +455,91 @@ pre code { padding:0; background:none; }
 <li>JSTL 5개: c(코어)·x(XML)·fmt(국제화)·sql(DB)·fn(함수). taglib uri="jakarta.tags.core"는 실제 주소가 아닌 식별자, 커스텀 태그는 태그 핸들러 클래스 + TLD. <code>&lt;c:set&gt;</code> scope 기본 page, <code>&lt;c:remove&gt;</code> scope 생략 시 모든 영역에서 제거, <code>&lt;c:out&gt;</code> escapeXml 기본 true(&lt;, &gt;, &amp;, ', " 변환, null이면 default), <code>&lt;c:redirect&gt;</code>는 302·커밋 전, <code>&lt;c:url&gt;</code>은 컨텍스트 경로 자동 추가·한글 자동 인코딩(스크립트에선 URLEncoder.encode(s, "UTF-8")).</li>
 <li>회원관리: member2 테이블 id VARCHAR(10) 기본키, pass VARCHAR(20) NOT NULL, email VARCHAR(50). MemberDAO는 selectAll() 제거·isNotMember() 추가(rs.next()를 !로 뒤집어 비회원이면 true, register.jsp·login.jsp 양쪽 조건), getConnection()·selectOne() 외 boolean 반환. 로그인 session.setAttribute("id", member.getId()), 로그아웃 invalidate(), member_info.jsp는 session id → selectOne() → request.setAttribute("mb", mb) → ${mb.name}, delete.jsp?id=${mb.id} → deleteOne() → <code>&lt;c:redirect url="logout.jsp"&gt;</code>.</li>
 </ol>
-<hr />
-<h1>강별 요약</h1>
-<h2>01강 웹과 자바 (웹, 웹 애플리케이션, 자바와 웹 프로그래밍, HTTP 프로토콜)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="part"><h1>강별 요약</h1>
+
+
+<section class="card" id="s5"><h2><span class="no">01강</span>웹과 자바<small>웹, 웹 애플리케이션, 자바와 웹 프로그래밍, HTTP 프로토콜</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>웹</li>
 <li>웹 애플리케이션</li>
 <li>자바와 웹 프로그래밍</li>
 <li>HTTP 프로토콜</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>웹(Web): 인터넷 기반 정보 서비스(WWW). 인터넷 상에 분산되어 존재하는 다양한 정보를 통일된 방법으로 찾아볼 수 있게 하는 정보공유시스템. 정보는 하이퍼텍스트 형태로 구성되며 HTML은 하이퍼텍스트 작성 언어. 팀 버너스리가 제안, 이후 Mosaic 브라우저로 대중화 (p.4)</li>
-<li>W3C: World Wide Web Consortium의 약자. 1994년 설립된 국제 웹 표준화 기구. HTML, HTTP, XML, CSS 등 웹 관련 기술 관리 (p.4)</li>
-<li>정적 웹 문서: 동일한 고정된 내용을 반복 전달하기 위한 문서. 요청하면 항상 동일한 결과가 전달됨 (p.5)</li>
-<li>동적 웹 문서: 요청 시마다 서버에서 동적으로 새롭게 생성되는 문서. 처리 방식 2가지 — 클라이언트 측 처리(브라우저에서 실행, JavaScript) / 서버 애플리케이션 이용 방식(CGI, ASP, PHP, JSP 등) (p.6)</li>
-<li>웹 애플리케이션: 웹 환경에서 실행되는 응용 프로그램. 사용자의 요청에 따라 동적으로 콘텐츠를 생성 (p.8)</li>
-<li>웹 애플리케이션의 구분: 실행위치에 따라 클라이언트 측/서버 측 실행, 구현방식에 따라 컴파일/비컴파일 방식. JSP는 서버 측 실행 + 컴파일 방식 기술 (p.8)</li>
-<li>웹 클라이언트(웹 브라우저): 웹 서버에 요청을 보내고 응답 받은 결과를 출력 (p.10)</li>
-<li>웹 서버: 클라이언트의 요청을 처리하도록 프로세스를 관리하고 처리 결과를 클라이언트에 전달. 정적 콘텐츠(HTML, 이미지 파일 등) 제공. HTTP 프로토콜로 통신하며 HTTP 서버라고도 함. Apache HTTP Server, IIS, Nginx 등 (p.10, p.12)</li>
-<li>웹 애플리케이션 서버(WAS, Web Application Server): 웹 애플리케이션의 실행 환경. JSP 프로그램을 실행시키고 결과를 웹 서버에 전달. 동적 콘텐츠 생성(JSP, Servlet), 비즈니스 로직 담당, 서버 성능 개선을 위해 웹 서버 기능을 분리. Tomcat, JBoss, WebLogic 등 (p.10, p.12)</li>
-<li>데이터베이스: 웹 애플리케이션 실행에 필요한 데이터의 저장과 관리 (p.10)</li>
-<li>서블릿(Servlet): 자바로 작성된 서버 측 웹 프로그램(.java). HTML 출력을 만듦. 표준 규약(서블릿 규약)을 따르는 서버 측 자바 클래스. 바이트 코드로 컴파일되어 웹 서버에 배포(.class). 소스 수정 시 재컴파일하여 배포해야 함 (p.14)</li>
-<li>JSP: JavaServer Pages의 약자. HTML 파일의 필요한 부분에 자바 코드가 삽입된 형태(.jsp). JSP 파일을 서버에 탑재하면 최초 요청 시 WAS에 의해 서블릿으로 변환·컴파일되어 실행, 이후에는 컴파일된 서블릿 클래스가 실행됨 (p.14)</li>
-<li>JSP의 특징: HTML에 삽입되는 스크립트로 개발 편리, 서블릿보다 가독성 높고 유지보수 쉬움, 자바 API·라이브러리 활용, 오픈 소스 도구·프레임워크와 통합, 플랫폼 독립적, 기술 표준화로 확장성·안정성 확보 (p.16)</li>
-<li>웹 컨테이너: 웹 컴포넌트(JSP, Servlet 등)를 실행하고 관리하는 소프트웨어 환경. HTTP 요청·응답 처리, JSP를 서블릿으로 변환, 서블릿 생명주기 관리, 세션 관리, 요청 파라미터 파싱 등 기본 서비스 제공 (p.17)</li>
-<li>서블릿 컨테이너: 서블릿 생명주기를 관리하며 클라이언트 요청을 처리. 웹 컨테이너와 사실상 같은 의미 (p.17)</li>
-<li>Tomcat: Apache의 대표적 웹 컨테이너. 웹 서버와 웹 컨테이너 기능을 모두 포함 (p.17)</li>
-<li>WAS(웹 애플리케이션 서버): 비즈니스 로직을 실행하고 동적으로 웹 콘텐츠를 생성해 클라이언트에게 전달하는 서버 소프트웨어. 웹 컨테이너 기능 + 복잡한 비즈니스 로직 처리, DB 연결 관리, 트랜잭션 관리, 보안, 로깅, 인증 처리. 웹 컨테이너는 WAS의 일부. IBM WebSphere, Red Hat JBoss, Oracle WebLogic 등 (p.18)</li>
-<li>HTTP 프로토콜: 클라이언트와 웹 서버 간 데이터 전송을 위한 통신 규약. TCP 기반 응용 계층 프로토콜. 요청과 응답 구조 (p.20)</li>
-<li>Stateless: 서버가 응답한 후 클라이언트의 상태를 유지하지 않음. 상태 관리를 위해 쿠키나 세션 활용 필요 (p.20)</li>
-<li>HTTP 상태 코드(응답 코드): 200 요청의 성공적 처리, 400 잘못된 요청, 401 인증 실패, 403 권한 없음, 404 요청한 리소스 없음, 500 서버 내부 오류, 503 서버가 일시적으로 사용 불가 (p.23)</li>
+<li>웹(Web): 인터넷 기반 정보 서비스(WWW). 인터넷 상에 분산되어 존재하는 다양한 정보를 통일된 방법으로 찾아볼 수 있게 하는 정보공유시스템. 정보는 하이퍼텍스트 형태로 구성되며 HTML은 하이퍼텍스트 작성 언어. 팀 버너스리가 제안, 이후 Mosaic 브라우저로 대중화 <span class="pg">p.4</span></li>
+<li>W3C: World Wide Web Consortium의 약자. 1994년 설립된 국제 웹 표준화 기구. HTML, HTTP, XML, CSS 등 웹 관련 기술 관리 <span class="pg">p.4</span></li>
+<li>정적 웹 문서: 동일한 고정된 내용을 반복 전달하기 위한 문서. 요청하면 항상 동일한 결과가 전달됨 <span class="pg">p.5</span></li>
+<li>동적 웹 문서: 요청 시마다 서버에서 동적으로 새롭게 생성되는 문서. 처리 방식 2가지 — 클라이언트 측 처리(브라우저에서 실행, JavaScript) / 서버 애플리케이션 이용 방식(CGI, ASP, PHP, JSP 등) <span class="pg">p.6</span></li>
+<li>웹 애플리케이션: 웹 환경에서 실행되는 응용 프로그램. 사용자의 요청에 따라 동적으로 콘텐츠를 생성 <span class="pg">p.8</span></li>
+<li>웹 애플리케이션의 구분: 실행위치에 따라 클라이언트 측/서버 측 실행, 구현방식에 따라 컴파일/비컴파일 방식. JSP는 서버 측 실행 + 컴파일 방식 기술 <span class="pg">p.8</span></li>
+<li>웹 클라이언트(웹 브라우저): 웹 서버에 요청을 보내고 응답 받은 결과를 출력 <span class="pg">p.10</span></li>
+<li>웹 서버: 클라이언트의 요청을 처리하도록 프로세스를 관리하고 처리 결과를 클라이언트에 전달. 정적 콘텐츠(HTML, 이미지 파일 등) 제공. HTTP 프로토콜로 통신하며 HTTP 서버라고도 함. Apache HTTP Server, IIS, Nginx 등 <span class="pg">p.10, p.12</span></li>
+<li>웹 애플리케이션 서버(WAS, Web Application Server): 웹 애플리케이션의 실행 환경. JSP 프로그램을 실행시키고 결과를 웹 서버에 전달. 동적 콘텐츠 생성(JSP, Servlet), 비즈니스 로직 담당, 서버 성능 개선을 위해 웹 서버 기능을 분리. Tomcat, JBoss, WebLogic 등 <span class="pg">p.10, p.12</span></li>
+<li>데이터베이스: 웹 애플리케이션 실행에 필요한 데이터의 저장과 관리 <span class="pg">p.10</span></li>
+<li>서블릿(Servlet): 자바로 작성된 서버 측 웹 프로그램(.java). HTML 출력을 만듦. 표준 규약(서블릿 규약)을 따르는 서버 측 자바 클래스. 바이트 코드로 컴파일되어 웹 서버에 배포(.class). 소스 수정 시 재컴파일하여 배포해야 함 <span class="pg">p.14</span></li>
+<li>JSP: JavaServer Pages의 약자. HTML 파일의 필요한 부분에 자바 코드가 삽입된 형태(.jsp). JSP 파일을 서버에 탑재하면 최초 요청 시 WAS에 의해 서블릿으로 변환·컴파일되어 실행, 이후에는 컴파일된 서블릿 클래스가 실행됨 <span class="pg">p.14</span></li>
+<li>JSP의 특징: HTML에 삽입되는 스크립트로 개발 편리, 서블릿보다 가독성 높고 유지보수 쉬움, 자바 API·라이브러리 활용, 오픈 소스 도구·프레임워크와 통합, 플랫폼 독립적, 기술 표준화로 확장성·안정성 확보 <span class="pg">p.16</span></li>
+<li>웹 컨테이너: 웹 컴포넌트(JSP, Servlet 등)를 실행하고 관리하는 소프트웨어 환경. HTTP 요청·응답 처리, JSP를 서블릿으로 변환, 서블릿 생명주기 관리, 세션 관리, 요청 파라미터 파싱 등 기본 서비스 제공 <span class="pg">p.17</span></li>
+<li>서블릿 컨테이너: 서블릿 생명주기를 관리하며 클라이언트 요청을 처리. 웹 컨테이너와 사실상 같은 의미 <span class="pg">p.17</span></li>
+<li>Tomcat: Apache의 대표적 웹 컨테이너. 웹 서버와 웹 컨테이너 기능을 모두 포함 <span class="pg">p.17</span></li>
+<li>WAS(웹 애플리케이션 서버): 비즈니스 로직을 실행하고 동적으로 웹 콘텐츠를 생성해 클라이언트에게 전달하는 서버 소프트웨어. 웹 컨테이너 기능 + 복잡한 비즈니스 로직 처리, DB 연결 관리, 트랜잭션 관리, 보안, 로깅, 인증 처리. 웹 컨테이너는 WAS의 일부. IBM WebSphere, Red Hat JBoss, Oracle WebLogic 등 <span class="pg">p.18</span></li>
+<li>HTTP 프로토콜: 클라이언트와 웹 서버 간 데이터 전송을 위한 통신 규약. TCP 기반 응용 계층 프로토콜. 요청과 응답 구조 <span class="pg">p.20</span></li>
+<li>Stateless: 서버가 응답한 후 클라이언트의 상태를 유지하지 않음. 상태 관리를 위해 쿠키나 세션 활용 필요 <span class="pg">p.20</span></li>
+<li>HTTP 상태 코드(응답 코드): 200 요청의 성공적 처리, 400 잘못된 요청, 401 인증 실패, 403 권한 없음, 404 요청한 리소스 없음, 500 서버 내부 오류, 503 서버가 일시적으로 사용 불가 <span class="pg">p.23</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
 <ul>
-<li>정적 웹 문서 처리 순서 (p.5)<ol>
+<li>정적 웹 문서 처리 순서 <span class="pg">p.5</span><ol>
 <li>클라이언트가 서버에게 정적 웹 문서를 요청</li>
 <li>서버는 해당 문서를 찾아서 전달 → 항상 동일한 결과</li>
 </ol>
 </li>
-<li>웹 서비스 제공 구성도 (p.10~11): 웹 브라우저 ↔ 웹 서버 ↔ 웹 애플리케이션 서버(웹 컨테이너) ↔ 데이터베이스</li>
-<li>JSP 실행 절차 (p.14)<ol>
+<li>웹 서비스 제공 구성도 <span class="pg">p.10~11</span>: 웹 브라우저 ↔ 웹 서버 ↔ 웹 애플리케이션 서버(웹 컨테이너) ↔ 데이터베이스</li>
+<li>JSP 실행 절차 <span class="pg">p.14</span><ol>
 <li>JSP 파일(.jsp)을 서버에 탑재</li>
 <li>최초 요청 시 WAS에 의해 서블릿으로 변환</li>
 <li>컴파일되어 실행</li>
 <li>이후 요청은 컴파일된 서블릿 클래스가 실행됨</li>
 </ol>
 </li>
-<li>HTTP 요청 메시지 구조 (p.21)<ol>
+<li>HTTP 요청 메시지 구조 <span class="pg">p.21</span><ol>
 <li>시작 라인: 요청 방식, URI, 버전 번호</li>
 <li>요청 헤더: 한 라인에 하나씩, "헤더필드이름:값" 형식, 끝에 공백 라인</li>
 <li>요청 몸체: POST 요청 방식에서만 존재. HTML 폼 데이터를 POST로 전송할 때 사용</li>
 </ol>
 </li>
-<li>HTTP 응답 메시지 구조 (p.23)<ol>
+<li>HTTP 응답 메시지 구조 <span class="pg">p.23</span><ol>
 <li>시작 라인: HTTP 버전, 상태 코드(응답 코드), 응답 상태의 설명</li>
 <li>응답 헤더: 한 라인에 하나씩, "헤더필드이름:값" 형식, 끝에 공백 라인</li>
 <li>응답 몸체: HTML, JSON, 이미지 등 다양한 형태의 데이터</li>
 </ol>
 </li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
 <th>구분</th>
-<th>정적 웹 문서 (p.5)</th>
-<th>동적 웹 문서 (p.6)</th>
+<th>정적 웹 문서 <span class="pg">p.5</span></th>
+<th>동적 웹 문서 <span class="pg">p.6</span></th>
 </tr>
 </thead>
 <tbody>
@@ -460,8 +564,8 @@ pre code { padding:0; background:none; }
 <thead>
 <tr>
 <th>구분</th>
-<th>클라이언트 측 실행 (p.9)</th>
-<th>서버 측 실행 (p.9)</th>
+<th>클라이언트 측 실행 <span class="pg">p.9</span></th>
+<th>서버 측 실행 <span class="pg">p.9</span></th>
 </tr>
 </thead>
 <tbody>
@@ -486,8 +590,8 @@ pre code { padding:0; background:none; }
 <thead>
 <tr>
 <th>구분</th>
-<th>웹 서버 (p.12)</th>
-<th>웹 애플리케이션 서버 (p.12)</th>
+<th>웹 서버 <span class="pg">p.12</span></th>
+<th>웹 애플리케이션 서버 <span class="pg">p.12</span></th>
 </tr>
 </thead>
 <tbody>
@@ -512,8 +616,8 @@ pre code { padding:0; background:none; }
 <thead>
 <tr>
 <th>구분</th>
-<th>서블릿 (p.14)</th>
-<th>JSP (p.14)</th>
+<th>서블릿 <span class="pg">p.14</span></th>
+<th>JSP <span class="pg">p.14</span></th>
 </tr>
 </thead>
 <tbody>
@@ -538,8 +642,8 @@ pre code { padding:0; background:none; }
 <thead>
 <tr>
 <th>구분</th>
-<th>웹 컨테이너 (p.17)</th>
-<th>WAS (p.18)</th>
+<th>웹 컨테이너 <span class="pg">p.17</span></th>
+<th>WAS <span class="pg">p.18</span></th>
 </tr>
 </thead>
 <tbody>
@@ -564,8 +668,8 @@ pre code { padding:0; background:none; }
 <thead>
 <tr>
 <th>구분</th>
-<th>HTTP 요청 메시지 (p.21)</th>
-<th>HTTP 응답 메시지 (p.23)</th>
+<th>HTTP 요청 메시지 <span class="pg">p.21</span></th>
+<th>HTTP 응답 메시지 <span class="pg">p.23</span></th>
 </tr>
 </thead>
 <tbody>
@@ -581,7 +685,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>웹은 팀 버너스리가 제안, Mosaic 브라우저로 대중화. W3C는 1994년 설립된 국제 웹 표준화 기구(HTML, HTTP, XML, CSS 관리)</li>
 <li>동적 웹 문서 처리 방식 2가지: 클라이언트 측 처리(JavaScript) vs 서버 애플리케이션 이용(CGI, ASP, PHP, JSP)</li>
@@ -592,9 +699,15 @@ pre code { padding:0; background:none; }
 <li>웹 컨테이너 = 서블릿 컨테이너(사실상 같은 의미), 웹 컨테이너는 WAS의 일부. Tomcat은 웹 서버 + 웹 컨테이너 기능 모두 포함</li>
 <li>HTTP는 TCP 기반 응용 계층 프로토콜, Stateless → 쿠키·세션으로 상태 관리. 요청 몸체는 POST에서만 존재. 상태 코드 200/400/401/403/404/500/503</li>
 </ol>
-<hr />
-<h2>02강 개발환경 설정하기 (JDK, Eclipse, Tomcat, 동적 웹 프로젝트, WAR 배포)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s6"><h2><span class="no">02강</span>개발환경 설정하기<small>JDK, Eclipse, Tomcat, 동적 웹 프로젝트, WAR 배포</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>JDK 설치</li>
 <li>Eclipse 설치와 사용법</li>
@@ -602,64 +715,73 @@ pre code { padding:0; background:none; }
 <li>동적 웹 프로젝트 만들기</li>
 <li>WAR 파일로 배포하기</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>JSP 개발 환경: Java SE Development Kit 24(JDK 24) + Tomcat 9 또는 Tomcat 11 + Eclipse IDE for Enterprise Java and Web Developers (p.4)</li>
-<li>오라클-JDK / 오픈-JDK: JDK 배포판 두 종류. 오라클(oracle.com/java/technologies), 오픈(jdk.java.net) (p.4)</li>
-<li>JDK: Java VM, 핵심 API, 개발 툴을 제공. 압축 파일(openjdk-24.0.2_windows-x64_bin.zip)을 적당한 폴더에 풀면 설치됨 (p.5)</li>
-<li>JAVA_HOME: 새로 만드는 환경변수. 값은 JDK 설치 폴더(예: C:\jsp\jdk24) (p.6)</li>
-<li>Path: 기존 환경변수. 값에 [JDK설치폴더]\bin(예: C:\jsp\jdk24\bin)을 추가 (p.6)</li>
-<li>Eclipse IDE: 다양한 프로그래밍 언어 개발을 지원하는 무료 오픈소스 개발도구. 플러그-인을 추가하여 기능 확장 가능 (p.8)</li>
-<li>이클립스 재단: Eclipse IDE를 포함한 오픈소스 프로젝트를 관리·지원하는 비영리 조직. 확장 가능한 통합 개발환경을 만드는 것이 주요 목적 (p.8)</li>
-<li>이클립스 설치: eclipse-jee-년-월-R-win32-x86_64.zip 압축 해제, 실행 파일은 eclipse.exe (p.9)</li>
-<li>작업 공간(workspace): 개발물이 저장되는 디렉터리. 변경은 [File]-[Switch Workspace] 또는 [Window]-[Preferences]-[General]-[Workspace] (p.11)</li>
-<li>아파치 톰캣(Apache Tomcat): 아파치소프트웨어 재단(ASF)에서 개발된 오픈소스 웹 컨테이너. 서블릿과 JSP 규약을 구현하며 웹 서버 역할도 수행 (p.14)</li>
-<li>아파치 SW 재단: 비영리 오픈소스 소프트웨어 개발 지원 조직. 톰캣, 아파치 HTTP서버, Hadoop, Kafka 등 개발 (p.14)</li>
-<li>톰캣 설치: 압축 파일(.zip) 해제 또는 윈도우 서비스 인스톨러(.exe) (p.15)</li>
-<li>톰캣 기본 포트: 8080. 작동 확인은 http://localhost:8080/ 접속 (p.16)</li>
-<li>웹 컨테이너의 등록: JSP 페이지의 실행을 위한 실행 환경(Tomcat)을 이클립스 Server로 등록하는 것 (p.19)</li>
-<li>동적 웹 프로젝트(Dynamic Web Project): 이클립스에서 서블릿·JSP를 작성하기 위해 생성하는 프로젝트. Target runtime은 Tomcat v11.0 (p.18, p.21)</li>
-<li>한글 처리 인코딩: Workspace의 Text file encoding, JSP files, HTML Files 모두 'UTF-8'로 설정 (p.20)</li>
-<li>webapp 폴더: JSP 파일은 webapp 또는 하위 폴더에 위치 (p.23)</li>
-<li>배포(deployment): 개발이 끝난 웹 프로젝트를 서비스 제공을 위해 톰캣에 올리는 것. 외부에서 서비스에 접속 가능하도록 등록하는 과정 (p.28)</li>
-<li>WAR 파일(Web Application aRchive): 배포를 위해 웹 프로젝트를 압축한 파일(.war). HTML·JSP·서블릿·자바 클래스·이미지/CSS 리소스의 묶음, 웹 서비스 제공을 위한 폴더 구조를 가짐 (p.29)</li>
-<li>클래스 파일 위치 차이: Eclipse는 [웹프로젝트이름]\build\classes\, 톰캣은 [웹프로젝트이름]\WEB-INF\classes\ (p.29)</li>
+<li>JSP 개발 환경: Java SE Development Kit 24(JDK 24) + Tomcat 9 또는 Tomcat 11 + Eclipse IDE for Enterprise Java and Web Developers <span class="pg">p.4</span></li>
+<li>오라클-JDK / 오픈-JDK: JDK 배포판 두 종류. 오라클(oracle.com/java/technologies), 오픈(jdk.java.net) <span class="pg">p.4</span></li>
+<li>JDK: Java VM, 핵심 API, 개발 툴을 제공. 압축 파일(openjdk-24.0.2_windows-x64_bin.zip)을 적당한 폴더에 풀면 설치됨 <span class="pg">p.5</span></li>
+<li>JAVA_HOME: 새로 만드는 환경변수. 값은 JDK 설치 폴더(예: C:\jsp\jdk24) <span class="pg">p.6</span></li>
+<li>Path: 기존 환경변수. 값에 [JDK설치폴더]\bin(예: C:\jsp\jdk24\bin)을 추가 <span class="pg">p.6</span></li>
+<li>Eclipse IDE: 다양한 프로그래밍 언어 개발을 지원하는 무료 오픈소스 개발도구. 플러그-인을 추가하여 기능 확장 가능 <span class="pg">p.8</span></li>
+<li>이클립스 재단: Eclipse IDE를 포함한 오픈소스 프로젝트를 관리·지원하는 비영리 조직. 확장 가능한 통합 개발환경을 만드는 것이 주요 목적 <span class="pg">p.8</span></li>
+<li>이클립스 설치: eclipse-jee-년-월-R-win32-x86_64.zip 압축 해제, 실행 파일은 eclipse.exe <span class="pg">p.9</span></li>
+<li>작업 공간(workspace): 개발물이 저장되는 디렉터리. 변경은 [File]-[Switch Workspace] 또는 [Window]-[Preferences]-[General]-[Workspace] <span class="pg">p.11</span></li>
+<li>아파치 톰캣(Apache Tomcat): 아파치소프트웨어 재단(ASF)에서 개발된 오픈소스 웹 컨테이너. 서블릿과 JSP 규약을 구현하며 웹 서버 역할도 수행 <span class="pg">p.14</span></li>
+<li>아파치 SW 재단: 비영리 오픈소스 소프트웨어 개발 지원 조직. 톰캣, 아파치 HTTP서버, Hadoop, Kafka 등 개발 <span class="pg">p.14</span></li>
+<li>톰캣 설치: 압축 파일(.zip) 해제 또는 윈도우 서비스 인스톨러(.exe) <span class="pg">p.15</span></li>
+<li>톰캣 기본 포트: 8080. 작동 확인은 http://localhost:8080/ 접속 <span class="pg">p.16</span></li>
+<li>웹 컨테이너의 등록: JSP 페이지의 실행을 위한 실행 환경(Tomcat)을 이클립스 Server로 등록하는 것 <span class="pg">p.19</span></li>
+<li>동적 웹 프로젝트(Dynamic Web Project): 이클립스에서 서블릿·JSP를 작성하기 위해 생성하는 프로젝트. Target runtime은 Tomcat v11.0 <span class="pg">p.18, p.21</span></li>
+<li>한글 처리 인코딩: Workspace의 Text file encoding, JSP files, HTML Files 모두 'UTF-8'로 설정 <span class="pg">p.20</span></li>
+<li>webapp 폴더: JSP 파일은 webapp 또는 하위 폴더에 위치 <span class="pg">p.23</span></li>
+<li>배포(deployment): 개발이 끝난 웹 프로젝트를 서비스 제공을 위해 톰캣에 올리는 것. 외부에서 서비스에 접속 가능하도록 등록하는 과정 <span class="pg">p.28</span></li>
+<li>WAR 파일(Web Application aRchive): 배포를 위해 웹 프로젝트를 압축한 파일(.war). HTML·JSP·서블릿·자바 클래스·이미지/CSS 리소스의 묶음, 웹 서비스 제공을 위한 폴더 구조를 가짐 <span class="pg">p.29</span></li>
+<li>클래스 파일 위치 차이: Eclipse는 [웹프로젝트이름]\build\classes\, 톰캣은 [웹프로젝트이름]\WEB-INF\classes\ <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. JDK 설치와 환경변수 설정 (p.5~6)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1. JDK 설치와 환경변수 설정 <span class="pg">p.5~6</span></strong></p>
 <ol>
 <li>https://jdk.java.net/24/ 에서 openjdk-24.0.2_windows-x64_bin.zip 다운로드 → 압축 해제</li>
 <li>[내 PC]-[속성]-[고급 시스템 설정]-[환경 변수]</li>
 <li>JAVA_HOME 새로 생성 → JDK 설치 폴더</li>
 <li>Path에 [JDK설치폴더]\bin 추가</li>
 </ol>
-<p><strong>2. 톰캣 실행·확인·종료 (p.16, 압축 파일 설치 기준)</strong></p>
+<p class="sub"><strong>2. 톰캣 실행·확인·종료 (p.16, 압축 파일 설치 기준)</strong></p>
 <ol>
 <li>실행: [설치폴더]\bin\startup.bat</li>
 <li>확인: 브라우저에서 http://localhost:8080/ 접속 → 응답 확인</li>
 <li>종료: [설치폴더]\bin\shutdown.bat</li>
 </ol>
-<p><strong>3. 이클립스를 이용한 웹 개발 흐름 (p.18)</strong></p>
+<p class="sub"><strong>3. 이클립스를 이용한 웹 개발 흐름 <span class="pg">p.18</span></strong></p>
 <ul>
 <li>사전 작업: 톰캣을 이클립스에 서버로 등록 → 동적 웹 프로젝트 생성</li>
 <li>개발: 서블릿 또는 JSP 페이지 작성 → 실행하여 테스트(요청과 응답)</li>
 <li>배포와 서비스 제공: 웹 프로젝트를 .war 파일로 톰캣에 배포 → 톰캣을 통해 서비스 제공</li>
 </ul>
-<p><strong>4. 이클립스에 톰캣 등록 (p.19)</strong>
+<p><strong>4. 이클립스에 톰캣 등록 <span class="pg">p.19</span></strong>
 [Servers] 뷰 빈 공간 우클릭 [New]-[Server] (또는 [File]-[New]-[Other]-[Server]) → [Apache]-[Tomcat v11.0 Server]-[Next] → Tomcat 설치 폴더 지정 → [Finish]</p>
-<p><strong>5. UTF-8 인코딩 설정 (p.20)</strong>
+<p><strong>5. UTF-8 인코딩 설정 <span class="pg">p.20</span></strong>
 [Window]-[Preferences...] → [General]-[Workspace]의 'Text file encoding'에서 [Other]-[UTF-8] → [Apply] → [Web]-[JSP files], [Web]-[HTML Files]도 UTF-8</p>
-<p><strong>6. 동적 웹 프로젝트 생성 (p.21)</strong>
+<p><strong>6. 동적 웹 프로젝트 생성 <span class="pg">p.21</span></strong>
 [File]-[New]-[Dynamic Web Project] (없으면 [File]-[New]-[Other]-[Web]-[Dynamic Web Project]) → 프로젝트 이름 입력 → Target runtime Tomcat v11.0 확인 → [Finish]</p>
-<p><strong>7. JSP 파일 작성·실행 (p.23, p.26)</strong></p>
+<p class="sub"><strong>7. JSP 파일 작성·실행 <span class="pg">p.23, p.26</span></strong></p>
 <ol>
 <li>프로젝트 이름(또는 webapp 폴더) 우클릭 [New]-[JSP File] → "hello.jsp" 입력 → [Finish] → 코드 골격 생성</li>
 <li>실행: 실행 버튼 또는 [Run]-[Run As]-[Run on Server]</li>
 <li>테스트 주소: http://localhost:8080/프로젝트이름/xxx.jsp</li>
 </ol>
-<p><strong>8. WAR 파일 배포 (p.30)</strong>
+<p><strong>8. WAR 파일 배포 <span class="pg">p.30</span></strong>
 프로젝트 이름 우클릭 [Export]-[WAR file] → 배포 위치를 [톰캣설치폴더]\webapps로 지정 → 프로젝트이름.war 저장 → 브라우저에서 http://localhost:8080/프로젝트이름/xxx.jsp 요청·응답</p>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -670,137 +792,233 @@ pre code { padding:0; background:none; }
 </thead>
 <tbody>
 <tr>
-<td>JDK 배포판 (p.4)</td>
+<td>JDK 배포판 <span class="pg">p.4</span></td>
 <td>오라클-JDK: oracle.com/java/technologies</td>
 <td>오픈-JDK: jdk.java.net</td>
 </tr>
 <tr>
-<td>환경변수 (p.6)</td>
+<td>환경변수 <span class="pg">p.6</span></td>
 <td>JAVA_HOME: 새로 만듦, 값=JDK 설치 폴더</td>
 <td>Path: 기존 변수에 [JDK설치폴더]\bin 추가</td>
 </tr>
 <tr>
-<td>재단 (p.8, p.14)</td>
+<td>재단 <span class="pg">p.8, p.14</span></td>
 <td>이클립스 재단: Eclipse IDE 관리, 확장 가능한 통합 개발환경</td>
 <td>아파치 SW 재단(ASF): 톰캣·아파치 HTTP서버·Hadoop·Kafka</td>
 </tr>
 <tr>
-<td>톰캣의 역할 (p.14)</td>
+<td>톰캣의 역할 <span class="pg">p.14</span></td>
 <td>웹 컨테이너: 서블릿·JSP 규약 구현</td>
 <td>웹 서버 역할도 수행</td>
 </tr>
 <tr>
-<td>톰캣 설치 방식 (p.15)</td>
+<td>톰캣 설치 방식 <span class="pg">p.15</span></td>
 <td>압축 파일(.zip) 해제</td>
 <td>윈도우 서비스 인스톨러(.exe)</td>
 </tr>
 <tr>
-<td>톰캣 배치 파일 (p.16)</td>
+<td>톰캣 배치 파일 <span class="pg">p.16</span></td>
 <td>startup.bat: 실행</td>
 <td>shutdown.bat: 종료</td>
 </tr>
 <tr>
-<td>작업 공간 변경 (p.11)</td>
+<td>작업 공간 변경 <span class="pg">p.11</span></td>
 <td>[File]-[Switch Workspace]</td>
 <td>[Window]-[Preferences]-[General]-[Workspace]</td>
 </tr>
 <tr>
-<td>클래스 파일 위치 (p.29)</td>
+<td>클래스 파일 위치 <span class="pg">p.29</span></td>
 <td>Eclipse: [웹프로젝트이름]\build\classes\</td>
 <td>톰캣: [웹프로젝트이름]\WEB-INF\classes\</td>
 </tr>
 <tr>
-<td>개발 vs 배포 (p.18, p.30)</td>
+<td>개발 vs 배포 <span class="pg">p.18, p.30</span></td>
 <td>동적 웹 프로젝트: 이클립스에서 개발·테스트</td>
 <td>WAR 파일: 톰캣 webapps에 배포하여 서비스</td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>JSP 개발 환경 3요소: JDK 24, Tomcat 9/11, Eclipse IDE for Enterprise Java and Web Developers (p.4)</li>
-<li>JDK가 제공하는 것: Java VM, 핵심 API, 개발 툴 (p.5)</li>
-<li>환경변수: JAVA_HOME은 새로 만들어 JDK 설치 폴더, Path에는 [JDK설치폴더]\bin 추가 (p.6)</li>
-<li>아파치 톰캣 = ASF가 개발한 오픈소스 웹 컨테이너, 서블릿·JSP 규약 구현 + 웹 서버 역할 (p.14)</li>
-<li>톰캣 기본 포트 8080, startup.bat로 실행·shutdown.bat로 종료, http://localhost:8080/ 으로 확인 (p.16)</li>
-<li>한글 처리를 위해 Workspace·JSP files·HTML Files 인코딩을 UTF-8로 설정 (p.20)</li>
-<li>JSP 파일은 webapp(또는 하위) 폴더에 두고 http://localhost:8080/프로젝트이름/xxx.jsp 로 테스트 (p.23)</li>
-<li>WAR = Web Application aRchive, [Export]-[WAR file]로 [톰캣설치폴더]\webapps에 배포. Eclipse(build\classes)와 톰캣(WEB-INF\classes)의 디렉터리 구조가 다름 (p.29~30)</li>
+<li>JSP 개발 환경 3요소: JDK 24, Tomcat 9/11, Eclipse IDE for Enterprise Java and Web Developers <span class="pg">p.4</span></li>
+<li>JDK가 제공하는 것: Java VM, 핵심 API, 개발 툴 <span class="pg">p.5</span></li>
+<li>환경변수: JAVA_HOME은 새로 만들어 JDK 설치 폴더, Path에는 [JDK설치폴더]\bin 추가 <span class="pg">p.6</span></li>
+<li>아파치 톰캣 = ASF가 개발한 오픈소스 웹 컨테이너, 서블릿·JSP 규약 구현 + 웹 서버 역할 <span class="pg">p.14</span></li>
+<li>톰캣 기본 포트 8080, startup.bat로 실행·shutdown.bat로 종료, http://localhost:8080/ 으로 확인 <span class="pg">p.16</span></li>
+<li>한글 처리를 위해 Workspace·JSP files·HTML Files 인코딩을 UTF-8로 설정 <span class="pg">p.20</span></li>
+<li>JSP 파일은 webapp(또는 하위) 폴더에 두고 http://localhost:8080/프로젝트이름/xxx.jsp 로 테스트 <span class="pg">p.23</span></li>
+<li>WAR = Web Application aRchive, [Export]-[WAR file]로 [톰캣설치폴더]\webapps에 배포. Eclipse(build\classes)와 톰캣(WEB-INF\classes)의 디렉터리 구조가 다름 <span class="pg">p.29~30</span></li>
 </ul>
-<hr />
-<h2>03강 JSP 개요 (JSP 기술, JSP 페이지 작성, page 지시어, 스크립트 요소)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s7"><h2><span class="no">03강</span>JSP 개요<small>JSP 기술, JSP 페이지 작성, page 지시어, 스크립트 요소</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>JSP 기술</li>
 <li>JSP 페이지 작성하기</li>
 <li>page 지시어</li>
 <li>스크립트 요소</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>JSP(JavaServer Pages)</strong>: 1999년 Sun Microsystems가 최초 발표. 서블릿 기반으로 웹 응용의 프레젠테이션 계층을 구현하기 위해 고안됨 (p.4)</li>
-<li><strong>JSTL과 EL</strong>: JSP의 확장 기술. 스크립트릿 없이 JSP 페이지를 쉽고 간결하게 작성할 수 있음 (p.4)</li>
-<li><strong>Jakarta EE</strong>: 오라클이 Java EE를 이클립스 재단에 이관 → 현재 이클립스 재단이 관리. JSP·EL·JSTL은 모두 Jakarta EE의 하위 독립 사양. 최신은 Jakarta EE 11(2024), JSP 4.0, Servlet 6.1, EL 6.0, JSTL 3.0 (p.4)</li>
-<li><strong>정적 데이터</strong>: HTML이나 XML 등으로 구성된 고정된 콘텐츠. 응답 문서를 만들 때 그대로 출력됨 (예: <code>&lt;h1&gt; Hello, JSP! &lt;/h1&gt;</code>) (p.5)</li>
-<li><strong>동적 데이터(JSP 요소)</strong>: JSP 태그로 표현되는 프로그래밍적 요소. 적절한 Java 코드로 변환·처리되어 동적 컨텐츠가 생성됨 (p.5)</li>
-<li><strong>JSP 페이지의 기본 구조</strong>: HTML 문서 구조에 기초. HTML이 기본 틀이며 필요한 경우 자바 코드 삽입. 지시어(<code>&lt;%@ page ... %&gt;</code>) / 템플릿 데이터(<code>&lt;html&gt;</code> 태그·텍스트, 클라이언트에게 그대로 전달) / JSP 요소(<code>&lt;% ... %&gt;</code>, 동적 로직) (p.7)</li>
-<li><strong>스크립트 요소(scripting elements)</strong>: JSP에 자바 코드를 삽입하기 위한 요소. 스크립트릿·표현식·선언의 형태 (p.8, p.9)</li>
-<li><strong>지시어(directives)</strong>: JSP 페이지에 대한 전역적 설정 정보를 지정. 서블릿 소스 코드로 변환될 때 사용되는 정보 (p.10)</li>
-<li><strong>내장 객체(implicit objects)</strong>: 웹 컨테이너가 JSP 실행을 위해 자동 생성. 스크립트릿·표현식에서 선언하지 않고 사용. request, response, session, application, out, config, page, pageContext, exception (p.11)</li>
-<li><strong>액션 태그(action tags)</strong>: XML 기반 태그로 자바 코드를 대신해 JSP 동작을 제어. 요청을 처리할 때 특별한 동작 수행. 표준 액션 태그는 접두어 <code>jsp:</code> (p.8, p.12)</li>
-<li><strong>표현 언어(Expression Language)</strong>: 데이터를 쉽게 다루기 위한 간단한 수식 언어. 형태는 <code>${expr}</code>. 스크립트 요소 밖에서 사용. 자체 내장 객체 제공, 액션 태그 속성 값 설정·텍스트 출력에 사용 (p.13)</li>
-<li><strong>JSTL(JSP Standard Tag Library)</strong>: 자주 사용되는 기능을 태그로 표준화한 태그 모음. 조건문·반복문·포맷 처리 등을 태그 형태로 제공 (p.14)</li>
-<li><strong>사용자 정의 태그</strong>: 사용자가 직접 구현한 커스텀 태그. JSP 표준 태그를 확장하기 위한 것 (p.14)</li>
-<li><strong>JSP 주석</strong>: <code>&lt;%-- 설명 --%&gt;</code> (p.8)</li>
-<li><strong>page 지시어</strong>: JSP 페이지에 대한 설정 정보를 속성으로 지정. JSP 페이지가 서블릿 코드로 변환될 때 반영. 여러 속성을 한 줄 또는 여러 줄로 나누어 설정해도 무방 (p.16)</li>
-<li><strong>MIME</strong>: 문서 형식에 관한 표준. 웹 서버가 응답 메시지를 전송할 때 먼저 문서 종류 정보를 보냄. 기본 text/html, 그 외 text/xml, text/plain 등 (p.19)</li>
-<li><strong>스크립트릿</strong>: 동적 콘텐츠를 생성하기 위한 자바 프로그램 조각. HTML과 섞여 있는 자바 코드. <code>&lt;% ... %&gt;</code> (p.21)</li>
-<li><strong>표현식</strong>: 변수나 수식의 값을 응답 결과에 포함. 스크립트릿을 사용하지 않고 출력하는 방법. <code>&lt;%= 수식 %&gt;</code> 세미콜론 없음, 결과는 문자열로 출력 (p.22)</li>
-<li><strong>선언</strong>: 서블릿 클래스의 메서드 또는 변수(필드)를 선언. 선언된 것은 스크립트릿·표현식에서 사용 가능, 사용 전에 먼저 선언. <code>&lt;%! ... %&gt;</code> (p.23)</li>
+<li><strong>JSP(JavaServer Pages)</strong>: 1999년 Sun Microsystems가 최초 발표. 서블릿 기반으로 웹 응용의 프레젠테이션 계층을 구현하기 위해 고안됨 <span class="pg">p.4</span></li>
+<li><strong>JSTL과 EL</strong>: JSP의 확장 기술. 스크립트릿 없이 JSP 페이지를 쉽고 간결하게 작성할 수 있음 <span class="pg">p.4</span></li>
+<li><strong>Jakarta EE</strong>: 오라클이 Java EE를 이클립스 재단에 이관 → 현재 이클립스 재단이 관리. JSP·EL·JSTL은 모두 Jakarta EE의 하위 독립 사양. 최신은 Jakarta EE 11(2024), JSP 4.0, Servlet 6.1, EL 6.0, JSTL 3.0 <span class="pg">p.4</span></li>
+<li><strong>정적 데이터</strong>: HTML이나 XML 등으로 구성된 고정된 콘텐츠. 응답 문서를 만들 때 그대로 출력됨 (예: <code>&lt;h1&gt; Hello, JSP! &lt;/h1&gt;</code>) <span class="pg">p.5</span></li>
+<li><strong>동적 데이터(JSP 요소)</strong>: JSP 태그로 표현되는 프로그래밍적 요소. 적절한 Java 코드로 변환·처리되어 동적 컨텐츠가 생성됨 <span class="pg">p.5</span></li>
+<li><strong>JSP 페이지의 기본 구조</strong>: HTML 문서 구조에 기초. HTML이 기본 틀이며 필요한 경우 자바 코드 삽입. 지시어(<code>&lt;%@ page ... %&gt;</code>) / 템플릿 데이터(<code>&lt;html&gt;</code> 태그·텍스트, 클라이언트에게 그대로 전달) / JSP 요소(<code>&lt;% ... %&gt;</code>, 동적 로직) <span class="pg">p.7</span></li>
+<li><strong>스크립트 요소(scripting elements)</strong>: JSP에 자바 코드를 삽입하기 위한 요소. 스크립트릿·표현식·선언의 형태 <span class="pg">p.8, p.9</span></li>
+<li><strong>지시어(directives)</strong>: JSP 페이지에 대한 전역적 설정 정보를 지정. 서블릿 소스 코드로 변환될 때 사용되는 정보 <span class="pg">p.10</span></li>
+<li><strong>내장 객체(implicit objects)</strong>: 웹 컨테이너가 JSP 실행을 위해 자동 생성. 스크립트릿·표현식에서 선언하지 않고 사용. request, response, session, application, out, config, page, pageContext, exception <span class="pg">p.11</span></li>
+<li><strong>액션 태그(action tags)</strong>: XML 기반 태그로 자바 코드를 대신해 JSP 동작을 제어. 요청을 처리할 때 특별한 동작 수행. 표준 액션 태그는 접두어 <code>jsp:</code> <span class="pg">p.8, p.12</span></li>
+<li><strong>표현 언어(Expression Language)</strong>: 데이터를 쉽게 다루기 위한 간단한 수식 언어. 형태는 <code>${expr}</code>. 스크립트 요소 밖에서 사용. 자체 내장 객체 제공, 액션 태그 속성 값 설정·텍스트 출력에 사용 <span class="pg">p.13</span></li>
+<li><strong>JSTL(JSP Standard Tag Library)</strong>: 자주 사용되는 기능을 태그로 표준화한 태그 모음. 조건문·반복문·포맷 처리 등을 태그 형태로 제공 <span class="pg">p.14</span></li>
+<li><strong>사용자 정의 태그</strong>: 사용자가 직접 구현한 커스텀 태그. JSP 표준 태그를 확장하기 위한 것 <span class="pg">p.14</span></li>
+<li><strong>JSP 주석</strong>: <code>&lt;%-- 설명 --%&gt;</code> <span class="pg">p.8</span></li>
+<li><strong>page 지시어</strong>: JSP 페이지에 대한 설정 정보를 속성으로 지정. JSP 페이지가 서블릿 코드로 변환될 때 반영. 여러 속성을 한 줄 또는 여러 줄로 나누어 설정해도 무방 <span class="pg">p.16</span></li>
+<li><strong>MIME</strong>: 문서 형식에 관한 표준. 웹 서버가 응답 메시지를 전송할 때 먼저 문서 종류 정보를 보냄. 기본 text/html, 그 외 text/xml, text/plain 등 <span class="pg">p.19</span></li>
+<li><strong>스크립트릿</strong>: 동적 콘텐츠를 생성하기 위한 자바 프로그램 조각. HTML과 섞여 있는 자바 코드. <code>&lt;% ... %&gt;</code> <span class="pg">p.21</span></li>
+<li><strong>표현식</strong>: 변수나 수식의 값을 응답 결과에 포함. 스크립트릿을 사용하지 않고 출력하는 방법. <code>&lt;%= 수식 %&gt;</code> 세미콜론 없음, 결과는 문자열로 출력 <span class="pg">p.22</span></li>
+<li><strong>선언</strong>: 서블릿 클래스의 메서드 또는 변수(필드)를 선언. 선언된 것은 스크립트릿·표현식에서 사용 가능, 사용 전에 먼저 선언. <code>&lt;%! ... %&gt;</code> <span class="pg">p.23</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. 스크립트 요소 3가지 (p.9)</strong>
-| 요소 | 태그 | 용도 |
-|---|---|---|
-| 스크립트릿 | <code>&lt;% … %&gt;</code> | JSP 페이지에 삽입되는 자바 코드 |
-| 표현식 | <code>&lt;%= … %&gt;</code> | 출력을 위한 수식 |
-| 선언 | <code>&lt;%! … %&gt;</code> | 변수나 메소드의 선언 |</p>
-<p><strong>2. 지시어 기본 형식과 종류 (p.10)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1. 스크립트 요소 3가지 <span class="pg">p.9</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>요소</th>
+<th>태그</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스크립트릿</td>
+<td><code>&lt;% … %&gt;</code></td>
+<td>JSP 페이지에 삽입되는 자바 코드</td>
+</tr>
+<tr>
+<td>표현식</td>
+<td><code>&lt;%= … %&gt;</code></td>
+<td>출력을 위한 수식</td>
+</tr>
+<tr>
+<td>선언</td>
+<td><code>&lt;%! … %&gt;</code></td>
+<td>변수나 메소드의 선언</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>2. 지시어 기본 형식과 종류 <span class="pg">p.10</span></strong></p>
 <ul>
 <li>형식: <code>&lt;%@ 지시어이름 속성1="값1" 속성2="값2" ... %&gt;</code></li>
 <li><code>&lt;%@ page ... %&gt;</code> — JSP 페이지 전체에 적용되는 속성 설정</li>
 <li><code>&lt;%@ include file="파일이름" %&gt;</code> — 변환 전에 삽입시킬 텍스트 파일 지정(정적 include)</li>
 <li><code>&lt;%@ taglib prefix="c" uri="jakarta.tags.core" %&gt;</code> — 사용할 태그 라이브러리 선언</li>
 </ul>
-<p><strong>3. page 지시어 주요 속성 (p.17~18)</strong>
-| 속성 | 설명 | 기본값 |
-|---|---|---|
-| autoFlush | true: 버퍼가 차면 자동으로 비워 클라이언트에 전송 / false: 버퍼가 차면 예외 발생 | true |
-| contentType | 응답의 종류(MIME 타입)와 charset 설정 | text/html |
-| import | JSP 페이지에서 사용할 자바 클래스 지정 | – |
-| language | 스크립트 요소에서 사용할 프로그래밍 언어 | java |
-| session | session 객체 사용 여부 | true |
-| buffer | 출력 버퍼 크기. 'none'이면 버퍼 미사용 | 8kb |
-| info | JSP 페이지 설명 텍스트 | – |
-| errorPage | 실행 중 에러 발생 시 보여줄 페이지 | – |
-| isErrorPage | 현재 페이지가 에러 페이지인지 여부 | false |
-| pageEncoding | JSP 페이지 자신의 문자 인코딩 | – |
-| isELIgnored | 표현 언어 사용 여부 | false |
-| trimDirectiveWhitespaces | 지시어로 생성되는 불필요한 공백 제거 여부 | false |</p>
-<p><strong>4. 액션 태그 형식·종류 (p.12)</strong></p>
+<p class="sub"><strong>3. page 지시어 주요 속성 <span class="pg">p.17~18</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>속성</th>
+<th>설명</th>
+<th>기본값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>autoFlush</td>
+<td>true: 버퍼가 차면 자동으로 비워 클라이언트에 전송 / false: 버퍼가 차면 예외 발생</td>
+<td>true</td>
+</tr>
+<tr>
+<td>contentType</td>
+<td>응답의 종류(MIME 타입)와 charset 설정</td>
+<td>text/html</td>
+</tr>
+<tr>
+<td>import</td>
+<td>JSP 페이지에서 사용할 자바 클래스 지정</td>
+<td>–</td>
+</tr>
+<tr>
+<td>language</td>
+<td>스크립트 요소에서 사용할 프로그래밍 언어</td>
+<td>java</td>
+</tr>
+<tr>
+<td>session</td>
+<td>session 객체 사용 여부</td>
+<td>true</td>
+</tr>
+<tr>
+<td>buffer</td>
+<td>출력 버퍼 크기. 'none'이면 버퍼 미사용</td>
+<td>8kb</td>
+</tr>
+<tr>
+<td>info</td>
+<td>JSP 페이지 설명 텍스트</td>
+<td>–</td>
+</tr>
+<tr>
+<td>errorPage</td>
+<td>실행 중 에러 발생 시 보여줄 페이지</td>
+<td>–</td>
+</tr>
+<tr>
+<td>isErrorPage</td>
+<td>현재 페이지가 에러 페이지인지 여부</td>
+<td>false</td>
+</tr>
+<tr>
+<td>pageEncoding</td>
+<td>JSP 페이지 자신의 문자 인코딩</td>
+<td>–</td>
+</tr>
+<tr>
+<td>isELIgnored</td>
+<td>표현 언어 사용 여부</td>
+<td>false</td>
+</tr>
+<tr>
+<td>trimDirectiveWhitespaces</td>
+<td>지시어로 생성되는 불필요한 공백 제거 여부</td>
+<td>false</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>4. 액션 태그 형식·종류 <span class="pg">p.12</span></strong></p>
 <ul>
 <li><code>&lt;jsp:액션이름 속성="값" ... /&gt;</code> 또는 <code>&lt;jsp:액션이름 속성="값" ...&gt; 자식 태그 &lt;/jsp:액션이름&gt;</code></li>
 <li><code>&lt;jsp:include page="파일명" /&gt;</code>, <code>&lt;jsp:forward page="파일명" /&gt;</code>, <code>&lt;jsp:param name="이름" value="값" /&gt;</code>, <code>&lt;jsp:useBean id="객체이름" class="클래스이름" /&gt;</code></li>
 </ul>
-<p><strong>5. 핵심 코드 패턴</strong></p>
+<p class="sub"><strong>5. 핵심 코드 패턴</strong></p>
 <ul>
-<li>내장 객체 사용: <code>&lt;% out.print(request.getParameter("name")); %&gt;</code> (p.11)</li>
-<li>표현식 동치: <code>&lt;%= 수식 %&gt;</code> ≡ <code>&lt;% out.print(수식); %&gt;</code> (p.22)</li>
-<li>EL 동치: <code>&lt;p&gt;안녕하세요, ${param.name}님!&lt;/p&gt;</code> ≡ <code>&lt;%= request.getParameter("name") %&gt;</code> (p.13)</li>
-<li>한글 인코딩: <code>&lt;%@ page contentType="text/html; charset=UTF-8" %&gt;</code> (p.19)</li>
-<li>스크립트릿 예: <code>&lt;% out.print(new java.util.Date()); %&gt;</code> (p.5)</li>
+<li>내장 객체 사용: <code>&lt;% out.print(request.getParameter("name")); %&gt;</code> <span class="pg">p.11</span></li>
+<li>표현식 동치: <code>&lt;%= 수식 %&gt;</code> ≡ <code>&lt;% out.print(수식); %&gt;</code> <span class="pg">p.22</span></li>
+<li>EL 동치: <code>&lt;p&gt;안녕하세요, ${param.name}님!&lt;/p&gt;</code> ≡ <code>&lt;%= request.getParameter("name") %&gt;</code> <span class="pg">p.13</span></li>
+<li>한글 인코딩: <code>&lt;%@ page contentType="text/html; charset=UTF-8" %&gt;</code> <span class="pg">p.19</span></li>
+<li>스크립트릿 예: <code>&lt;% out.print(new java.util.Date()); %&gt;</code> <span class="pg">p.5</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -812,117 +1030,135 @@ pre code { padding:0; background:none; }
 <tbody>
 <tr>
 <td>정적 데이터 vs 동적 데이터</td>
-<td>HTML·XML 고정 콘텐츠, 그대로 출력 (p.5)</td>
-<td>JSP 요소, Java 코드로 변환·처리되어 생성 (p.5)</td>
+<td>HTML·XML 고정 콘텐츠, 그대로 출력 <span class="pg">p.5</span></td>
+<td>JSP 요소, Java 코드로 변환·처리되어 생성 <span class="pg">p.5</span></td>
 </tr>
 <tr>
 <td>스크립트릿 vs 표현식</td>
-<td><code>&lt;% %&gt;</code> 자바 코드, 세미콜론 있음 (p.21)</td>
-<td><code>&lt;%= %&gt;</code> 값 출력, 세미콜론 없음 (p.22)</td>
+<td><code>&lt;% %&gt;</code> 자바 코드, 세미콜론 있음 <span class="pg">p.21</span></td>
+<td><code>&lt;%= %&gt;</code> 값 출력, 세미콜론 없음 <span class="pg">p.22</span></td>
 </tr>
 <tr>
 <td>표현식 vs 선언</td>
-<td><code>&lt;%= %&gt;</code> 수식 값 출력 (p.22)</td>
-<td><code>&lt;%! %&gt;</code> 서블릿 클래스의 필드·메서드 선언 (p.23)</td>
+<td><code>&lt;%= %&gt;</code> 수식 값 출력 <span class="pg">p.22</span></td>
+<td><code>&lt;%! %&gt;</code> 서블릿 클래스의 필드·메서드 선언 <span class="pg">p.23</span></td>
 </tr>
 <tr>
 <td>지시어 vs 액션 태그</td>
-<td><code>&lt;%@ %&gt;</code> 서블릿 변환 시 설정 정보 (p.10)</td>
-<td><code>&lt;jsp: /&gt;</code> 요청 처리 시 특별한 동작 (p.12)</td>
+<td><code>&lt;%@ %&gt;</code> 서블릿 변환 시 설정 정보 <span class="pg">p.10</span></td>
+<td><code>&lt;jsp: /&gt;</code> 요청 처리 시 특별한 동작 <span class="pg">p.12</span></td>
 </tr>
 <tr>
 <td><code>&lt;%@ include file %&gt;</code> vs <code>&lt;jsp:include page&gt;</code></td>
-<td>변환 전에 파일 삽입(정적 include) (p.10)</td>
-<td>액션 태그, 요청 처리 시 동작 (p.12)</td>
+<td>변환 전에 파일 삽입(정적 include) <span class="pg">p.10</span></td>
+<td>액션 태그, 요청 처리 시 동작 <span class="pg">p.12</span></td>
 </tr>
 <tr>
 <td>표현식 <code>&lt;%= %&gt;</code> vs 표현 언어 <code>${}</code></td>
-<td>스크립트 요소 (p.9)</td>
-<td>스크립트 요소 밖에서 사용, 자체 내장 객체 (p.13)</td>
+<td>스크립트 요소 <span class="pg">p.9</span></td>
+<td>스크립트 요소 밖에서 사용, 자체 내장 객체 <span class="pg">p.13</span></td>
 </tr>
 <tr>
 <td>errorPage vs isErrorPage</td>
-<td>에러 발생 시 보여줄 페이지 지정 (p.18)</td>
-<td>현재 페이지가 에러 페이지인지 여부, 기본 false (p.18)</td>
+<td>에러 발생 시 보여줄 페이지 지정 <span class="pg">p.18</span></td>
+<td>현재 페이지가 에러 페이지인지 여부, 기본 false <span class="pg">p.18</span></td>
 </tr>
 <tr>
 <td>autoFlush true vs false</td>
-<td>버퍼 차면 자동 전송 (p.17)</td>
-<td>버퍼 차면 예외 발생 (p.17)</td>
+<td>버퍼 차면 자동 전송 <span class="pg">p.17</span></td>
+<td>버퍼 차면 예외 발생 <span class="pg">p.17</span></td>
 </tr>
 <tr>
 <td>JSTL vs 사용자 정의 태그</td>
-<td>표준화된 태그 모음 (p.14)</td>
-<td>사용자가 직접 구현, 표준 태그 확장 (p.14)</td>
+<td>표준화된 태그 모음 <span class="pg">p.14</span></td>
+<td>사용자가 직접 구현, 표준 태그 확장 <span class="pg">p.14</span></td>
 </tr>
 <tr>
 <td>JSP 주석 vs HTML 템플릿</td>
-<td><code>&lt;%-- --%&gt;</code> (p.8)</td>
-<td><code>&lt;html&gt;</code> 태그·텍스트는 클라이언트에 그대로 전달 (p.7)</td>
+<td><code>&lt;%-- --%&gt;</code> <span class="pg">p.8</span></td>
+<td><code>&lt;html&gt;</code> 태그·텍스트는 클라이언트에 그대로 전달 <span class="pg">p.7</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
-<li>JSP는 1999년 Sun Microsystems 최초 발표, 서블릿 기반 프레젠테이션 계층용. 현재는 이클립스 재단이 Jakarta EE 관리 — Jakarta EE 11(2024), JSP 4.0, Servlet 6.1, EL 6.0, JSTL 3.0 (p.4)</li>
-<li>스크립트 요소 3종 태그 구분: 스크립트릿 <code>&lt;% %&gt;</code> / 표현식 <code>&lt;%= %&gt;</code> / 선언 <code>&lt;%! %&gt;</code>. 표현식은 세미콜론 없고 <code>&lt;% out.print(수식); %&gt;</code>와 동일 (p.9, p.22)</li>
-<li>지시어 3종: page(페이지 전체 속성) / include(변환 전 삽입, 정적 include) / taglib(<code>prefix</code>, <code>uri="jakarta.tags.core"</code>) (p.10)</li>
-<li>page 지시어 기본값 암기: autoFlush true, contentType text/html, language java, session true, buffer 8kb, isErrorPage false, isELIgnored false, trimDirectiveWhitespaces false (p.17~18)</li>
-<li>내장 객체 9개(request, response, session, application, out, config, page, pageContext, exception)는 웹 컨테이너가 자동 생성, 선언 없이 사용 (p.11)</li>
-<li>표준 액션 태그는 접두어 <code>jsp:</code> — include, forward, param, useBean (p.12)</li>
-<li>표현 언어 <code>${expr}</code>는 스크립트 요소 밖에서 사용. <code>${param.name}</code> ≡ <code>&lt;%= request.getParameter("name") %&gt;</code> (p.13)</li>
-<li>contentType은 MIME 타입 + charset 설정. 한글은 <code>contentType="text/html; charset=UTF-8"</code> (p.19)</li>
+<li>JSP는 1999년 Sun Microsystems 최초 발표, 서블릿 기반 프레젠테이션 계층용. 현재는 이클립스 재단이 Jakarta EE 관리 — Jakarta EE 11(2024), JSP 4.0, Servlet 6.1, EL 6.0, JSTL 3.0 <span class="pg">p.4</span></li>
+<li>스크립트 요소 3종 태그 구분: 스크립트릿 <code>&lt;% %&gt;</code> / 표현식 <code>&lt;%= %&gt;</code> / 선언 <code>&lt;%! %&gt;</code>. 표현식은 세미콜론 없고 <code>&lt;% out.print(수식); %&gt;</code>와 동일 <span class="pg">p.9, p.22</span></li>
+<li>지시어 3종: page(페이지 전체 속성) / include(변환 전 삽입, 정적 include) / taglib(<code>prefix</code>, <code>uri="jakarta.tags.core"</code>) <span class="pg">p.10</span></li>
+<li>page 지시어 기본값 암기: autoFlush true, contentType text/html, language java, session true, buffer 8kb, isErrorPage false, isELIgnored false, trimDirectiveWhitespaces false <span class="pg">p.17~18</span></li>
+<li>내장 객체 9개(request, response, session, application, out, config, page, pageContext, exception)는 웹 컨테이너가 자동 생성, 선언 없이 사용 <span class="pg">p.11</span></li>
+<li>표준 액션 태그는 접두어 <code>jsp:</code> — include, forward, param, useBean <span class="pg">p.12</span></li>
+<li>표현 언어 <code>${expr}</code>는 스크립트 요소 밖에서 사용. <code>${param.name}</code> ≡ <code>&lt;%= request.getParameter("name") %&gt;</code> <span class="pg">p.13</span></li>
+<li>contentType은 MIME 타입 + charset 설정. 한글은 <code>contentType="text/html; charset=UTF-8"</code> <span class="pg">p.19</span></li>
 </ol>
-<hr />
-<h2>04강 JSP 동작원리 (JSP 처리 과정, 출력 버퍼와 응답, 서블릿 프로그래밍)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s8"><h2><span class="no">04강</span>JSP 동작원리<small>JSP 처리 과정, 출력 버퍼와 응답, 서블릿 프로그래밍</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>JSP의 처리 과정</li>
 <li>출력 버퍼와 응답</li>
 <li>서블릿 프로그래밍</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>JSP 처리 과정(최초 요청)</strong>: 웹 컨테이너가 상응하는 서블릿 클래스(.class) 확인 → JSP 파일(.jsp)을 서블릿 자바 소스(.java)로 변환 → 컴파일하여 클래스 파일(.class) 생성 → 서블릿 클래스 실행으로 요청 처리 (p.4)</li>
-<li><strong>이후 요청</strong>: 상응하는 서블릿 클래스(.class)가 없거나 소스가 수정된 경우에만 변환·컴파일 수행 (p.4)</li>
-<li><strong>번역·컴파일</strong>: hello.jsp → (번역) hello_jsp.java → (컴파일) hello_jsp.class; 웹서버 → 웹컨테이너 → 서블릿 순으로 요청 전달 (p.5)</li>
-<li><strong>_jspService( )</strong>: JSP에서 변환된 서블릿의 서비스 메서드. 스레드가 request/response를 받아 처리 (p.5)</li>
-<li><strong>변환된 서블릿 소스</strong>: 출력문을 사용하여 HTML 코드를 출력함 (p.8)</li>
-<li><strong>서블릿 소스·클래스 저장 위치</strong>: 임시 작업 디렉터리 <code>[톰캣설치폴더]\work\Catalina\localhost\[프로젝트이름]\org\apache\jsp</code> (p.9)</li>
-<li><strong>이클립스 작업 공간</strong>: <code>[이클립스작업공간]\.metadata\.plugins\org.eclipse.wst.server.core\tmp0\work\Catalina\localhost\HelloJSP\org\apache\jsp</code> (p.9)</li>
-<li><strong>출력 버퍼</strong>: 응답 결과의 임시 저장소. 응답을 만들 때 먼저 출력 버퍼에 기록 (p.11)</li>
-<li><strong>page 지시어 buffer 속성</strong>: 버퍼 사용 여부와 크기 지정. 기본값 8kb, <code>buffer="none"</code>이면 미사용(응답 바로 전송) (p.11)</li>
-<li><strong>버퍼 전송 시점</strong>: JSP 실행이 끝나면 한 번에 전달 / 버퍼가 가득 찼을 때 / 강제 플러쉬 (p.11)</li>
-<li><strong>버퍼 사용 이유</strong>: ① 데이터 전송 효율 향상(모아서 전송, 네트워크 부하 감소) ② 응답 내용 변경 가능(에러 페이지로 교체) ③ 커밋 전 응답 헤더 수정 가능 (p.12)</li>
-<li><strong>커밋</strong>: 버퍼가 클라이언트로 전송된 상태. 응답 헤더는 몸체보다 먼저 전송되므로 커밋 후에는 헤더 변경·포워드·리다이렉트 불가 (p.12, p.14)</li>
-<li><strong>버퍼 미사용 시 제약</strong>: 출력 결과 변경 불가(오류 메시지 뒤섞임), <code>&lt;jsp:forward&gt;</code> 사용 불가, page 지시어 errorPage 속성 사용 불가 (p.13)</li>
-<li><strong>autoFlush 속성</strong>: true(기본값) → 버퍼 가득 차면 자동 플러시 후 작업 계속. false → 버퍼 가득 차면 예외(IOException) 발생 (p.14)</li>
-<li><strong>서블릿 프로그램</strong>: 자바 기반 서버 측 웹 애플리케이션. HTTP 요청 처리·동적 응답 생성, JDBC DB 연동, 비즈니스 로직, JSP와 함께 MVC 패턴 구현 (p.16)</li>
-<li><strong>웹 컨테이너 역할</strong>: 서블릿의 생명주기 관리와 요청/응답 객체 생성 담당 (p.16)</li>
-<li><strong>서블릿 클래스</strong>: 서블릿 규약을 따르는 자바 클래스. Servlet 인터페이스를 직접 구현하거나 보통 HttpServlet 클래스를 상속 (p.17)</li>
-<li><strong>서블릿 실행 순서</strong>: 생성자 → init( ) → service( ) → doGet( ) 또는 doPost( ) (p.17)</li>
-<li><strong>서블릿 URL</strong>: <code>http://서버주소:8080/프로젝트이름/서블릿_경로명</code> (p.18)</li>
-<li><strong>GET 요청</strong>: 리소스 조회(읽기). 파라미터를 URL 뒤 쿼리 문자열(?key=value)로 전송. 길이 제한, 민감 정보 부적합, 북마크 가능, 브라우저 캐시 저장 가능. <code>&lt;a&gt;</code> 태그 또는 <code>&lt;form method="get"&gt;</code>에서 발생 (p.19)</li>
-<li><strong>POST 요청</strong>: 많은 양의 데이터(제한 없음, 파일 업로드·회원 가입). 파라미터를 요청 몸체에 포함, URL 노출 없어 상대적으로 안전, 서버 데이터 변경 시 사용, 북마크 불가. <code>&lt;form method="post"&gt;</code>에서 발생 (p.21)</li>
+<li><strong>JSP 처리 과정(최초 요청)</strong>: 웹 컨테이너가 상응하는 서블릿 클래스(.class) 확인 → JSP 파일(.jsp)을 서블릿 자바 소스(.java)로 변환 → 컴파일하여 클래스 파일(.class) 생성 → 서블릿 클래스 실행으로 요청 처리 <span class="pg">p.4</span></li>
+<li><strong>이후 요청</strong>: 상응하는 서블릿 클래스(.class)가 없거나 소스가 수정된 경우에만 변환·컴파일 수행 <span class="pg">p.4</span></li>
+<li><strong>번역·컴파일</strong>: hello.jsp → (번역) hello_jsp.java → (컴파일) hello_jsp.class; 웹서버 → 웹컨테이너 → 서블릿 순으로 요청 전달 <span class="pg">p.5</span></li>
+<li><strong>_jspService( )</strong>: JSP에서 변환된 서블릿의 서비스 메서드. 스레드가 request/response를 받아 처리 <span class="pg">p.5</span></li>
+<li><strong>변환된 서블릿 소스</strong>: 출력문을 사용하여 HTML 코드를 출력함 <span class="pg">p.8</span></li>
+<li><strong>서블릿 소스·클래스 저장 위치</strong>: 임시 작업 디렉터리 <code>[톰캣설치폴더]\work\Catalina\localhost\[프로젝트이름]\org\apache\jsp</code> <span class="pg">p.9</span></li>
+<li><strong>이클립스 작업 공간</strong>: <code>[이클립스작업공간]\.metadata\.plugins\org.eclipse.wst.server.core\tmp0\work\Catalina\localhost\HelloJSP\org\apache\jsp</code> <span class="pg">p.9</span></li>
+<li><strong>출력 버퍼</strong>: 응답 결과의 임시 저장소. 응답을 만들 때 먼저 출력 버퍼에 기록 <span class="pg">p.11</span></li>
+<li><strong>page 지시어 buffer 속성</strong>: 버퍼 사용 여부와 크기 지정. 기본값 8kb, <code>buffer="none"</code>이면 미사용(응답 바로 전송) <span class="pg">p.11</span></li>
+<li><strong>버퍼 전송 시점</strong>: JSP 실행이 끝나면 한 번에 전달 / 버퍼가 가득 찼을 때 / 강제 플러쉬 <span class="pg">p.11</span></li>
+<li><strong>버퍼 사용 이유</strong>: ① 데이터 전송 효율 향상(모아서 전송, 네트워크 부하 감소) ② 응답 내용 변경 가능(에러 페이지로 교체) ③ 커밋 전 응답 헤더 수정 가능 <span class="pg">p.12</span></li>
+<li><strong>커밋</strong>: 버퍼가 클라이언트로 전송된 상태. 응답 헤더는 몸체보다 먼저 전송되므로 커밋 후에는 헤더 변경·포워드·리다이렉트 불가 <span class="pg">p.12, p.14</span></li>
+<li><strong>버퍼 미사용 시 제약</strong>: 출력 결과 변경 불가(오류 메시지 뒤섞임), <code>&lt;jsp:forward&gt;</code> 사용 불가, page 지시어 errorPage 속성 사용 불가 <span class="pg">p.13</span></li>
+<li><strong>autoFlush 속성</strong>: true(기본값) → 버퍼 가득 차면 자동 플러시 후 작업 계속. false → 버퍼 가득 차면 예외(IOException) 발생 <span class="pg">p.14</span></li>
+<li><strong>서블릿 프로그램</strong>: 자바 기반 서버 측 웹 애플리케이션. HTTP 요청 처리·동적 응답 생성, JDBC DB 연동, 비즈니스 로직, JSP와 함께 MVC 패턴 구현 <span class="pg">p.16</span></li>
+<li><strong>웹 컨테이너 역할</strong>: 서블릿의 생명주기 관리와 요청/응답 객체 생성 담당 <span class="pg">p.16</span></li>
+<li><strong>서블릿 클래스</strong>: 서블릿 규약을 따르는 자바 클래스. Servlet 인터페이스를 직접 구현하거나 보통 HttpServlet 클래스를 상속 <span class="pg">p.17</span></li>
+<li><strong>서블릿 실행 순서</strong>: 생성자 → init( ) → service( ) → doGet( ) 또는 doPost( ) <span class="pg">p.17</span></li>
+<li><strong>서블릿 URL</strong>: <code>http://서버주소:8080/프로젝트이름/서블릿_경로명</code> <span class="pg">p.18</span></li>
+<li><strong>GET 요청</strong>: 리소스 조회(읽기). 파라미터를 URL 뒤 쿼리 문자열(?key=value)로 전송. 길이 제한, 민감 정보 부적합, 북마크 가능, 브라우저 캐시 저장 가능. <code>&lt;a&gt;</code> 태그 또는 <code>&lt;form method="get"&gt;</code>에서 발생 <span class="pg">p.19</span></li>
+<li><strong>POST 요청</strong>: 많은 양의 데이터(제한 없음, 파일 업로드·회원 가입). 파라미터를 요청 몸체에 포함, URL 노출 없어 상대적으로 안전, 서버 데이터 변경 시 사용, 북마크 불가. <code>&lt;form method="post"&gt;</code>에서 발생 <span class="pg">p.21</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. JSP 최초 요청 처리 순서</strong> (p.4~5)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>1. JSP 최초 요청 처리 순서</strong> <span class="pg">p.4~5</span></p>
 <ol>
 <li>상응하는 서블릿 클래스(.class) 존재 여부 확인</li>
 <li>.jsp → .java 변환(번역)</li>
 <li>.java → .class 컴파일</li>
 <li>서블릿 클래스 실행(_jspService( ))으로 클라이언트 요청 처리 → HTTP 응답</li>
 </ol>
-<p><strong>2. 서블릿 실행 순서</strong> (p.17): 웹 컨테이너가 클래스 로드 → 인스턴스 생성(생성자) → init( ) → service( ) → doGet( ) / doPost( )</p>
-<p><strong>3. doGet( ) 핵심 코드 패턴</strong> (p.20)</p>
+<p><strong>2. 서블릿 실행 순서</strong> <span class="pg">p.17</span>: 웹 컨테이너가 클래스 로드 → 인스턴스 생성(생성자) → init( ) → service( ) → doGet( ) / doPost( )</p>
+<p><strong>3. doGet( ) 핵심 코드 패턴</strong> <span class="pg">p.20</span></p>
 <pre><code class="language-java">request.getParameter(&quot;name&quot;);                          // 요청 데이터 읽기
 response.setContentType(&quot;text/html;charset=UTF-8&quot;);   // 응답 헤더 작성
 PrintWriter out = response.getWriter();                // 출력 스트림 만들기 (강의록 표기: PrinterWriter)
 out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력 스트림으로 응답 작성
 </code></pre>
-<p>doPost( )도 주요 기능 유사, HTML 폼 데이터는 <code>request.getParameter("name")</code>로 읽음 (p.21)</p>
-<p><strong>4. 출력 버퍼 지정</strong> (p.11): <code>&lt;%@ page buffer="8kb" ... %&gt;</code> (기본 8kb, <code>none</code>이면 미사용)</p>
-<h3>비교·구분 포인트</h3>
+<p>doPost( )도 주요 기능 유사, HTML 폼 데이터는 <code>request.getParameter("name")</code>로 읽음 <span class="pg">p.21</span></p>
+<p><strong>4. 출력 버퍼 지정</strong> <span class="pg">p.11</span>: <code>&lt;%@ page buffer="8kb" ... %&gt;</code> (기본 8kb, <code>none</code>이면 미사용)</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -935,142 +1171,301 @@ out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력
 <tr>
 <td>JSP 요청</td>
 <td>최초 요청: 변환+컴파일+실행</td>
-<td>이후 요청: .class 없거나 소스 수정 시에만 변환·컴파일 (p.4)</td>
+<td>이후 요청: .class 없거나 소스 수정 시에만 변환·컴파일 <span class="pg">p.4</span></td>
 </tr>
 <tr>
 <td>파일 변환</td>
 <td>번역: .jsp → _jsp.java</td>
-<td>컴파일: _jsp.java → _jsp.class (p.5)</td>
+<td>컴파일: _jsp.java → _jsp.class <span class="pg">p.5</span></td>
 </tr>
 <tr>
 <td>buffer 속성</td>
 <td>기본 8kb: 버퍼에 모았다가 실행 종료 시 한 번에 전송</td>
-<td><code>none</code>: 버퍼 없이 즉시 전송 (p.11)</td>
+<td><code>none</code>: 버퍼 없이 즉시 전송 <span class="pg">p.11</span></td>
 </tr>
 <tr>
 <td>커밋 전 vs 후</td>
 <td>커밋 전: 헤더 수정·포워드·에러페이지 교체 가능</td>
-<td>커밋 후: 헤더 변경·포워드·리다이렉트 불가, 포워딩 시도 시 예외 (p.12~14)</td>
+<td>커밋 후: 헤더 변경·포워드·리다이렉트 불가, 포워딩 시도 시 예외 <span class="pg">p.12~14</span></td>
 </tr>
 <tr>
 <td>autoFlush</td>
 <td>true(기본): 가득 차면 자동 플러시 후 계속</td>
-<td>false: 가득 차면 IOException (p.14)</td>
+<td>false: 가득 차면 IOException <span class="pg">p.14</span></td>
 </tr>
 <tr>
 <td>서블릿 작성</td>
 <td>Servlet 인터페이스 직접 구현</td>
-<td>HttpServlet 클래스 상속(보통) (p.17)</td>
+<td>HttpServlet 클래스 상속(보통) <span class="pg">p.17</span></td>
 </tr>
 <tr>
 <td>GET</td>
 <td>조회(읽기), 쿼리 문자열(?key=value), 길이 제한, 북마크·캐시 가능, <code>&lt;a&gt;</code>/<code>&lt;form method="get"&gt;</code></td>
-<td>— (p.19)</td>
+<td>— <span class="pg">p.19</span></td>
 </tr>
 <tr>
 <td>POST</td>
 <td>—</td>
-<td>대량 데이터·제한 없음, 요청 몸체에 포함, URL 미노출, 서버 데이터 변경, 북마크 불가, <code>&lt;form method="post"&gt;</code> (p.21)</td>
+<td>대량 데이터·제한 없음, 요청 몸체에 포함, URL 미노출, 서버 데이터 변경, 북마크 불가, <code>&lt;form method="post"&gt;</code> <span class="pg">p.21</span></td>
 </tr>
 <tr>
 <td>호출 메서드</td>
 <td>GET 요청 → doGet( ) 자동 호출</td>
-<td>POST 요청 → doPost( ) 자동 호출 (p.17, 20, 21)</td>
+<td>POST 요청 → doPost( ) 자동 호출 <span class="pg">p.17, 20, 21</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>JSP 최초 요청 시 4단계(클래스 확인 → .java 변환 → .class 컴파일 → 실행)와, 이후 요청에서 변환·컴파일이 다시 일어나는 조건(.class 없음 또는 소스 수정) (p.4)</li>
-<li>JSP에서 변환된 서블릿의 서비스 메서드 이름은 _jspService( ), 파일명은 hello.jsp → hello_jsp.java → hello_jsp.class (p.5)</li>
-<li>page 지시어 buffer 속성 기본값 8kb, <code>none</code>이면 버퍼 미사용 (p.11)</li>
-<li>버퍼를 사용하는 3가지 이유: 전송 효율, 응답 내용 교체(에러 페이지), 커밋 전 헤더 수정 (p.12)</li>
-<li>버퍼 미사용 시 3가지 제약: 출력 결과 변경 불가, <code>&lt;jsp:forward&gt;</code> 불가, errorPage 속성 불가 (p.13)</li>
-<li>autoFlush=true(기본)는 자동 플러시, false는 IOException 발생 (p.14)</li>
-<li>서블릿 실행 순서: 생성자 → init( ) → service( ) → doGet( )/doPost( ); 보통 HttpServlet 상속 (p.17)</li>
-<li>GET과 POST의 차이: 파라미터 위치(URL 쿼리 문자열 vs 요청 몸체), 길이 제한, 북마크·캐시 가능 여부, 발생 태그 (p.19, 21)</li>
+<li>JSP 최초 요청 시 4단계(클래스 확인 → .java 변환 → .class 컴파일 → 실행)와, 이후 요청에서 변환·컴파일이 다시 일어나는 조건(.class 없음 또는 소스 수정) <span class="pg">p.4</span></li>
+<li>JSP에서 변환된 서블릿의 서비스 메서드 이름은 _jspService( ), 파일명은 hello.jsp → hello_jsp.java → hello_jsp.class <span class="pg">p.5</span></li>
+<li>page 지시어 buffer 속성 기본값 8kb, <code>none</code>이면 버퍼 미사용 <span class="pg">p.11</span></li>
+<li>버퍼를 사용하는 3가지 이유: 전송 효율, 응답 내용 교체(에러 페이지), 커밋 전 헤더 수정 <span class="pg">p.12</span></li>
+<li>버퍼 미사용 시 3가지 제약: 출력 결과 변경 불가, <code>&lt;jsp:forward&gt;</code> 불가, errorPage 속성 불가 <span class="pg">p.13</span></li>
+<li>autoFlush=true(기본)는 자동 플러시, false는 IOException 발생 <span class="pg">p.14</span></li>
+<li>서블릿 실행 순서: 생성자 → init( ) → service( ) → doGet( )/doPost( ); 보통 HttpServlet 상속 <span class="pg">p.17</span></li>
+<li>GET과 POST의 차이: 파라미터 위치(URL 쿼리 문자열 vs 요청 몸체), 길이 제한, 북마크·캐시 가능 여부, 발생 태그 <span class="pg">p.19, 21</span></li>
 </ul>
-<hr />
-<h2>05강 요청과 응답 (request 내장 객체, response 내장 객체)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s9"><h2><span class="no">05강</span>요청과 응답<small>request 내장 객체, response 내장 객체</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>요청과 응답</li>
 <li>request 내장 객체</li>
 <li>response 내장 객체</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>요청: 클라이언트가 서버에 특정 작업(페이지 전송, 데이터 조회 등)을 요청하는 것 (p.4)</li>
-<li>응답: 요청 처리에 대한 결과를 서버가 클라이언트로 전송하는 것 (p.4)</li>
-<li>request 내장 객체: 클라이언트의 요청 정보를 제공하는 내장 객체. HttpServletRequest 인터페이스를 구현. 요청이 오면 생성되고 처리가 끝나면 소멸 (p.4, p.7)</li>
-<li>response 내장 객체: 응답을 작성할 때 사용하는 내장 객체. HttpServletResponse 인터페이스를 구현. 요청이 오면 생성되고 처리가 끝나면 소멸 (p.4, p.22)</li>
-<li>웹 컨테이너의 역할: request 객체를 생성해 서블릿의 서비스 메서드에 제공(HTTP 요청 헤더·파라미터·몸체 정보 포함) / response 객체의 내용을 HTTP 응답 메시지로 변환하여 클라이언트로 전송 (p.5)</li>
-<li>응답 내용의 구성: 상태 코드, 응답 헤더, 본문 데이터 (p.5)</li>
-<li>request 객체 주요 기능: 클라이언트·서버 관련 정보 읽기 / 파라미터 읽기 / 헤더·쿠키 정보 읽기 / 속성의 처리(데이터 공유) (p.7)</li>
-<li>HTML 폼: 사용자가 데이터를 입력하기 위한 틀(텍스트 필드, 체크박스, 라디오 버튼, 제출 버튼 등). GET 또는 POST 방식으로 데이터 전송 (p.12)</li>
-<li>파라미터: 클라이언트가 서버로 보내는 이름-값 쌍 형태의 데이터. 폼에 입력된 정보는 파라미터로 전송됨 (p.12)</li>
-<li>response 객체 주요 기능: HTTP 응답 헤더 설정 / 다른 페이지로 강제 이동 / 응답에 쿠키 추가 / 상태 코드 설정 / 응답 몸체용 출력 스트림 객체 생성(getWriter( ) 또는 getOutputStream( )) (p.22)</li>
-<li>웹 브라우저 캐시: 서버 응답을 캐시에 저장하여 동일 요청 시 재사용. 장점: 변경 적은 사이트의 응답 속도 향상 / 단점: 자주 변경되는 사이트는 변경 사항 미반영 가능 (p.24)</li>
-<li>Cache-Control (HTTP 1.1 이상): "no-cache"=저장은 가능하지만 다음 요청 시 서버에 변경 여부 확인, "no-store"=캐시 저장 자체를 금지 (p.24)</li>
-<li>Pragma (HTTP 1.0): HTTP 1.0 브라우저 호환성을 위해 Cache-Control과 함께 두 헤더 모두 설정 권장 (p.24)</li>
-<li>리다이렉트: response.sendRedirect(String location) — 다른 페이지로 강제 이동. 응답이 커밋되기 전에만 가능 (p.25)</li>
-<li>상태 코드 302: 리다이렉트 시 서버가 첫 요청에 보내는 HTTP 응답. 응답 헤더의 Location 필드에 이동할 URL 포함 (p.25)</li>
-<li>URLEncoder.encode(String s, "UTF-8"): 이동할 URL에 한글·특수 문자가 있을 때 필요한 인코딩 (p.26)</li>
+<li>요청: 클라이언트가 서버에 특정 작업(페이지 전송, 데이터 조회 등)을 요청하는 것 <span class="pg">p.4</span></li>
+<li>응답: 요청 처리에 대한 결과를 서버가 클라이언트로 전송하는 것 <span class="pg">p.4</span></li>
+<li>request 내장 객체: 클라이언트의 요청 정보를 제공하는 내장 객체. HttpServletRequest 인터페이스를 구현. 요청이 오면 생성되고 처리가 끝나면 소멸 <span class="pg">p.4, p.7</span></li>
+<li>response 내장 객체: 응답을 작성할 때 사용하는 내장 객체. HttpServletResponse 인터페이스를 구현. 요청이 오면 생성되고 처리가 끝나면 소멸 <span class="pg">p.4, p.22</span></li>
+<li>웹 컨테이너의 역할: request 객체를 생성해 서블릿의 서비스 메서드에 제공(HTTP 요청 헤더·파라미터·몸체 정보 포함) / response 객체의 내용을 HTTP 응답 메시지로 변환하여 클라이언트로 전송 <span class="pg">p.5</span></li>
+<li>응답 내용의 구성: 상태 코드, 응답 헤더, 본문 데이터 <span class="pg">p.5</span></li>
+<li>request 객체 주요 기능: 클라이언트·서버 관련 정보 읽기 / 파라미터 읽기 / 헤더·쿠키 정보 읽기 / 속성의 처리(데이터 공유) <span class="pg">p.7</span></li>
+<li>HTML 폼: 사용자가 데이터를 입력하기 위한 틀(텍스트 필드, 체크박스, 라디오 버튼, 제출 버튼 등). GET 또는 POST 방식으로 데이터 전송 <span class="pg">p.12</span></li>
+<li>파라미터: 클라이언트가 서버로 보내는 이름-값 쌍 형태의 데이터. 폼에 입력된 정보는 파라미터로 전송됨 <span class="pg">p.12</span></li>
+<li>response 객체 주요 기능: HTTP 응답 헤더 설정 / 다른 페이지로 강제 이동 / 응답에 쿠키 추가 / 상태 코드 설정 / 응답 몸체용 출력 스트림 객체 생성(getWriter( ) 또는 getOutputStream( )) <span class="pg">p.22</span></li>
+<li>웹 브라우저 캐시: 서버 응답을 캐시에 저장하여 동일 요청 시 재사용. 장점: 변경 적은 사이트의 응답 속도 향상 / 단점: 자주 변경되는 사이트는 변경 사항 미반영 가능 <span class="pg">p.24</span></li>
+<li>Cache-Control (HTTP 1.1 이상): "no-cache"=저장은 가능하지만 다음 요청 시 서버에 변경 여부 확인, "no-store"=캐시 저장 자체를 금지 <span class="pg">p.24</span></li>
+<li>Pragma (HTTP 1.0): HTTP 1.0 브라우저 호환성을 위해 Cache-Control과 함께 두 헤더 모두 설정 권장 <span class="pg">p.24</span></li>
+<li>리다이렉트: response.sendRedirect(String location) — 다른 페이지로 강제 이동. 응답이 커밋되기 전에만 가능 <span class="pg">p.25</span></li>
+<li>상태 코드 302: 리다이렉트 시 서버가 첫 요청에 보내는 HTTP 응답. 응답 헤더의 Location 필드에 이동할 URL 포함 <span class="pg">p.25</span></li>
+<li>URLEncoder.encode(String s, "UTF-8"): 이동할 URL에 한글·특수 문자가 있을 때 필요한 인코딩 <span class="pg">p.26</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>request — 클라이언트와 요청 관련 정보 읽기 (p.8)</strong>
-| 메서드 | 리턴타입 | 기능 |
-|---|---|---|
-| getRemoteAddr( ) | String | 클라이언트 컴퓨터의 IP 주소 |
-| getContentLength( ) | long | 요청 몸체의 길이. 알 수 없으면 -1 |
-| getCharacterEncoding( ) | String | 요청 몸체 전송 시 사용한 문자열 인코딩 |
-| getContentType( ) | String | 요청 몸체 전송 시 사용한 문서 타입 |
-| getProtocol( ) | String | 요청에서 사용한 프로토콜 |
-| getMethod( ) | String | 데이터 전송 시 사용한 요청 방식 |</p>
-<p><strong>request — 서버 관련 정보 읽기 (p.10)</strong>
-| 메서드 | 리턴타입 | 기능 |
-|---|---|---|
-| getContextPath( ) | String | JSP 페이지가 속한 웹 애플리케이션의 경로 |
-| getServerName( ) | String | 연결할 때 사용한 서버 주소 |
-| getServerPort( ) | int | 연결할 때 사용된 서버의 포트 번호 |</p>
-<p><strong>request — 요청 파라미터 읽기 (p.15)</strong>
-| 메서드 | 리턴타입 | 기능 |
-|---|---|---|
-| getParameter(String name) | String | 이름이 name인 파라미터 값. 없으면 null |
-| getParameterValues(String name) | String[ ] | 이름이 name인 파라미터의 모든 값을 배열로. 없으면 null |
-| getParameterNames( ) | Enumeration | 전송된 파라미터의 이름 |
-| getParameterMap( ) | Map | 파라미터를 &lt;파라미터 이름, 값&gt; Map 형식으로 |</p>
-<p><strong>request — 요청 헤더 정보 읽기 (p.19)</strong>
-| 메서드 | 리턴타입 | 기능 |
-|---|---|---|
-| getHeader(String name) | String | 지정한 이름의 헤더 값 |
-| getHeaders(String name) | Enumeration | 지정한 이름의 모든 헤더 값 |
-| getHeaderNames( ) | Enumeration | 모든 헤더의 이름 |
-| getIntHeader(String name) | int | 지정한 헤더의 값을 정수로 |
-| getDateHeader(String name) | long | 지정한 헤더의 값을 시간 값(1970년 1월 1일 이후 1/10³초 단위)으로 |</p>
-<p><strong>response — 응답 헤더 정보 설정 (p.23)</strong>
-| 메서드 | 리턴타입 | 기능 |
-|---|---|---|
-| addHeader(String name, String value) | void | name 헤더에 value를 값으로 추가 |
-| addIntHeader(String name, int value) | void | name 헤더에 정수 값 value 추가 |
-| setHeader(String name, String value) | void | name 헤더의 값을 value로 변경 |
-| setIntHeader(String name, int value) | void | name 헤더의 값을 정수 값 value로 변경 |
-| containsHeader(String name) | boolean | 이름이 name인 헤더 포함 여부 |
-| setContentType(String type) | void | Content-Type 설정 → 응답 몸체의 형식(MIME) 결정 |</p>
-<p><strong>sendRedirect 동작 순서 (p.25)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>request — 클라이언트와 요청 관련 정보 읽기 <span class="pg">p.8</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getRemoteAddr( )</td>
+<td>String</td>
+<td>클라이언트 컴퓨터의 IP 주소</td>
+</tr>
+<tr>
+<td>getContentLength( )</td>
+<td>long</td>
+<td>요청 몸체의 길이. 알 수 없으면 -1</td>
+</tr>
+<tr>
+<td>getCharacterEncoding( )</td>
+<td>String</td>
+<td>요청 몸체 전송 시 사용한 문자열 인코딩</td>
+</tr>
+<tr>
+<td>getContentType( )</td>
+<td>String</td>
+<td>요청 몸체 전송 시 사용한 문서 타입</td>
+</tr>
+<tr>
+<td>getProtocol( )</td>
+<td>String</td>
+<td>요청에서 사용한 프로토콜</td>
+</tr>
+<tr>
+<td>getMethod( )</td>
+<td>String</td>
+<td>데이터 전송 시 사용한 요청 방식</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>request — 서버 관련 정보 읽기 <span class="pg">p.10</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getContextPath( )</td>
+<td>String</td>
+<td>JSP 페이지가 속한 웹 애플리케이션의 경로</td>
+</tr>
+<tr>
+<td>getServerName( )</td>
+<td>String</td>
+<td>연결할 때 사용한 서버 주소</td>
+</tr>
+<tr>
+<td>getServerPort( )</td>
+<td>int</td>
+<td>연결할 때 사용된 서버의 포트 번호</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>request — 요청 파라미터 읽기 <span class="pg">p.15</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getParameter(String name)</td>
+<td>String</td>
+<td>이름이 name인 파라미터 값. 없으면 null</td>
+</tr>
+<tr>
+<td>getParameterValues(String name)</td>
+<td>String[ ]</td>
+<td>이름이 name인 파라미터의 모든 값을 배열로. 없으면 null</td>
+</tr>
+<tr>
+<td>getParameterNames( )</td>
+<td>Enumeration</td>
+<td>전송된 파라미터의 이름</td>
+</tr>
+<tr>
+<td>getParameterMap( )</td>
+<td>Map</td>
+<td>파라미터를 &lt;파라미터 이름, 값&gt; Map 형식으로</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>request — 요청 헤더 정보 읽기 <span class="pg">p.19</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getHeader(String name)</td>
+<td>String</td>
+<td>지정한 이름의 헤더 값</td>
+</tr>
+<tr>
+<td>getHeaders(String name)</td>
+<td>Enumeration</td>
+<td>지정한 이름의 모든 헤더 값</td>
+</tr>
+<tr>
+<td>getHeaderNames( )</td>
+<td>Enumeration</td>
+<td>모든 헤더의 이름</td>
+</tr>
+<tr>
+<td>getIntHeader(String name)</td>
+<td>int</td>
+<td>지정한 헤더의 값을 정수로</td>
+</tr>
+<tr>
+<td>getDateHeader(String name)</td>
+<td>long</td>
+<td>지정한 헤더의 값을 시간 값(1970년 1월 1일 이후 1/10³초 단위)으로</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>response — 응답 헤더 정보 설정 <span class="pg">p.23</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>addHeader(String name, String value)</td>
+<td>void</td>
+<td>name 헤더에 value를 값으로 추가</td>
+</tr>
+<tr>
+<td>addIntHeader(String name, int value)</td>
+<td>void</td>
+<td>name 헤더에 정수 값 value 추가</td>
+</tr>
+<tr>
+<td>setHeader(String name, String value)</td>
+<td>void</td>
+<td>name 헤더의 값을 value로 변경</td>
+</tr>
+<tr>
+<td>setIntHeader(String name, int value)</td>
+<td>void</td>
+<td>name 헤더의 값을 정수 값 value로 변경</td>
+</tr>
+<tr>
+<td>containsHeader(String name)</td>
+<td>boolean</td>
+<td>이름이 name인 헤더 포함 여부</td>
+</tr>
+<tr>
+<td>setContentType(String type)</td>
+<td>void</td>
+<td>Content-Type 설정 → 응답 몸체의 형식(MIME) 결정</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>sendRedirect 동작 순서 <span class="pg">p.25</span></strong></p>
 <ol>
 <li>서버가 첫 요청에 대해 HTTP 응답(상태 코드 302) 전송 — 응답 헤더 Location 필드에 이동할 URL 포함</li>
 <li>브라우저가 해당 URL로 새로운 요청 전송</li>
 <li>결과적으로 두 번의 요청과 응답 발생</li>
 </ol>
-<p><strong>핵심 코드 패턴</strong></p>
+<p class="sub"><strong>핵심 코드 패턴</strong></p>
 <ul>
-<li>파라미터 읽기: <code>&lt;%= request.getParameter("name") %&gt;</code> (p.12)</li>
-<li>강제 이동: <code>response.sendRedirect(String location)</code> (p.25)</li>
-<li>URL 인코딩: <code>URLEncoder.encode(String s, "UTF-8")</code> (p.26)</li>
-<li>HTML 폼 예: name="홍길동", phone="010-1111-2222", gender="남자", sports="축구","탁구"(복수 값), season="가을" (p.13)</li>
+<li>파라미터 읽기: <code>&lt;%= request.getParameter("name") %&gt;</code> <span class="pg">p.12</span></li>
+<li>강제 이동: <code>response.sendRedirect(String location)</code> <span class="pg">p.25</span></li>
+<li>URL 인코딩: <code>URLEncoder.encode(String s, "UTF-8")</code> <span class="pg">p.26</span></li>
+<li>HTML 폼 예: name="홍길동", phone="010-1111-2222", gender="남자", sports="축구","탁구"(복수 값), season="가을" <span class="pg">p.13</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1083,51 +1478,54 @@ out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력
 <tr>
 <td>요청 vs 응답</td>
 <td>요청: 클라이언트→서버 작업 요청</td>
-<td>응답: 서버→클라이언트 결과 전송 (p.4)</td>
+<td>응답: 서버→클라이언트 결과 전송 <span class="pg">p.4</span></td>
 </tr>
 <tr>
 <td>request vs response</td>
 <td>HttpServletRequest 구현, 요청 정보 읽기</td>
-<td>HttpServletResponse 구현, 응답 작성 (p.7, p.22)</td>
+<td>HttpServletResponse 구현, 응답 작성 <span class="pg">p.7, p.22</span></td>
 </tr>
 <tr>
 <td>getParameter vs getParameterValues</td>
 <td>String, 값 1개</td>
-<td>String[ ], 모든 값(복수 값 파라미터) (p.15)</td>
+<td>String[ ], 모든 값(복수 값 파라미터) <span class="pg">p.15</span></td>
 </tr>
 <tr>
 <td>getParameterNames vs getParameterMap</td>
 <td>Enumeration, 이름만</td>
-<td>Map&lt;이름, 값&gt; (p.15)</td>
+<td>Map&lt;이름, 값&gt; <span class="pg">p.15</span></td>
 </tr>
 <tr>
 <td>getHeader vs getHeaders</td>
 <td>String, 헤더 값 하나</td>
-<td>Enumeration, 같은 이름의 모든 헤더 값 (p.19)</td>
+<td>Enumeration, 같은 이름의 모든 헤더 값 <span class="pg">p.19</span></td>
 </tr>
 <tr>
 <td>addHeader vs setHeader</td>
 <td>헤더에 값 추가</td>
-<td>헤더의 값을 변경 (p.23)</td>
+<td>헤더의 값을 변경 <span class="pg">p.23</span></td>
 </tr>
 <tr>
 <td>no-cache vs no-store</td>
 <td>저장 가능, 다음 요청 시 서버에 변경 여부 확인</td>
-<td>캐시 저장 자체 금지 (p.24)</td>
+<td>캐시 저장 자체 금지 <span class="pg">p.24</span></td>
 </tr>
 <tr>
 <td>Cache-Control vs Pragma</td>
 <td>HTTP 1.1 이상</td>
-<td>HTTP 1.0 (호환성 위해 둘 다 설정 권장) (p.24)</td>
+<td>HTTP 1.0 (호환성 위해 둘 다 설정 권장) <span class="pg">p.24</span></td>
 </tr>
 <tr>
 <td>sendRedirect vs &lt;jsp:forward&gt;</td>
 <td>클라이언트 측 이동, 주소창 URL 변경, request 객체·속성 유지 안 됨, 두 번의 요청/응답</td>
-<td>서버 내부 이동, 같은 request·response 사용, 한 번의 요청/응답 (p.25~26)</td>
+<td>서버 내부 이동, 같은 request·response 사용, 한 번의 요청/응답 <span class="pg">p.25~26</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>request 객체는 HttpServletRequest, response 객체는 HttpServletResponse 인터페이스 구현 — 둘 다 요청 시 생성, 처리 끝나면 소멸</li>
 <li>getParameter( )는 String, getParameterValues( )는 String[ ] 리턴 — 해당 이름이 없으면 둘 다 null</li>
@@ -1138,83 +1536,216 @@ out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력
 <li>setContentType( )은 응답 몸체의 형식(MIME)을 정함; addHeader(추가) vs setHeader(변경) 구분</li>
 <li>이동할 URL에 한글·특수 문자가 있으면 URLEncoder.encode(String s, "UTF-8")로 인코딩 필요</li>
 </ul>
-<hr />
-<h2>06강 내장 객체와 영역 (속성을 이용한 데이터 공유)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s10"><h2><span class="no">06강</span>내장 객체와 영역<small>속성을 이용한 데이터 공유</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>내장 객체</li>
 <li>내장 객체와 영역</li>
 <li>속성을 이용한 데이터 공유</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>내장 객체: 웹 컨테이너가 자동 제공하여 선언 없이 스크립트 요소에서 바로 사용하는 객체 — request, response, session, application, out, pageContext, config, page, exception (총 9개) (p.4)</li>
-<li>사용자 정의 객체: 선언문 <code>&lt;%! %&gt;</code>의 객체는 서블릿의 멤버 변수, 스크립트릿 <code>&lt;% %&gt;</code>의 객체는 메서드의 지역 변수가 됨 (p.4)</li>
-<li>자바빈 객체: 별도 자바빈 클래스를 정의하고 <code>jsp:useBean</code> 태그로 생성, <code>scope</code> 속성에서 생존 범위 지정 (p.4)</li>
-<li>request: HttpServletRequest — 클라이언트의 요청 정보 관리(request 영역) (p.5)</li>
-<li>response: HttpServletResponse — 웹 서버의 응답 정보 관리 (p.5)</li>
-<li>pageContext: PageContext — JSP 페이지 정보 관리(page 영역), JSP 실행 환경의 허브. getRequest()/getResponse()/getSession() 등으로 다른 내장 객체에 통합 접근, 다른 영역에도 속성 저장/조회 가능, forward/include/에러 처리 제공 (p.5, p.6)</li>
-<li>session: HttpSession — HTTP 세션 정보 관리(session 영역) (p.5)</li>
-<li>application: ServletContext — 웹 애플리케이션 정보 관리(application 영역). 동일 웹 애플리케이션 내 모든 JSP/서블릿이 하나의 인스턴스 공유. web.xml <code>&lt;context-param&gt;</code> 조회, getServerInfo(), log() (p.5, p.7)</li>
-<li>out: JspWriter — 브라우저로 보낼 컨텐츠 출력 스트림. 버퍼 제어 메서드 제공, 실제 버퍼는 response 객체에 존재 (p.5, p.11)</li>
-<li>config: ServletConfig — JSP 페이지에 대한 설정 정보 관리 (p.5)</li>
-<li>page: Object(HttpJspBase) — JSP 서블릿 클래스의 인스턴스(this와 같음) (p.5)</li>
-<li>exception: Throwable — 에러 페이지(isErrorPage="true") 안에서만 사용 가능, 오류 메시지 출력 등 예외 처리 (p.5)</li>
-<li>web.xml: 웹 애플리케이션 실행 관련 전역 설정 저장. 배포 후 위치 <code>[톰캣설치폴더]/webapps/[웹애플리케이션]/WEB-INF/web.xml</code>, 톰캣 전역 설정은 <code>[톰캣설치폴더]/conf/web.xml</code> (p.8)</li>
-<li><code>&lt;context-param&gt;</code>: web.xml에서 웹 애플리케이션 내 모든 JSP/서블릿이 공유하는 설정 값 지정 (p.8)</li>
-<li>영역(scope): 객체가 유효하게 사용될 수 있는 범위. page·request·session·application 4가지, 같은 영역 내 JSP 페이지 간 데이터 공유 가능 (p.16)</li>
-<li>속성(attribute): 영역 객체가 관리하는 공유 데이터. <code>&lt;이름, 값&gt;</code> 쌍으로 저장, 이름은 String·값은 Object 유형 (p.20)</li>
-<li>박싱/언박싱: 기본형 값은 자동으로 래퍼 클래스 객체로 변환되어 저장(박싱), 형변환 후 기본형 변수 대입 시 자동 기본형 변환(언박싱) (p.23)</li>
+<li>내장 객체: 웹 컨테이너가 자동 제공하여 선언 없이 스크립트 요소에서 바로 사용하는 객체 — request, response, session, application, out, pageContext, config, page, exception (총 9개) <span class="pg">p.4</span></li>
+<li>사용자 정의 객체: 선언문 <code>&lt;%! %&gt;</code>의 객체는 서블릿의 멤버 변수, 스크립트릿 <code>&lt;% %&gt;</code>의 객체는 메서드의 지역 변수가 됨 <span class="pg">p.4</span></li>
+<li>자바빈 객체: 별도 자바빈 클래스를 정의하고 <code>jsp:useBean</code> 태그로 생성, <code>scope</code> 속성에서 생존 범위 지정 <span class="pg">p.4</span></li>
+<li>request: HttpServletRequest — 클라이언트의 요청 정보 관리(request 영역) <span class="pg">p.5</span></li>
+<li>response: HttpServletResponse — 웹 서버의 응답 정보 관리 <span class="pg">p.5</span></li>
+<li>pageContext: PageContext — JSP 페이지 정보 관리(page 영역), JSP 실행 환경의 허브. getRequest()/getResponse()/getSession() 등으로 다른 내장 객체에 통합 접근, 다른 영역에도 속성 저장/조회 가능, forward/include/에러 처리 제공 <span class="pg">p.5, p.6</span></li>
+<li>session: HttpSession — HTTP 세션 정보 관리(session 영역) <span class="pg">p.5</span></li>
+<li>application: ServletContext — 웹 애플리케이션 정보 관리(application 영역). 동일 웹 애플리케이션 내 모든 JSP/서블릿이 하나의 인스턴스 공유. web.xml <code>&lt;context-param&gt;</code> 조회, getServerInfo(), log() <span class="pg">p.5, p.7</span></li>
+<li>out: JspWriter — 브라우저로 보낼 컨텐츠 출력 스트림. 버퍼 제어 메서드 제공, 실제 버퍼는 response 객체에 존재 <span class="pg">p.5, p.11</span></li>
+<li>config: ServletConfig — JSP 페이지에 대한 설정 정보 관리 <span class="pg">p.5</span></li>
+<li>page: Object(HttpJspBase) — JSP 서블릿 클래스의 인스턴스(this와 같음) <span class="pg">p.5</span></li>
+<li>exception: Throwable — 에러 페이지(isErrorPage="true") 안에서만 사용 가능, 오류 메시지 출력 등 예외 처리 <span class="pg">p.5</span></li>
+<li>web.xml: 웹 애플리케이션 실행 관련 전역 설정 저장. 배포 후 위치 <code>[톰캣설치폴더]/webapps/[웹애플리케이션]/WEB-INF/web.xml</code>, 톰캣 전역 설정은 <code>[톰캣설치폴더]/conf/web.xml</code> <span class="pg">p.8</span></li>
+<li><code>&lt;context-param&gt;</code>: web.xml에서 웹 애플리케이션 내 모든 JSP/서블릿이 공유하는 설정 값 지정 <span class="pg">p.8</span></li>
+<li>영역(scope): 객체가 유효하게 사용될 수 있는 범위. page·request·session·application 4가지, 같은 영역 내 JSP 페이지 간 데이터 공유 가능 <span class="pg">p.16</span></li>
+<li>속성(attribute): 영역 객체가 관리하는 공유 데이터. <code>&lt;이름, 값&gt;</code> 쌍으로 저장, 이름은 String·값은 Object 유형 <span class="pg">p.20</span></li>
+<li>박싱/언박싱: 기본형 값은 자동으로 래퍼 클래스 객체로 변환되어 저장(박싱), 형변환 후 기본형 변수 대입 시 자동 기본형 변환(언박싱) <span class="pg">p.23</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>JSP → 서블릿 변환 시 출력 코드</strong> (p.11)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>JSP → 서블릿 변환 시 출력 코드</strong> <span class="pg">p.11</span></p>
 <ul>
 <li>정적 텍스트·HTML 태그 → 서비스 메서드에서 <code>out.write("...");</code></li>
 <li>표현식 <code>&lt;%= 수식 %&gt;</code> → <code>out.print(수식);</code></li>
 <li>직접 서블릿 작성 시: <code>response.getWriter()</code>로 PrintWriter 획득 (버퍼 직접 제어 못함)</li>
 </ul>
-<p><strong>pageContext 활용</strong> (p.6)</p>
+<p><strong>pageContext 활용</strong> <span class="pg">p.6</span></p>
 <ul>
 <li>다른 영역에 속성 저장: <code>pageContext.setAttribute("msg", "hello", PageContext.REQUEST_SCOPE);</code></li>
 <li>포워딩: <code>pageContext.forward("next.jsp")</code></li>
 </ul>
-<p><strong>application 내장 객체 메서드</strong> (p.9)
-| 메서드 | 리턴 | 기능 |
-|---|---|---|
-| getInitParameter(String name) | String | 초기화 파라미터 값 반환(없으면 null) |
-| getInitParameterNames() | Enumeration\&lt;String\&gt; | 모든 초기화 파라미터 이름 |
-| getServerInfo() | String | 웹 컨테이너 이름·버전 |
-| getMajorVersion() / getMinorVersion() | int | 서블릿 API 규약 주/부 버전 |</p>
-<p><strong>out 출력 메서드</strong> (p.12): print(값) 문자열 변환 출력 / println(값) 출력 후 줄바꿈 / println() 줄바꿈만 / newline() 줄바꿈 문자 / write(문자열 or 문자배열) 그대로 출력</p>
-<p><strong>out 버퍼 제어 메서드</strong> (p.13)
-| 메서드 | 리턴 | 기능 |
-|---|---|---|
-| getBufferSize() | int | 버퍼 전체 크기 |
-| getRemaining() | int | 남아 있는 버퍼 공간 크기 |
-| clear() | void | 버퍼 비움. 이미 플러시된 적 있으면 IOException |
-| clearBuffer() | void | 버퍼 비움. 플러시 여부 상관없이 예외 없음 |
-| flush() | void | 버퍼 내용 클라이언트로 전송 후 비움 |
-| isAutoFlush() | boolean | page 지시어 autoFlush 속성 값 |</p>
-<p><strong>속성 관리 메서드 — 모든 영역 공통</strong> (p.21)
-| 메서드 | 리턴 | 기능 |
-|---|---|---|
-| setAttribute(String name, Object value) | void | 속성 저장, 같은 이름 있으면 덮어씀 |
-| getAttribute(String name) | Object | 속성 값 반환, 없으면 null, 사용 시 형변환 필요 |
-| removeAttribute(String name) | void | 속성 삭제 |
-| getAttributeNames() | Enumeration\&lt;String\&gt; | 현재 영역의 모든 속성 이름 |</p>
-<p><strong>속성에 기본형 값 저장·읽기 절차</strong> (p.23)</p>
+<p><strong>application 내장 객체 메서드</strong> <span class="pg">p.9</span></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getInitParameter(String name)</td>
+<td>String</td>
+<td>초기화 파라미터 값 반환(없으면 null)</td>
+</tr>
+<tr>
+<td>getInitParameterNames()</td>
+<td>Enumeration\&lt;String\&gt;</td>
+<td>모든 초기화 파라미터 이름</td>
+</tr>
+<tr>
+<td>getServerInfo()</td>
+<td>String</td>
+<td>웹 컨테이너 이름·버전</td>
+</tr>
+<tr>
+<td>getMajorVersion() / getMinorVersion()</td>
+<td>int</td>
+<td>서블릿 API 규약 주/부 버전</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>out 출력 메서드</strong> <span class="pg">p.12</span>: print(값) 문자열 변환 출력 / println(값) 출력 후 줄바꿈 / println() 줄바꿈만 / newline() 줄바꿈 문자 / write(문자열 or 문자배열) 그대로 출력</p>
+<p><strong>out 버퍼 제어 메서드</strong> <span class="pg">p.13</span></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getBufferSize()</td>
+<td>int</td>
+<td>버퍼 전체 크기</td>
+</tr>
+<tr>
+<td>getRemaining()</td>
+<td>int</td>
+<td>남아 있는 버퍼 공간 크기</td>
+</tr>
+<tr>
+<td>clear()</td>
+<td>void</td>
+<td>버퍼 비움. 이미 플러시된 적 있으면 IOException</td>
+</tr>
+<tr>
+<td>clearBuffer()</td>
+<td>void</td>
+<td>버퍼 비움. 플러시 여부 상관없이 예외 없음</td>
+</tr>
+<tr>
+<td>flush()</td>
+<td>void</td>
+<td>버퍼 내용 클라이언트로 전송 후 비움</td>
+</tr>
+<tr>
+<td>isAutoFlush()</td>
+<td>boolean</td>
+<td>page 지시어 autoFlush 속성 값</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>속성 관리 메서드 — 모든 영역 공통</strong> <span class="pg">p.21</span></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>setAttribute(String name, Object value)</td>
+<td>void</td>
+<td>속성 저장, 같은 이름 있으면 덮어씀</td>
+</tr>
+<tr>
+<td>getAttribute(String name)</td>
+<td>Object</td>
+<td>속성 값 반환, 없으면 null, 사용 시 형변환 필요</td>
+</tr>
+<tr>
+<td>removeAttribute(String name)</td>
+<td>void</td>
+<td>속성 삭제</td>
+</tr>
+<tr>
+<td>getAttributeNames()</td>
+<td>Enumeration\&lt;String\&gt;</td>
+<td>현재 영역의 모든 속성 이름</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>속성에 기본형 값 저장·읽기 절차</strong> <span class="pg">p.23</span></p>
 <ol>
 <li>저장: <code>request.setAttribute("age", 25);</code> — 기본형이 자동 박싱되어 Object로 저장</li>
 <li>읽기: <code>int age = (Integer) request.getAttribute("age");</code> — Object 반환 → 래퍼 클래스로 명시적 형변환 → 기본형 변수 대입 시 자동 언박싱</li>
 </ol>
-<h3>비교·구분 포인트</h3>
-<p><strong>영역 비교</strong> (p.16, p.17)
-| 구분 | 범위 | 소멸 시점 | 저장 위치 | 활용 |
-|---|---|---|---|---|
-| page | 현재 JSP 페이지 내부(지역변수 유사) | 응답 전송 또는 다른 페이지로 포워딩/인클루드 시 | pageContext 객체 | JSP 내 지역 변수처럼 사용 |
-| request | 하나의 클라이언트 요청 처리 동안 | 요청에 대한 응답 완료 시 | request 객체 | 같은 요청을 처리하는 JSP/서블릿 간 공유, <code>&lt;jsp:forward&gt;</code>/<code>&lt;jsp:include&gt;</code> 데이터 전달 |
-| session | 같은 클라이언트(브라우저)와의 여러 요청 동안 | 브라우저 종료·로그아웃·세션 타임아웃 시 | session 객체 | 로그인 정보, 장바구니 등 개별 사용자별 데이터 |
-| application | 1개 웹 애플리케이션 전체(모든 사용자 공유) | 서버(웹 컨테이너) 종료·재시작 시 | application 객체 | 방문자 카운트, 공용 데이터·환경 설정 값 |</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<p><strong>영역 비교</strong> <span class="pg">p.16, p.17</span></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>범위</th>
+<th>소멸 시점</th>
+<th>저장 위치</th>
+<th>활용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>page</td>
+<td>현재 JSP 페이지 내부(지역변수 유사)</td>
+<td>응답 전송 또는 다른 페이지로 포워딩/인클루드 시</td>
+<td>pageContext 객체</td>
+<td>JSP 내 지역 변수처럼 사용</td>
+</tr>
+<tr>
+<td>request</td>
+<td>하나의 클라이언트 요청 처리 동안</td>
+<td>요청에 대한 응답 완료 시</td>
+<td>request 객체</td>
+<td>같은 요청을 처리하는 JSP/서블릿 간 공유, <code>&lt;jsp:forward&gt;</code>/<code>&lt;jsp:include&gt;</code> 데이터 전달</td>
+</tr>
+<tr>
+<td>session</td>
+<td>같은 클라이언트(브라우저)와의 여러 요청 동안</td>
+<td>브라우저 종료·로그아웃·세션 타임아웃 시</td>
+<td>session 객체</td>
+<td>로그인 정보, 장바구니 등 개별 사용자별 데이터</td>
+</tr>
+<tr>
+<td>application</td>
+<td>1개 웹 애플리케이션 전체(모든 사용자 공유)</td>
+<td>서버(웹 컨테이너) 종료·재시작 시</td>
+<td>application 객체</td>
+<td>방문자 카운트, 공용 데이터·환경 설정 값</td>
+</tr>
+</tbody>
+</table></div>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1225,118 +1756,165 @@ out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력
 <tbody>
 <tr>
 <td>선언문 <code>&lt;%! %&gt;</code> 객체 vs 스크립트릿 <code>&lt;% %&gt;</code> 객체</td>
-<td>서블릿 멤버 변수 vs 메서드 지역 변수 (p.4)</td>
+<td>서블릿 멤버 변수 vs 메서드 지역 변수 <span class="pg">p.4</span></td>
 </tr>
 <tr>
 <td>내장 객체 vs 사용자 정의 객체</td>
-<td>컨테이너 자동 제공·선언 불필요 vs 직접 선언/자바빈 생성 (p.4)</td>
+<td>컨테이너 자동 제공·선언 불필요 vs 직접 선언/자바빈 생성 <span class="pg">p.4</span></td>
 </tr>
 <tr>
 <td>JspWriter(out) vs PrintWriter(response.getWriter())</td>
-<td>버퍼 제어 가능 vs 버퍼 직접 제어 못함 (p.11)</td>
+<td>버퍼 제어 가능 vs 버퍼 직접 제어 못함 <span class="pg">p.11</span></td>
 </tr>
 <tr>
 <td>out.write() vs out.print()</td>
-<td>정적 텍스트/HTML 변환 vs 표현식 <code>&lt;%= %&gt;</code> 변환 (p.11)</td>
+<td>정적 텍스트/HTML 변환 vs 표현식 <code>&lt;%= %&gt;</code> 변환 <span class="pg">p.11</span></td>
 </tr>
 <tr>
 <td>clear() vs clearBuffer()</td>
-<td>플러시된 적 있으면 IOException vs 예외 없음 (p.13)</td>
+<td>플러시된 적 있으면 IOException vs 예외 없음 <span class="pg">p.13</span></td>
 </tr>
 <tr>
 <td>getInitParameter() vs getAttribute()</td>
-<td>web.xml <code>&lt;context-param&gt;</code> 설정 값 조회(String) vs 영역 속성 조회(Object) (p.9, p.21)</td>
+<td>web.xml <code>&lt;context-param&gt;</code> 설정 값 조회(String) vs 영역 속성 조회(Object) <span class="pg">p.9, p.21</span></td>
 </tr>
 <tr>
 <td>WEB-INF/web.xml vs conf/web.xml</td>
-<td>개별 웹 애플리케이션 설정 vs 톰캣 전역 기본 설정 (p.8)</td>
+<td>개별 웹 애플리케이션 설정 vs 톰캣 전역 기본 설정 <span class="pg">p.8</span></td>
 </tr>
 <tr>
 <td>page 영역 vs request 영역 (forward/include 시)</td>
-<td>소멸 vs 공유됨 (p.17)</td>
+<td>소멸 vs 공유됨 <span class="pg">p.17</span></td>
 </tr>
 <tr>
 <td>application 영역 vs session 영역</td>
-<td>모든 사용자 공유 vs 브라우저(클라이언트) 단위 (p.16)</td>
+<td>모든 사용자 공유 vs 브라우저(클라이언트) 단위 <span class="pg">p.16</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>내장 객체 9개 이름과 각각의 클래스(HttpServletRequest, HttpSession, ServletContext, JspWriter, PageContext, ServletConfig, Throwable 등) 매칭 (p.5)</li>
-<li>exception 객체는 isErrorPage="true"인 에러 페이지에서만 사용 가능, page는 this와 같음 (p.5)</li>
-<li>영역 4가지(page·request·session·application)의 범위·소멸시점·저장 객체·활용 예 구분 (p.17)</li>
-<li>request 영역은 <code>&lt;jsp:forward&gt;</code>/<code>&lt;jsp:include&gt;</code>로 다른 JSP/서블릿에 데이터 전달 시 공유, page 영역은 포워딩/인클루드 시 소멸 (p.17)</li>
-<li>속성 관리 4개 메서드(setAttribute/getAttribute/removeAttribute/getAttributeNames)의 리턴 타입과 getAttribute는 Object 반환이라 형변환 필요 (p.21)</li>
-<li>기본형 속성 저장·읽기: <code>(Integer) request.getAttribute("age")</code> 형변환, 박싱/언박싱 (p.23)</li>
-<li>clear()와 clearBuffer()의 차이(IOException 발생 여부), flush()의 동작, 실제 버퍼는 response 객체에 존재 (p.11, p.13)</li>
-<li>application 객체로 web.xml <code>&lt;context-param&gt;</code> 조회(getInitParameter), web.xml 위치(WEB-INF/web.xml vs conf/web.xml) (p.8, p.9)</li>
-<li>pageContext는 PageContext.REQUEST_SCOPE 등으로 다른 영역에도 속성 저장 가능, 다른 내장 객체 통합 접근 허브 (p.6)</li>
+<li>내장 객체 9개 이름과 각각의 클래스(HttpServletRequest, HttpSession, ServletContext, JspWriter, PageContext, ServletConfig, Throwable 등) 매칭 <span class="pg">p.5</span></li>
+<li>exception 객체는 isErrorPage="true"인 에러 페이지에서만 사용 가능, page는 this와 같음 <span class="pg">p.5</span></li>
+<li>영역 4가지(page·request·session·application)의 범위·소멸시점·저장 객체·활용 예 구분 <span class="pg">p.17</span></li>
+<li>request 영역은 <code>&lt;jsp:forward&gt;</code>/<code>&lt;jsp:include&gt;</code>로 다른 JSP/서블릿에 데이터 전달 시 공유, page 영역은 포워딩/인클루드 시 소멸 <span class="pg">p.17</span></li>
+<li>속성 관리 4개 메서드(setAttribute/getAttribute/removeAttribute/getAttributeNames)의 리턴 타입과 getAttribute는 Object 반환이라 형변환 필요 <span class="pg">p.21</span></li>
+<li>기본형 속성 저장·읽기: <code>(Integer) request.getAttribute("age")</code> 형변환, 박싱/언박싱 <span class="pg">p.23</span></li>
+<li>clear()와 clearBuffer()의 차이(IOException 발생 여부), flush()의 동작, 실제 버퍼는 response 객체에 존재 <span class="pg">p.11, p.13</span></li>
+<li>application 객체로 web.xml <code>&lt;context-param&gt;</code> 조회(getInitParameter), web.xml 위치(WEB-INF/web.xml vs conf/web.xml) <span class="pg">p.8, p.9</span></li>
+<li>pageContext는 PageContext.REQUEST_SCOPE 등으로 다른 영역에도 속성 저장 가능, 다른 내장 객체 통합 접근 허브 <span class="pg">p.6</span></li>
 </ul>
-<hr />
-<h2>07강 모듈화된 JSP 페이지 만들기 (jsp:include, jsp:param, include 지시어, jsp:forward)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s11"><h2><span class="no">07강</span>모듈화된 JSP 페이지 만들기<small>jsp:include, jsp:param, include 지시어, jsp:forward</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li><code>&lt;jsp:include&gt;</code> 액션 태그</li>
 <li><code>&lt;jsp:param&gt;</code> 액션 태그</li>
 <li>include 지시어</li>
 <li><code>&lt;jsp:forward&gt;</code> 액션 태그</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>모듈화</strong>: 공통 UI(상단메뉴, 좌측 메뉴, 푸터 등)를 반복 작성하면 유지보수에 문제가 생김 → 공통 부분을 별도 JSP 페이지로 분리하고 필요할 때 include 해서 재사용 (p.4)</li>
-<li><strong>포함 방식</strong>: 정적 include / 동적 include 두 가지 (p.4)</li>
-<li><strong>동적 인클루드(<code>&lt;jsp:include&gt;</code>)</strong>: 현재 페이지 요청이 처리되는 도중(run-time)에 다른 JSP 페이지를 실행하고 그 <strong>실행 결과</strong>를 가져와 현재 페이지의 실행 결과에 삽입 (p.5)</li>
-<li><strong><code>&lt;jsp:include&gt;</code> 사용 상황</strong>: 매 요청마다 결과가 바뀌는 경우(사용자 정보, 현재 시간, 게시판 화면 등), 파라미터 추가 전달이 필요할 때, 조건에 따라 page를 선택할 때 (p.5)</li>
-<li><strong>영역 공유</strong>: include 하는 페이지와 포함되는 페이지는 같은 request 영역 공유 → 당연히 session·application 영역도 공유 (p.5)</li>
-<li><strong>page 속성</strong>: 포함할 JSP 페이지의 경로 (p.5)</li>
-<li><strong>flush 속성</strong>: 현재 출력 버퍼를 플러시(전송)할지 여부 (p.5)</li>
-<li><strong><code>&lt;jsp:param&gt;</code></strong>: <code>&lt;jsp:include&gt;</code> 또는 <code>&lt;jsp:forward&gt;</code>로 다른 JSP 페이지에 요청을 전달할 때 파라미터를 전달하기 위한 태그. name 속성·value 속성으로 키-값 쌍 전달 (p.9)</li>
-<li><strong><code>&lt;jsp:param&gt;</code> 사용 제약</strong>: <code>&lt;jsp:include&gt;</code>나 <code>&lt;jsp:forward&gt;</code>의 <strong>서브 엘리먼트로만</strong> 사용 가능. 원래 요청에 포함된 파라미터에 추가로 덧붙여짐 (p.9)</li>
-<li><strong>전달된 파라미터 접근</strong>: 포함된(또는 포워딩된) JSP 페이지에서 <code>request.getParameter("p1")</code> 형태로 접근 (p.9)</li>
-<li><strong>파라미터 우선 순위</strong>: <code>&lt;jsp:include&gt;</code>/<code>&lt;jsp:forward&gt;</code> 시 요청이 그대로 전달되며, 원래 요청의 파라미터보다 <code>&lt;jsp:param&gt;</code>에서 정의한 파라미터가 <strong>우선 적용</strong> (p.10)</li>
-<li><strong>include 지시어(정적 인클루드)</strong>: 다른 JSP/HTML 파일의 <strong>소스를 그대로 포함(붙여넣기)</strong>. JSP가 서블릿으로 변환되기 전(번역 시점)에 이루어지며, 원래 소스와 포함된 소스가 합쳐져 <strong>하나의 서블릿</strong>으로 변환/컴파일 (p.13)</li>
-<li><strong>include 지시어 용도</strong>: 실행 시점에 값이 달라지지 않는 공통 소스 코드 조각 — <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code> 같은 공통 레이아웃, CSS, 자바스크립트, 회사 로고 이미지, 정적 HTML 태그, 공통 스크립트 요소 (p.13)</li>
-<li><strong><code>&lt;jsp:forward&gt;</code></strong>: JSP 페이지 실행 도중 다른 페이지(JSP/서블릿/HTML)로 <strong>제어를 넘길 때</strong> 사용 (p.16)</li>
-<li><strong>forward 시 버퍼 처리</strong>: 실행 순간 현재 JSP 실행은 종료되고 버퍼 내용은 삭제되어 버려짐. 버퍼를 사용해야 하며, 이미 응답 일부가 커밋(전송)된 적이 있으면 <strong>예외 발생</strong> (p.16)</li>
-<li><strong>forward의 request 공유</strong>: 지정된 페이지로 요청과 응답이 전달되어 최종 응답을 생성. 원래 페이지와 이동된 페이지는 같은 request 영역 → 동일한 request 객체 사용 (p.16)</li>
-<li><strong>forward와 URL</strong>: 브라우저 주소창 URL은 <strong>바뀌지 않음</strong>. 클라이언트는 서버 내부에서 일어난 제어 이동 사실을 알 수 없음 (p.16)</li>
-<li><strong><code>&lt;jsp:param&gt;</code> 값의 제한</strong>: 전달 값은 <strong>문자열로 제한</strong>. 문자열이 아닌 객체는 request 내장 객체에 <strong>속성(attribute)으로 저장</strong> 후 전달 (p.18)</li>
+<li><strong>모듈화</strong>: 공통 UI(상단메뉴, 좌측 메뉴, 푸터 등)를 반복 작성하면 유지보수에 문제가 생김 → 공통 부분을 별도 JSP 페이지로 분리하고 필요할 때 include 해서 재사용 <span class="pg">p.4</span></li>
+<li><strong>포함 방식</strong>: 정적 include / 동적 include 두 가지 <span class="pg">p.4</span></li>
+<li><strong>동적 인클루드(<code>&lt;jsp:include&gt;</code>)</strong>: 현재 페이지 요청이 처리되는 도중(run-time)에 다른 JSP 페이지를 실행하고 그 <strong>실행 결과</strong>를 가져와 현재 페이지의 실행 결과에 삽입 <span class="pg">p.5</span></li>
+<li><strong><code>&lt;jsp:include&gt;</code> 사용 상황</strong>: 매 요청마다 결과가 바뀌는 경우(사용자 정보, 현재 시간, 게시판 화면 등), 파라미터 추가 전달이 필요할 때, 조건에 따라 page를 선택할 때 <span class="pg">p.5</span></li>
+<li><strong>영역 공유</strong>: include 하는 페이지와 포함되는 페이지는 같은 request 영역 공유 → 당연히 session·application 영역도 공유 <span class="pg">p.5</span></li>
+<li><strong>page 속성</strong>: 포함할 JSP 페이지의 경로 <span class="pg">p.5</span></li>
+<li><strong>flush 속성</strong>: 현재 출력 버퍼를 플러시(전송)할지 여부 <span class="pg">p.5</span></li>
+<li><strong><code>&lt;jsp:param&gt;</code></strong>: <code>&lt;jsp:include&gt;</code> 또는 <code>&lt;jsp:forward&gt;</code>로 다른 JSP 페이지에 요청을 전달할 때 파라미터를 전달하기 위한 태그. name 속성·value 속성으로 키-값 쌍 전달 <span class="pg">p.9</span></li>
+<li><strong><code>&lt;jsp:param&gt;</code> 사용 제약</strong>: <code>&lt;jsp:include&gt;</code>나 <code>&lt;jsp:forward&gt;</code>의 <strong>서브 엘리먼트로만</strong> 사용 가능. 원래 요청에 포함된 파라미터에 추가로 덧붙여짐 <span class="pg">p.9</span></li>
+<li><strong>전달된 파라미터 접근</strong>: 포함된(또는 포워딩된) JSP 페이지에서 <code>request.getParameter("p1")</code> 형태로 접근 <span class="pg">p.9</span></li>
+<li><strong>파라미터 우선 순위</strong>: <code>&lt;jsp:include&gt;</code>/<code>&lt;jsp:forward&gt;</code> 시 요청이 그대로 전달되며, 원래 요청의 파라미터보다 <code>&lt;jsp:param&gt;</code>에서 정의한 파라미터가 <strong>우선 적용</strong> <span class="pg">p.10</span></li>
+<li><strong>include 지시어(정적 인클루드)</strong>: 다른 JSP/HTML 파일의 <strong>소스를 그대로 포함(붙여넣기)</strong>. JSP가 서블릿으로 변환되기 전(번역 시점)에 이루어지며, 원래 소스와 포함된 소스가 합쳐져 <strong>하나의 서블릿</strong>으로 변환/컴파일 <span class="pg">p.13</span></li>
+<li><strong>include 지시어 용도</strong>: 실행 시점에 값이 달라지지 않는 공통 소스 코드 조각 — <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code> 같은 공통 레이아웃, CSS, 자바스크립트, 회사 로고 이미지, 정적 HTML 태그, 공통 스크립트 요소 <span class="pg">p.13</span></li>
+<li><strong><code>&lt;jsp:forward&gt;</code></strong>: JSP 페이지 실행 도중 다른 페이지(JSP/서블릿/HTML)로 <strong>제어를 넘길 때</strong> 사용 <span class="pg">p.16</span></li>
+<li><strong>forward 시 버퍼 처리</strong>: 실행 순간 현재 JSP 실행은 종료되고 버퍼 내용은 삭제되어 버려짐. 버퍼를 사용해야 하며, 이미 응답 일부가 커밋(전송)된 적이 있으면 <strong>예외 발생</strong> <span class="pg">p.16</span></li>
+<li><strong>forward의 request 공유</strong>: 지정된 페이지로 요청과 응답이 전달되어 최종 응답을 생성. 원래 페이지와 이동된 페이지는 같은 request 영역 → 동일한 request 객체 사용 <span class="pg">p.16</span></li>
+<li><strong>forward와 URL</strong>: 브라우저 주소창 URL은 <strong>바뀌지 않음</strong>. 클라이언트는 서버 내부에서 일어난 제어 이동 사실을 알 수 없음 <span class="pg">p.16</span></li>
+<li><strong><code>&lt;jsp:param&gt;</code> 값의 제한</strong>: 전달 값은 <strong>문자열로 제한</strong>. 문자열이 아닌 객체는 request 내장 객체에 <strong>속성(attribute)으로 저장</strong> 후 전달 <span class="pg">p.18</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>핵심 코드 패턴</strong>
-| 구분 | 코드 | 쪽 |
-|---|---|---|
-| 동적 include | <code>&lt;jsp:include page="/templates/user.jsp" flush="true"/&gt;</code> | p.5 |
-| 정적 include | <code>&lt;%@ include file="파일경로" %&gt;</code> | p.13 |
-| 파라미터 전달 | <code>&lt;jsp:include&gt;</code>/<code>&lt;jsp:forward&gt;</code> 안에 <code>&lt;jsp:param name="..." value="..."/&gt;</code> | p.9 |
-| 파라미터 읽기 | <code>request.getParameter("p1")</code> | p.9 |
-| 우선순위 예시 URL | <code>http://localhost:8080/HelloJSP/7-4.jsp?name=James</code> → <code>&lt;jsp:param name="name"&gt;</code>이 있으면 그 값이 우선 | p.10 |</p>
-<p><strong>동적 include 동작 순서</strong> (p.5)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>핵심 코드 패턴</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>코드</th>
+<th>쪽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>동적 include</td>
+<td><code>&lt;jsp:include page="/templates/user.jsp" flush="true"/&gt;</code></td>
+<td>p.5</td>
+</tr>
+<tr>
+<td>정적 include</td>
+<td><code>&lt;%@ include file="파일경로" %&gt;</code></td>
+<td>p.13</td>
+</tr>
+<tr>
+<td>파라미터 전달</td>
+<td><code>&lt;jsp:include&gt;</code>/<code>&lt;jsp:forward&gt;</code> 안에 <code>&lt;jsp:param name="..." value="..."/&gt;</code></td>
+<td>p.9</td>
+</tr>
+<tr>
+<td>파라미터 읽기</td>
+<td><code>request.getParameter("p1")</code></td>
+<td>p.9</td>
+</tr>
+<tr>
+<td>우선순위 예시 URL</td>
+<td><code>http://localhost:8080/HelloJSP/7-4.jsp?name=James</code> → <code>&lt;jsp:param name="name"&gt;</code>이 있으면 그 값이 우선</td>
+<td>p.10</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>동적 include 동작 순서</strong> <span class="pg">p.5</span></p>
 <ol>
 <li>현재 페이지 요청 처리 중(run-time) 다른 JSP 페이지 실행</li>
 <li>그 실행 결과를 가져옴</li>
 <li>현재 페이지의 실행 결과에 삽입 (같은 request·session·application 공유)</li>
 </ol>
-<p><strong>정적 include 동작 순서</strong> (p.13)</p>
+<p><strong>정적 include 동작 순서</strong> <span class="pg">p.13</span></p>
 <ol>
 <li>번역 시점(서블릿 변환 전)에 원래 소스 + 포함 소스 합침</li>
 <li>하나의 서블릿으로 변환/컴파일</li>
 </ol>
-<p><strong><code>&lt;jsp:forward&gt;</code> 동작 순서</strong> (p.16)</p>
+<p><strong><code>&lt;jsp:forward&gt;</code> 동작 순서</strong> <span class="pg">p.16</span></p>
 <ol>
 <li>실행 순간 현재 JSP 실행 종료, 버퍼 내용 삭제 (이미 커밋된 응답이 있으면 예외)</li>
 <li>지정된 페이지로 요청과 응답 전달</li>
 <li>지정된 페이지가 실행되어 최종 응답 생성</li>
 <li>브라우저 주소창 URL은 변하지 않음</li>
 </ol>
-<p><strong>문자열이 아닌 객체 전달 절차</strong> (p.18)</p>
+<p><strong>문자열이 아닌 객체 전달 절차</strong> <span class="pg">p.18</span></p>
 <ol>
 <li>request 내장 객체에 속성으로 저장</li>
 <li><code>&lt;jsp:forward&gt;</code>/<code>&lt;jsp:include&gt;</code>로 이동</li>
 <li>이동된 페이지도 같은 request 객체 사용 → 원래 요청 파라미터 + request 속성 공유</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1445,7 +2023,10 @@ out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>정적 include(지시어, 번역 시점, 소스 합침·하나의 서블릿) vs 동적 include(액션 태그, run-time, 실행 결과 삽입) 구분</li>
 <li><code>&lt;jsp:include&gt;</code>의 page 속성(경로)과 flush 속성(출력 버퍼 전송 여부)의 의미</li>
@@ -1456,62 +2037,119 @@ out.print(&quot;&lt;h1&gt;&quot;);                                     // 출력
 <li>include·forward 된 페이지는 같은 request 객체(request·session·application 영역) 공유</li>
 <li><code>&lt;jsp:param&gt;</code>은 문자열만 전달 가능 → 객체는 request 속성에 저장 후 전달</li>
 </ol>
-<hr />
-<h2>08강 쿠키 사용하기 (쿠키 개념·동작 원리, 처리와 제어, 쿠키 로그인)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s12"><h2><span class="no">08강</span>쿠키 사용하기<small>쿠키 개념·동작 원리, 처리와 제어, 쿠키 로그인</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>쿠키 개념과 동작 원리</li>
 <li>쿠키의 처리와 제어</li>
 <li>쿠키를 이용한 로그인 구현</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>쿠키(Cookie)</strong>: 웹 브라우저에 저장되는 작은 크기의 텍스트 데이터. '이름=값' 형태로 여러 개 저장 가능, 추가 정보(쿠키의 속성: 유효 시간·연결할 도메인·유효 경로)를 붙일 수 있음 (p.4)</li>
-<li><strong>HTTP의 Stateless 특성</strong>: 이전 요청에 대한 정보가 없어 같은 클라이언트인지 식별 불가 → 쿠키로 상태 정보를 저장했다 전송하여 동일 사용자 식별·상태 유지 (p.4)</li>
-<li><strong>쿠키의 활용</strong>: 로그인 유지, 장바구니, 개인화 서비스 등 상태 유지 (p.4)</li>
-<li><strong>Set-Cookie 응답 헤더</strong>: 서버가 생성한 쿠키를 응답 헤더에 포함해 클라이언트로 전송 (p.5, p.6)</li>
-<li><strong>Cookie 요청 헤더</strong>: 클라이언트가 저장 중인 쿠키를 이후 요청 시 요청 헤더에 포함해 서버로 전송 (p.5, p.6)</li>
-<li><strong>Cookie 클래스</strong>: JSP 페이지에서 쿠키 객체를 생성하는 클래스. 전송 전에 추가 정보(속성) 설정 가능 (p.7)</li>
-<li><strong>response.addCookie()</strong>: 쿠키를 응답에 추가 → Set-Cookie 응답 헤더 추가 (p.7)</li>
-<li><strong>request.getCookies()</strong>: 클라이언트가 보낸 쿠키 배열을 반환. 다른 페이지에서도 쿠키 정보 공유 가능 (p.11)</li>
-<li><strong>쿠키의 유효 시간</strong>: 브라우저가 쿠키를 저장하는 기간. 경과 시 브라우저에서 자동 삭제, 유효 시간은 브라우저에서만 관리 (p.9)</li>
-<li><strong>setMaxAge(int seconds)</strong>: 유효 시간을 초 단위로 설정. 양수=지정 시간 유지, 0=기존 쿠키 삭제, 음수(기본값 -1)=웹 브라우저 종료 시 삭제 (p.8, p.9)</li>
-<li><strong>쿠키 값 변경</strong>: 같은 이름·다른 값의 새 쿠키를 생성해 response.addCookie()로 다시 전송 → 같은 이름의 기존 쿠키가 갱신됨 (p.12)</li>
-<li><strong>쿠키 삭제</strong>: 삭제할 쿠키의 유효 시간을 setMaxAge(0)으로 설정 후 다시 전송 → 브라우저가 즉시 삭제 (p.12)</li>
-<li><strong>쿠키의 도메인</strong>: 기본적으로 쿠키를 발급한 서버(호스트)에만 전송. setDomain(".example.com")이면 모든 하위 도메인(www, api, sub.example.com 등)에 공유 (p.14)</li>
-<li><strong>쿠키의 경로</strong>: 요청 시 쿠키를 보낼 서버 상의 경로. 기본 경로는 쿠키를 생성한 JSP 파일이 위치한 디렉터리이며 그 디렉터리와 하위 경로에만 전송 (p.15)</li>
-<li><strong>setPath(String url)</strong>: 쿠키가 적용될 경로 지정. 상위 디렉터리로 지정하면 전송 범위 확대, 지정 경로와 그 하위 폴더에서만 전송 (p.15)</li>
-<li><strong>쿠키를 이용한 로그인</strong>: 서버가 사용자 식별 정보를 쿠키에 담아 전달, 이후 요청마다 클라이언트가 쿠키를 보내 서버가 동일 사용자 여부 확인 (p.20)</li>
-<li><strong>회원 인증</strong>: 입력된 아이디·비밀번호로 가입된 회원인지 판단. 보통 DB를 조회 (p.21)</li>
-<li><strong>로그아웃</strong>: 사용했던 쿠키의 유효 시간을 0으로 지정해 삭제 (p.21)</li>
+<li><strong>쿠키(Cookie)</strong>: 웹 브라우저에 저장되는 작은 크기의 텍스트 데이터. '이름=값' 형태로 여러 개 저장 가능, 추가 정보(쿠키의 속성: 유효 시간·연결할 도메인·유효 경로)를 붙일 수 있음 <span class="pg">p.4</span></li>
+<li><strong>HTTP의 Stateless 특성</strong>: 이전 요청에 대한 정보가 없어 같은 클라이언트인지 식별 불가 → 쿠키로 상태 정보를 저장했다 전송하여 동일 사용자 식별·상태 유지 <span class="pg">p.4</span></li>
+<li><strong>쿠키의 활용</strong>: 로그인 유지, 장바구니, 개인화 서비스 등 상태 유지 <span class="pg">p.4</span></li>
+<li><strong>Set-Cookie 응답 헤더</strong>: 서버가 생성한 쿠키를 응답 헤더에 포함해 클라이언트로 전송 <span class="pg">p.5, p.6</span></li>
+<li><strong>Cookie 요청 헤더</strong>: 클라이언트가 저장 중인 쿠키를 이후 요청 시 요청 헤더에 포함해 서버로 전송 <span class="pg">p.5, p.6</span></li>
+<li><strong>Cookie 클래스</strong>: JSP 페이지에서 쿠키 객체를 생성하는 클래스. 전송 전에 추가 정보(속성) 설정 가능 <span class="pg">p.7</span></li>
+<li><strong>response.addCookie()</strong>: 쿠키를 응답에 추가 → Set-Cookie 응답 헤더 추가 <span class="pg">p.7</span></li>
+<li><strong>request.getCookies()</strong>: 클라이언트가 보낸 쿠키 배열을 반환. 다른 페이지에서도 쿠키 정보 공유 가능 <span class="pg">p.11</span></li>
+<li><strong>쿠키의 유효 시간</strong>: 브라우저가 쿠키를 저장하는 기간. 경과 시 브라우저에서 자동 삭제, 유효 시간은 브라우저에서만 관리 <span class="pg">p.9</span></li>
+<li><strong>setMaxAge(int seconds)</strong>: 유효 시간을 초 단위로 설정. 양수=지정 시간 유지, 0=기존 쿠키 삭제, 음수(기본값 -1)=웹 브라우저 종료 시 삭제 <span class="pg">p.8, p.9</span></li>
+<li><strong>쿠키 값 변경</strong>: 같은 이름·다른 값의 새 쿠키를 생성해 response.addCookie()로 다시 전송 → 같은 이름의 기존 쿠키가 갱신됨 <span class="pg">p.12</span></li>
+<li><strong>쿠키 삭제</strong>: 삭제할 쿠키의 유효 시간을 setMaxAge(0)으로 설정 후 다시 전송 → 브라우저가 즉시 삭제 <span class="pg">p.12</span></li>
+<li><strong>쿠키의 도메인</strong>: 기본적으로 쿠키를 발급한 서버(호스트)에만 전송. setDomain(".example.com")이면 모든 하위 도메인(www, api, sub.example.com 등)에 공유 <span class="pg">p.14</span></li>
+<li><strong>쿠키의 경로</strong>: 요청 시 쿠키를 보낼 서버 상의 경로. 기본 경로는 쿠키를 생성한 JSP 파일이 위치한 디렉터리이며 그 디렉터리와 하위 경로에만 전송 <span class="pg">p.15</span></li>
+<li><strong>setPath(String url)</strong>: 쿠키가 적용될 경로 지정. 상위 디렉터리로 지정하면 전송 범위 확대, 지정 경로와 그 하위 폴더에서만 전송 <span class="pg">p.15</span></li>
+<li><strong>쿠키를 이용한 로그인</strong>: 서버가 사용자 식별 정보를 쿠키에 담아 전달, 이후 요청마다 클라이언트가 쿠키를 보내 서버가 동일 사용자 여부 확인 <span class="pg">p.20</span></li>
+<li><strong>회원 인증</strong>: 입력된 아이디·비밀번호로 가입된 회원인지 판단. 보통 DB를 조회 <span class="pg">p.21</span></li>
+<li><strong>로그아웃</strong>: 사용했던 쿠키의 유효 시간을 0으로 지정해 삭제 <span class="pg">p.21</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1) 쿠키의 처리 과정 (p.5)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1) 쿠키의 처리 과정 <span class="pg">p.5</span></strong></p>
 <ol>
 <li>서버에서 상태 관리가 필요하면 쿠키 생성 → 응답 헤더(Set-Cookie)에 포함해 클라이언트로 전송</li>
 <li>응답을 받은 클라이언트가 쿠키를 브라우저에 저장</li>
 <li>이후 요청 시 저장 중인 쿠키를 요청 헤더(Cookie)에 포함해 서버에 전송</li>
 <li>서버가 쿠키 정보로 같은 사용자임을 확인 → 여러 요청을 연결해 처리, 사용자 식별·개인화 서비스 제공</li>
 </ol>
-<p><strong>2) HTTP 헤더 예 (p.6)</strong></p>
+<p class="sub"><strong>2) HTTP 헤더 예 <span class="pg">p.6</span></strong></p>
 <ul>
 <li>요청: <code>Cookie: SESSIONID=abc123; PREF_THEME=dark</code></li>
 <li>응답: <code>Set-Cookie: SESSIONID=abc123; Path=/mypage; Domain=example.com; HttpOnly; Secure</code></li>
 <li>응답: <code>Set-Cookie: PREF_THEME=dark; Path=/; Max-Age=86400</code></li>
 </ul>
-<p><strong>3) Cookie 클래스 주요 메서드 (p.8)</strong>
-| 메서드 | 리턴타입 | 기능 |
-|---|---|---|
-| getName() | String | 쿠키의 이름 반환 |
-| getValue() | String | 쿠키의 값 반환 |
-| setValue(String value) | void | 쿠키의 값을 value로 지정 |
-| setDomain(String pattern) | void | 쿠키가 전송될 서버의 도메인 지정 |
-| getDomain() | String | 지정된 쿠키의 도메인 반환 |
-| setPath(String uri) | void | 쿠키의 전송 경로 설정 |
-| getPath() | String | 설정된 쿠키의 전송 경로 반환 |
-| setMaxAge(int time) | void | 유효시간을 초 단위 설정. 음수면 브라우저 종료 시 삭제(기본 -1) |
-| getMaxAge() | String(강의록 표기) | 쿠키의 유효 시간 반환 |</p>
-<p><strong>4) 쿠키 생성·전송·읽기·변경·삭제 코드 패턴 (p.7, p.11, p.12, p.15)</strong></p>
+<p class="sub"><strong>3) Cookie 클래스 주요 메서드 <span class="pg">p.8</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>리턴타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getName()</td>
+<td>String</td>
+<td>쿠키의 이름 반환</td>
+</tr>
+<tr>
+<td>getValue()</td>
+<td>String</td>
+<td>쿠키의 값 반환</td>
+</tr>
+<tr>
+<td>setValue(String value)</td>
+<td>void</td>
+<td>쿠키의 값을 value로 지정</td>
+</tr>
+<tr>
+<td>setDomain(String pattern)</td>
+<td>void</td>
+<td>쿠키가 전송될 서버의 도메인 지정</td>
+</tr>
+<tr>
+<td>getDomain()</td>
+<td>String</td>
+<td>지정된 쿠키의 도메인 반환</td>
+</tr>
+<tr>
+<td>setPath(String uri)</td>
+<td>void</td>
+<td>쿠키의 전송 경로 설정</td>
+</tr>
+<tr>
+<td>getPath()</td>
+<td>String</td>
+<td>설정된 쿠키의 전송 경로 반환</td>
+</tr>
+<tr>
+<td>setMaxAge(int time)</td>
+<td>void</td>
+<td>유효시간을 초 단위 설정. 음수면 브라우저 종료 시 삭제(기본 -1)</td>
+</tr>
+<tr>
+<td>getMaxAge()</td>
+<td>String(강의록 표기)</td>
+<td>쿠키의 유효 시간 반환</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>4) 쿠키 생성·전송·읽기·변경·삭제 코드 패턴 <span class="pg">p.7, p.11, p.12, p.15</span></strong></p>
 <pre><code class="language-java">Cookie cookie = new Cookie(&quot;name&quot;, &quot;jimmy&quot;);  // Cookie 객체 생성
 cookie.setMaxAge(60 * 60);                   // 유효 시간(초)
 cookie.setPath(&quot;/HelloJSP&quot;);                 // 전송 경로 설정
@@ -1522,13 +2160,42 @@ Cookie[] cookies = request.getCookies();     // 클라이언트가 보낸 쿠키
 // 변경: 같은 이름 + 다른 값으로 새 쿠키 생성 후 response.addCookie()
 // 삭제: cookie.setMaxAge(0); response.addCookie(cookie);
 </code></pre>
-<p><strong>5) 쿠키 경로 설정 예 — 8-7.jsp가 c1·c2·c3 생성, 각 폴더의 8-2.jsp가 확인 (p.17, p.18)</strong>
-| 쿠키 객체 | 이름 | 값 | 쿠키 경로 | 접근할 수 있는 곳 |
-|---|---|---|---|---|
-| c1 | name | jimmy | null(미설정) | /HelloJSP/ 및 하위 경로 |
-| c2 | phone | 010-1111-2222 | /HelloJSP | /HelloJSP 및 하위 경로 |
-| c3 | address | Seoul | /HelloJSP/path3 | /HelloJSP/path3 및 하위 경로 |</p>
-<p><strong>6) 쿠키를 이용한 로그인 절차 (p.21)</strong></p>
+<p class="sub"><strong>5) 쿠키 경로 설정 예 — 8-7.jsp가 c1·c2·c3 생성, 각 폴더의 8-2.jsp가 확인 <span class="pg">p.17, p.18</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>쿠키 객체</th>
+<th>이름</th>
+<th>값</th>
+<th>쿠키 경로</th>
+<th>접근할 수 있는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c1</td>
+<td>name</td>
+<td>jimmy</td>
+<td>null(미설정)</td>
+<td>/HelloJSP/ 및 하위 경로</td>
+</tr>
+<tr>
+<td>c2</td>
+<td>phone</td>
+<td>010-1111-2222</td>
+<td>/HelloJSP</td>
+<td>/HelloJSP 및 하위 경로</td>
+</tr>
+<tr>
+<td>c3</td>
+<td>address</td>
+<td>Seoul</td>
+<td>/HelloJSP/path3</td>
+<td>/HelloJSP/path3 및 하위 경로</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>6) 쿠키를 이용한 로그인 절차 <span class="pg">p.21</span></strong></p>
 <ol>
 <li>아이디·비밀번호 입력 폼 제시</li>
 <li>사용자가 아이디·비밀번호 입력 후 제출</li>
@@ -1537,14 +2204,37 @@ Cookie[] cookies = request.getCookies();     // 클라이언트가 보낸 쿠키
 <li>이후 요청 시 사용자가 보낸 쿠키로 로그인 여부 판단</li>
 <li>로그아웃 시 사용했던 쿠키 삭제(유효 시간 0)</li>
 </ol>
-<p><strong>7) 교재 JSP 파일 역할 (p.22)</strong>
-| 파일 | 역할 |
-|---|---|
-| 8-8.jsp | 로그인 입력 폼 |
-| 8-9.jsp | 로그인 처리 (ID와 PW 확인 → 쿠키 생성) |
-| 8-10.jsp | 로그인 여부 확인 (쿠키 검사) |
-| 8-11.jsp | 로그아웃 처리 (쿠키 삭제) |</p>
-<h3>비교·구분 포인트</h3>
+<p class="sub"><strong>7) 교재 JSP 파일 역할 <span class="pg">p.22</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8-8.jsp</td>
+<td>로그인 입력 폼</td>
+</tr>
+<tr>
+<td>8-9.jsp</td>
+<td>로그인 처리 (ID와 PW 확인 → 쿠키 생성)</td>
+</tr>
+<tr>
+<td>8-10.jsp</td>
+<td>로그인 여부 확인 (쿠키 검사)</td>
+</tr>
+<tr>
+<td>8-11.jsp</td>
+<td>로그아웃 처리 (쿠키 삭제)</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1556,94 +2246,109 @@ Cookie[] cookies = request.getCookies();     // 클라이언트가 보낸 쿠키
 <tbody>
 <tr>
 <td>헤더 방향</td>
-<td>Set-Cookie: 응답 헤더, 서버→클라이언트 (p.6)</td>
-<td>Cookie: 요청 헤더, 클라이언트→서버 (p.6)</td>
+<td>Set-Cookie: 응답 헤더, 서버→클라이언트 <span class="pg">p.6</span></td>
+<td>Cookie: 요청 헤더, 클라이언트→서버 <span class="pg">p.6</span></td>
 </tr>
 <tr>
 <td>쿠키 전송 vs 읽기</td>
-<td>response.addCookie(): 쿠키 추가·전송 (p.7)</td>
-<td>request.getCookies(): 보낸 쿠키 배열 읽기 (p.11)</td>
+<td>response.addCookie(): 쿠키 추가·전송 <span class="pg">p.7</span></td>
+<td>request.getCookies(): 보낸 쿠키 배열 읽기 <span class="pg">p.11</span></td>
 </tr>
 <tr>
 <td>setMaxAge 값</td>
-<td>양수: 지정 초 동안 유지 / 0: 기존 쿠키 삭제 (p.9)</td>
-<td>음수(-1, 기본값): 브라우저 종료 시 삭제 (p.9)</td>
+<td>양수: 지정 초 동안 유지 / 0: 기존 쿠키 삭제 <span class="pg">p.9</span></td>
+<td>음수(-1, 기본값): 브라우저 종료 시 삭제 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>변경 vs 삭제</td>
-<td>변경: 같은 이름·다른 값 새 쿠키 재전송 → 갱신 (p.12)</td>
-<td>삭제: setMaxAge(0) 후 재전송 → 즉시 삭제 (p.12)</td>
+<td>변경: 같은 이름·다른 값 새 쿠키 재전송 → 갱신 <span class="pg">p.12</span></td>
+<td>삭제: setMaxAge(0) 후 재전송 → 즉시 삭제 <span class="pg">p.12</span></td>
 </tr>
 <tr>
 <td>도메인 기본 vs 설정</td>
-<td>기본: 발급한 서버(호스트)에만 전송 (p.14)</td>
-<td>setDomain(".example.com"): 모든 하위 도메인에 공유 (p.14)</td>
+<td>기본: 발급한 서버(호스트)에만 전송 <span class="pg">p.14</span></td>
+<td>setDomain(".example.com"): 모든 하위 도메인에 공유 <span class="pg">p.14</span></td>
 </tr>
 <tr>
 <td>경로 기본 vs 설정</td>
-<td>기본: 생성한 JSP 파일의 디렉터리와 하위 경로 (p.15)</td>
-<td>setPath 상위 디렉터리 지정: 전송 범위 확대 (p.15)</td>
+<td>기본: 생성한 JSP 파일의 디렉터리와 하위 경로 <span class="pg">p.15</span></td>
+<td>setPath 상위 디렉터리 지정: 전송 범위 확대 <span class="pg">p.15</span></td>
 </tr>
 <tr>
 <td>setDomain vs setPath</td>
-<td>어느 서버(도메인)로 보낼지 (p.8)</td>
-<td>서버 상의 어느 경로로 보낼지 (p.8)</td>
+<td>어느 서버(도메인)로 보낼지 <span class="pg">p.8</span></td>
+<td>서버 상의 어느 경로로 보낼지 <span class="pg">p.8</span></td>
 </tr>
 <tr>
 <td>유효 시간 관리 주체</td>
-<td>브라우저에서만 관리 (p.9)</td>
-<td>서버는 관리하지 않음 (p.9)</td>
+<td>브라우저에서만 관리 <span class="pg">p.9</span></td>
+<td>서버는 관리하지 않음 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>같은 이름의 쿠키</td>
-<td>도메인·경로 같으면 갱신 (p.12)</td>
-<td>도메인·경로 다르면 다른 쿠키로 존재 (p.12)</td>
+<td>도메인·경로 같으면 갱신 <span class="pg">p.12</span></td>
+<td>도메인·경로 다르면 다른 쿠키로 존재 <span class="pg">p.12</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
-<li>쿠키 정의: 웹 브라우저에 저장되는 작은 텍스트 데이터, '이름=값' 형태, 속성(유효 시간·도메인·경로) 부착 가능 (p.4)</li>
-<li>HTTP Stateless 특성 때문에 쿠키가 필요 — 동일 사용자 식별·상태 유지(로그인 유지, 장바구니, 개인화) (p.4)</li>
-<li>쿠키 처리 과정 4단계와 Set-Cookie(응답 헤더)/Cookie(요청 헤더) 구분 (p.5, p.6)</li>
-<li>setMaxAge 값별 의미: 양수/0(삭제)/음수(-1 기본, 브라우저 종료 시 삭제), 단위는 초, 브라우저에서만 관리 (p.8, p.9)</li>
-<li>쿠키 삭제 방법 = setMaxAge(0) 설정 후 response.addCookie()로 다시 전송 (p.12)</li>
-<li>기본 도메인은 발급 서버만, setDomain(".example.com")으로 하위 도메인 공유; 기본 경로는 생성 JSP의 디렉터리, setPath로 범위 확대 (c1·c2·c3 예) (p.14, p.15, p.18)</li>
-<li>request.getCookies()는 쿠키 배열 반환, getName()/getValue()로 이름·값 확인 (p.8, p.11)</li>
-<li>쿠키 로그인 절차(폼 → 인증(DB 조회) → 쿠키 발급 → 요청마다 쿠키 검사 → 로그아웃 시 유효 시간 0)와 8-8~8-11.jsp 역할 (p.21, p.22)</li>
+<li>쿠키 정의: 웹 브라우저에 저장되는 작은 텍스트 데이터, '이름=값' 형태, 속성(유효 시간·도메인·경로) 부착 가능 <span class="pg">p.4</span></li>
+<li>HTTP Stateless 특성 때문에 쿠키가 필요 — 동일 사용자 식별·상태 유지(로그인 유지, 장바구니, 개인화) <span class="pg">p.4</span></li>
+<li>쿠키 처리 과정 4단계와 Set-Cookie(응답 헤더)/Cookie(요청 헤더) 구분 <span class="pg">p.5, p.6</span></li>
+<li>setMaxAge 값별 의미: 양수/0(삭제)/음수(-1 기본, 브라우저 종료 시 삭제), 단위는 초, 브라우저에서만 관리 <span class="pg">p.8, p.9</span></li>
+<li>쿠키 삭제 방법 = setMaxAge(0) 설정 후 response.addCookie()로 다시 전송 <span class="pg">p.12</span></li>
+<li>기본 도메인은 발급 서버만, setDomain(".example.com")으로 하위 도메인 공유; 기본 경로는 생성 JSP의 디렉터리, setPath로 범위 확대 (c1·c2·c3 예) <span class="pg">p.14, p.15, p.18</span></li>
+<li>request.getCookies()는 쿠키 배열 반환, getName()/getValue()로 이름·값 확인 <span class="pg">p.8, p.11</span></li>
+<li>쿠키 로그인 절차(폼 → 인증(DB 조회) → 쿠키 발급 → 요청마다 쿠키 검사 → 로그아웃 시 유효 시간 0)와 8-8~8-11.jsp 역할 <span class="pg">p.21, p.22</span></li>
 </ol>
-<hr />
-<h2>09강 세션 사용하기 (세션 개념·동작 원리, session 내장 객체, 로그인/로그아웃)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s13"><h2><span class="no">09강</span>세션 사용하기<small>세션 개념·동작 원리, session 내장 객체, 로그인/로그아웃</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>세션 개념과 동작 원리</li>
 <li>session 내장 객체</li>
 <li>세션을 이용한 로그인/로그아웃 처리</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>세션: 웹 서버가 클라이언트별 상태를 유지하기 위해 웹 컨테이너에 만드는 서버 측 저장 공간. 사용자 데이터를 일정 시간 서버에 저장하는 기술 (p.4)</li>
-<li>세션 생성 단위: 웹 애플리케이션-웹 브라우저별로 필요할 때 개별 세션이 생성됨 (크롬/엣지 각각 세션 1, 세션 2) (p.4)</li>
-<li>세션 ID: 클라이언트 식별을 위해 서버가 부여, 쿠키로 전달 (보통 JSESSIONID) (p.4, p.5)</li>
-<li>세션 만료: 브라우저를 닫거나 세션 유효시간이 지나면 만료 (p.4)</li>
-<li>세션 자동 생성: 사용자가 웹 서버(컨테이너)에 접속하면 자동 생성. 단, page 지시어에서 세션 비활성화 시 생성 안 됨. 웹 브라우저당 1개의 세션 아이디 발급 (p.6)</li>
-<li>Set-Cookie: JSESSIONID=... : 세션 생성 시 응답 헤더로 브라우저에 쿠키 전송. 기본 Max-Age가 -1 → 브라우저 종료 시 삭제 (p.6)</li>
-<li>Cookie: JSESSIONID=... : 이후 요청 시 브라우저가 요청 헤더에 세션 ID 포함, 서버가 해당 사용자 세션 상태를 연결 (p.6)</li>
-<li>session 내장 객체: 사용자의 세션 정보를 관리하는 객체. <code>&lt;%@ page session="true" %&gt;</code>에서 자동 생성, session 속성 기본 값은 true. 웹컨테이너가 제공하는 HttpSession 유형 객체 (p.8)</li>
-<li>session 영역: session 객체가 관리. 브라우저를 닫거나 세션 만료 시까지 유지. 세션 아이디·유효 시간·생성 시간 등 저장·조회 가능 (p.8)</li>
-<li>setAttribute(String name, Object value) / getAttribute(String name): session 속성의 저장과 확인 (p.8)</li>
-<li>getId( ): String, 세션별로 고유하게 부여되는 세션 아이디 리턴 (p.9)</li>
-<li>getCreationTime( ): long, 세션 생성 시간. 1970년 1월 1일 0시부터 0.001초 단위 (p.9)</li>
-<li>getLastAccessedTime( ): long, 클라이언트가 해당 세션에 가장 마지막으로 접근한 시간 리턴 (강의록 표기 getLastAsccessedTime) (p.9)</li>
-<li>setMaxInactiveInterval(int sec): void, 세션의 유효 시간(타임아웃 시간)을 초 단위로 설정 (p.9)</li>
-<li>invalidate( ): void, 세션 삭제(무효화). 기존 세션 더 이상 유효하지 않고 저장된 모든 속성도 삭제 (p.9, p.12)</li>
-<li>removeAttribute(String name): 세션에 저장된 특정 속성만 삭제 (p.12)</li>
-<li>세션 유효 시간(타임아웃): 클라이언트의 마지막 요청 이후 추가 요청 없이 세션을 유지시킬 수 있는 최대 시간. 사용자 활동이 계속되면 세션 계속 유지 (p.12, p.14)</li>
-<li>web.xml <code>&lt;session-timeout&gt;</code>: 세션 유효 시간을 분 단위로 설정. 위치는 [톰캣설치폴더]\conf\ 또는 [웹애플리케이션]\WEB-INF\ (p.14)</li>
-<li>서블릿의 세션: 서블릿 프로그램에서는 session이 내장 객체가 아님 → request.getSession( )으로 명시적 생성 필요 (p.15)</li>
+<li>세션: 웹 서버가 클라이언트별 상태를 유지하기 위해 웹 컨테이너에 만드는 서버 측 저장 공간. 사용자 데이터를 일정 시간 서버에 저장하는 기술 <span class="pg">p.4</span></li>
+<li>세션 생성 단위: 웹 애플리케이션-웹 브라우저별로 필요할 때 개별 세션이 생성됨 (크롬/엣지 각각 세션 1, 세션 2) <span class="pg">p.4</span></li>
+<li>세션 ID: 클라이언트 식별을 위해 서버가 부여, 쿠키로 전달 (보통 JSESSIONID) <span class="pg">p.4, p.5</span></li>
+<li>세션 만료: 브라우저를 닫거나 세션 유효시간이 지나면 만료 <span class="pg">p.4</span></li>
+<li>세션 자동 생성: 사용자가 웹 서버(컨테이너)에 접속하면 자동 생성. 단, page 지시어에서 세션 비활성화 시 생성 안 됨. 웹 브라우저당 1개의 세션 아이디 발급 <span class="pg">p.6</span></li>
+<li>Set-Cookie: JSESSIONID=... : 세션 생성 시 응답 헤더로 브라우저에 쿠키 전송. 기본 Max-Age가 -1 → 브라우저 종료 시 삭제 <span class="pg">p.6</span></li>
+<li>Cookie: JSESSIONID=... : 이후 요청 시 브라우저가 요청 헤더에 세션 ID 포함, 서버가 해당 사용자 세션 상태를 연결 <span class="pg">p.6</span></li>
+<li>session 내장 객체: 사용자의 세션 정보를 관리하는 객체. <code>&lt;%@ page session="true" %&gt;</code>에서 자동 생성, session 속성 기본 값은 true. 웹컨테이너가 제공하는 HttpSession 유형 객체 <span class="pg">p.8</span></li>
+<li>session 영역: session 객체가 관리. 브라우저를 닫거나 세션 만료 시까지 유지. 세션 아이디·유효 시간·생성 시간 등 저장·조회 가능 <span class="pg">p.8</span></li>
+<li>setAttribute(String name, Object value) / getAttribute(String name): session 속성의 저장과 확인 <span class="pg">p.8</span></li>
+<li>getId( ): String, 세션별로 고유하게 부여되는 세션 아이디 리턴 <span class="pg">p.9</span></li>
+<li>getCreationTime( ): long, 세션 생성 시간. 1970년 1월 1일 0시부터 0.001초 단위 <span class="pg">p.9</span></li>
+<li>getLastAccessedTime( ): long, 클라이언트가 해당 세션에 가장 마지막으로 접근한 시간 리턴 (강의록 표기 getLastAsccessedTime) <span class="pg">p.9</span></li>
+<li>setMaxInactiveInterval(int sec): void, 세션의 유효 시간(타임아웃 시간)을 초 단위로 설정 <span class="pg">p.9</span></li>
+<li>invalidate( ): void, 세션 삭제(무효화). 기존 세션 더 이상 유효하지 않고 저장된 모든 속성도 삭제 <span class="pg">p.9, p.12</span></li>
+<li>removeAttribute(String name): 세션에 저장된 특정 속성만 삭제 <span class="pg">p.12</span></li>
+<li>세션 유효 시간(타임아웃): 클라이언트의 마지막 요청 이후 추가 요청 없이 세션을 유지시킬 수 있는 최대 시간. 사용자 활동이 계속되면 세션 계속 유지 <span class="pg">p.12, p.14</span></li>
+<li>web.xml <code>&lt;session-timeout&gt;</code>: 세션 유효 시간을 분 단위로 설정. 위치는 [톰캣설치폴더]\conf\ 또는 [웹애플리케이션]\WEB-INF\ <span class="pg">p.14</span></li>
+<li>서블릿의 세션: 서블릿 프로그램에서는 session이 내장 객체가 아님 → request.getSession( )으로 명시적 생성 필요 <span class="pg">p.15</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>세션 생성·동작 순서 (p.6)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>세션 생성·동작 순서 <span class="pg">p.6</span></strong></p>
 <ol>
 <li>사용자가 웹 서버(컨테이너)에 접속 → 세션 자동 생성 (page 지시어 session 비활성화 시 제외)</li>
 <li>웹 컨테이너가 session 객체를 만들고 세션 아이디 부여 (브라우저당 1개)</li>
@@ -1651,17 +2356,17 @@ Cookie[] cookies = request.getCookies();     // 클라이언트가 보낸 쿠키
 <li>이후 요청마다 브라우저가 요청 헤더 <code>Cookie: JSESSIONID=...</code> 포함</li>
 <li>서버는 세션 ID로 해당 사용자의 세션 상태 연결 → JSP에서 session 내장 객체로 접근</li>
 </ol>
-<p><strong>유효 시간 설정 (p.14)</strong></p>
+<p class="sub"><strong>유효 시간 설정 <span class="pg">p.14</span></strong></p>
 <ul>
 <li>프로그램: <code>session.setMaxInactiveInterval(60 * 30);</code> — 단위 초. 0 or 음수면 브라우저를 종료하지 않는 한 세션 유지</li>
 <li>web.xml: <code>&lt;session-timeout&gt;</code> — 단위 분</li>
 </ul>
-<p><strong>서블릿에서 세션 명시적 생성 (p.15)</strong></p>
+<p class="sub"><strong>서블릿에서 세션 명시적 생성 <span class="pg">p.15</span></strong></p>
 <ul>
 <li><code>request.getSession( )</code>: 기존 세션 있으면 반환, 없으면 세션 객체를 생성하여 리턴</li>
 <li><code>request.getSession(false)</code>: 기존 세션 있으면 반환, 없으면 새로 만들지 않고 null 리턴</li>
 </ul>
-<p><strong>세션을 이용한 로그인/로그아웃 (p.18~21)</strong></p>
+<p class="sub"><strong>세션을 이용한 로그인/로그아웃 <span class="pg">p.18~21</span></strong></p>
 <ol>
 <li>9-6.jsp 로그인 폼: '아이디'·'비밀번호' 입력 후 확인 버튼 → 폼 파라미터 "id", "pw"</li>
 <li>9-7.jsp 로그인 인증: 아이디 "admin", 비밀번호 "pass" 확인 (회원 DB 이용 부분 생략)<ul>
@@ -1672,13 +2377,16 @@ Cookie[] cookies = request.getCookies();     // 클라이언트가 보낸 쿠키
 <li>9-8.jsp 로그인 여부 확인: "login" 속성 값을 먼저 null 아닌지 검사 → 값이 "admin"이면 로그인 상태</li>
 <li>9-9.jsp 로그아웃: <code>session.invalidate( )</code>로 세션 삭제</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
 <th>구분</th>
 <th>쿠키</th>
-<th>세션 (p.5)</th>
+<th>세션 <span class="pg">p.5</span></th>
 </tr>
 </thead>
 <tbody>
@@ -1719,85 +2427,100 @@ Cookie[] cookies = request.getCookies();     // 클라이언트가 보낸 쿠키
 </thead>
 <tbody>
 <tr>
-<td>헤더 방향 (p.6)</td>
+<td>헤더 방향 <span class="pg">p.6</span></td>
 <td>Set-Cookie: JSESSIONID — 응답 헤더(서버→브라우저)</td>
 <td>Cookie: JSESSIONID — 요청 헤더(브라우저→서버)</td>
 </tr>
 <tr>
-<td>세션 생성 (p.8, p.15)</td>
+<td>세션 생성 <span class="pg">p.8, p.15</span></td>
 <td>JSP: page 지시어 session="true"(기본)로 자동 생성</td>
 <td>서블릿: 내장 객체 아님, request.getSession( )으로 명시적 생성</td>
 </tr>
 <tr>
-<td>getSession (p.15)</td>
+<td>getSession <span class="pg">p.15</span></td>
 <td>getSession( ): 없으면 생성하여 리턴</td>
 <td>getSession(false): 없으면 null 리턴</td>
 </tr>
 <tr>
-<td>삭제 범위 (p.12)</td>
+<td>삭제 범위 <span class="pg">p.12</span></td>
 <td>invalidate( ): 세션 전체 + 모든 속성 삭제</td>
 <td>removeAttribute(name): 특정 속성만 삭제</td>
 </tr>
 <tr>
-<td>유효 시간 단위 (p.9, p.14)</td>
+<td>유효 시간 단위 <span class="pg">p.9, p.14</span></td>
 <td>setMaxInactiveInterval(int sec): 초</td>
 <td>web.xml <code>&lt;session-timeout&gt;</code>: 분</td>
 </tr>
 <tr>
-<td>리턴타입 (p.9)</td>
+<td>리턴타입 <span class="pg">p.9</span></td>
 <td>getId( ): String</td>
 <td>getCreationTime( )/getLastAccessedTime( ): long</td>
 </tr>
 <tr>
-<td>세션 삭제 원인 (p.12)</td>
+<td>세션 삭제 원인 <span class="pg">p.12</span></td>
 <td>브라우저 종료 (JSESSIONID 쿠키 삭제)</td>
 <td>유효 시간(타임아웃) 초과 또는 invalidate( ) 호출</td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
-<li>세션 정의: 클라이언트별 상태 유지를 위한 서버 측 저장 공간. 쿠키는 클라이언트 저장 → 보안에 유리한 쪽은 세션 (p.4, p.5)</li>
-<li>세션 ID 전달: 응답 헤더 Set-Cookie: JSESSIONID → 요청 헤더 Cookie: JSESSIONID, 브라우저당 1개 발급, Max-Age -1 (p.6)</li>
-<li>page 지시어 session 속성 기본값 true, session 내장 객체는 HttpSession 유형 (p.8)</li>
-<li>HttpSession 메서드와 리턴타입: getId String / getCreationTime·getLastAccessedTime long / setMaxInactiveInterval·invalidate void (p.9)</li>
-<li>유효 시간 단위: setMaxInactiveInterval은 초, web.xml session-timeout은 분. 0 or 음수 → 브라우저 종료 전까지 유지 (p.14)</li>
-<li>서블릿에서는 session이 내장 객체가 아니므로 request.getSession( ) 필요. getSession(false)는 세션 없으면 null (p.15)</li>
-<li>로그인 처리: 성공 시 session.setAttribute("login", "admin"), 확인 시 null 검사 후 값 비교, 로그아웃은 session.invalidate( ) (p.19, p.21)</li>
-<li>invalidate( )는 모든 속성까지 삭제, 특정 속성만 지우려면 removeAttribute(String name) (p.12)</li>
+<li>세션 정의: 클라이언트별 상태 유지를 위한 서버 측 저장 공간. 쿠키는 클라이언트 저장 → 보안에 유리한 쪽은 세션 <span class="pg">p.4, p.5</span></li>
+<li>세션 ID 전달: 응답 헤더 Set-Cookie: JSESSIONID → 요청 헤더 Cookie: JSESSIONID, 브라우저당 1개 발급, Max-Age -1 <span class="pg">p.6</span></li>
+<li>page 지시어 session 속성 기본값 true, session 내장 객체는 HttpSession 유형 <span class="pg">p.8</span></li>
+<li>HttpSession 메서드와 리턴타입: getId String / getCreationTime·getLastAccessedTime long / setMaxInactiveInterval·invalidate void <span class="pg">p.9</span></li>
+<li>유효 시간 단위: setMaxInactiveInterval은 초, web.xml session-timeout은 분. 0 or 음수 → 브라우저 종료 전까지 유지 <span class="pg">p.14</span></li>
+<li>서블릿에서는 session이 내장 객체가 아니므로 request.getSession( ) 필요. getSession(false)는 세션 없으면 null <span class="pg">p.15</span></li>
+<li>로그인 처리: 성공 시 session.setAttribute("login", "admin"), 확인 시 null 검사 후 값 비교, 로그아웃은 session.invalidate( ) <span class="pg">p.19, p.21</span></li>
+<li>invalidate( )는 모든 속성까지 삭제, 특정 속성만 지우려면 removeAttribute(String name) <span class="pg">p.12</span></li>
 </ol>
-<hr />
-<h2>10강 자바빈 사용하기 (자바빈 개요, 자바빈과 액션 태그, 예제)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s14"><h2><span class="no">10강</span>자바빈 사용하기<small>자바빈 개요, 자바빈과 액션 태그, 예제</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>자바빈 개요</li>
 <li>자바빈과 액션 태그</li>
 <li>자바빈 예제</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>자바빈(JavaBean): JSP 요소들과 맞물려 사용 가능한 사용자 정의 자바 클래스. 자바빈 설계 규약(자바빈 API 스펙)에 따라 작성 (p.4)</li>
-<li>자바빈 사용 이유 ①: 프레젠테이션과 비즈니스 로직 분리 — JSP는 화면 출력, 데이터와 로직은 자바빈, 흐름제어는 서블릿에 캡슐화 (p.4)</li>
-<li>자바빈 사용 이유 ②: 재사용성과 테스트 용이성 — 여러 JSP에서 같은 빈 공유 가능, 다양한 액션 태그 제공 (p.4)</li>
-<li>자바빈 사용 이유 ③: 안정적 데이터 전달 객체(DTO)로 활용 — 폼 입력값·데이터조회 결과를 빈의 프로퍼티로 보관 (p.4)</li>
-<li>기본 생성자: 생성자가 필요하면 파라미터가 없는 기본 생성자를 만들어야 함 (p.5)</li>
-<li>속성(프로퍼티): 관례상 private 필드로 선언, 기본적으로 읽기·쓰기 가능. getter만 있으면 read-only로 간주 (p.5)</li>
-<li>getter 메서드: 파라미터 없음, 속성 타입과 일치하는 리턴 타입 (public String getName()). boolean 속성은 isXxx() 가능 (p.5)</li>
-<li>setter 메서드: 속성 타입과 일치하는 1개 파라미터, 리턴 타입 void (public void setName(String xxx)) (p.5)</li>
-<li>equals()/hashCode()/toString(): 필요에 따라 재정의 (p.5)</li>
-<li>Eclipse Getter/Setter 자동 생성: 멤버 변수 선택 → [Sources]-[Generate Getters and Setters...] (p.7)</li>
-<li>자바 소스/클래스 파일 위치: [웹프로젝트폴더]\src\main\java\패키지\자바소스, [웹프로젝트폴더]\build\classes\패키지\클래스파일 (p.7)</li>
-<li>자바빈의 전형적 사용: 서블릿 — 영역 객체의 속성으로 자바빈 객체 저장 / JSP — 자바빈 객체 생성(영역에 없는 경우)과 속성 설정 / 표현 언어(EL) — 자바빈 속성 읽기 (p.9)</li>
-<li>EL 영역 탐색 순서: page → request → session → application (p.9)</li>
-<li>&lt;jsp:useBean&gt;: 지정 영역에서 자바빈 객체를 찾아 선언, 찾지 못하면 자바빈 객체를 생성 (p.11)</li>
-<li>&lt;jsp:setProperty&gt;: 자바빈 객체의 속성을 설정. setter 메서드와 대응 (property="age" → setAge(...)) (p.11, p.18)</li>
-<li>&lt;jsp:getProperty&gt;: 자바빈 객체의 속성을 읽음. getter 메서드와 대응 (p.11, p.21)</li>
-<li>scope 생략: page 영역이 기본값, self-closing 태그로 끝남 (p.12)</li>
-<li>property="*": 자바빈의 모든 속성과 요청 파라미터 이름을 비교해 같은 것이 있으면 모두 한꺼번에 적용 (p.19)</li>
-<li>request.setCharacterEncoding("UTF-8"): POST 전송인 경우 파라미터 읽기 전에 먼저 호출 (p.26)</li>
+<li>자바빈(JavaBean): JSP 요소들과 맞물려 사용 가능한 사용자 정의 자바 클래스. 자바빈 설계 규약(자바빈 API 스펙)에 따라 작성 <span class="pg">p.4</span></li>
+<li>자바빈 사용 이유 ①: 프레젠테이션과 비즈니스 로직 분리 — JSP는 화면 출력, 데이터와 로직은 자바빈, 흐름제어는 서블릿에 캡슐화 <span class="pg">p.4</span></li>
+<li>자바빈 사용 이유 ②: 재사용성과 테스트 용이성 — 여러 JSP에서 같은 빈 공유 가능, 다양한 액션 태그 제공 <span class="pg">p.4</span></li>
+<li>자바빈 사용 이유 ③: 안정적 데이터 전달 객체(DTO)로 활용 — 폼 입력값·데이터조회 결과를 빈의 프로퍼티로 보관 <span class="pg">p.4</span></li>
+<li>기본 생성자: 생성자가 필요하면 파라미터가 없는 기본 생성자를 만들어야 함 <span class="pg">p.5</span></li>
+<li>속성(프로퍼티): 관례상 private 필드로 선언, 기본적으로 읽기·쓰기 가능. getter만 있으면 read-only로 간주 <span class="pg">p.5</span></li>
+<li>getter 메서드: 파라미터 없음, 속성 타입과 일치하는 리턴 타입 (public String getName()). boolean 속성은 isXxx() 가능 <span class="pg">p.5</span></li>
+<li>setter 메서드: 속성 타입과 일치하는 1개 파라미터, 리턴 타입 void (public void setName(String xxx)) <span class="pg">p.5</span></li>
+<li>equals()/hashCode()/toString(): 필요에 따라 재정의 <span class="pg">p.5</span></li>
+<li>Eclipse Getter/Setter 자동 생성: 멤버 변수 선택 → [Sources]-[Generate Getters and Setters...] <span class="pg">p.7</span></li>
+<li>자바 소스/클래스 파일 위치: [웹프로젝트폴더]\src\main\java\패키지\자바소스, [웹프로젝트폴더]\build\classes\패키지\클래스파일 <span class="pg">p.7</span></li>
+<li>자바빈의 전형적 사용: 서블릿 — 영역 객체의 속성으로 자바빈 객체 저장 / JSP — 자바빈 객체 생성(영역에 없는 경우)과 속성 설정 / 표현 언어(EL) — 자바빈 속성 읽기 <span class="pg">p.9</span></li>
+<li>EL 영역 탐색 순서: page → request → session → application <span class="pg">p.9</span></li>
+<li>&lt;jsp:useBean&gt;: 지정 영역에서 자바빈 객체를 찾아 선언, 찾지 못하면 자바빈 객체를 생성 <span class="pg">p.11</span></li>
+<li>&lt;jsp:setProperty&gt;: 자바빈 객체의 속성을 설정. setter 메서드와 대응 (property="age" → setAge(...)) <span class="pg">p.11, p.18</span></li>
+<li>&lt;jsp:getProperty&gt;: 자바빈 객체의 속성을 읽음. getter 메서드와 대응 <span class="pg">p.11, p.21</span></li>
+<li>scope 생략: page 영역이 기본값, self-closing 태그로 끝남 <span class="pg">p.12</span></li>
+<li>property="*": 자바빈의 모든 속성과 요청 파라미터 이름을 비교해 같은 것이 있으면 모두 한꺼번에 적용 <span class="pg">p.19</span></li>
+<li>request.setCharacterEncoding("UTF-8"): POST 전송인 경우 파라미터 읽기 전에 먼저 호출 <span class="pg">p.26</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. 자바빈 클래스 정의 패턴 (p.6, p.24)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1. 자바빈 클래스 정의 패턴 <span class="pg">p.6, p.24</span></strong></p>
 <pre><code class="language-java">package com.member;
 public class MemberInfo {
     private String name;  private int age;
@@ -1807,40 +2530,83 @@ public class MemberInfo {
     public void setAge(int age) { this.age = age; }
 }
 </code></pre>
-<p><strong>2. 자바빈 액션 태그 3종 문법 (p.11)</strong></p>
+<p class="sub"><strong>2. 자바빈 액션 태그 3종 문법 <span class="pg">p.11</span></strong></p>
 <pre><code class="language-jsp">&lt;jsp:useBean id=&quot;자바빈이름&quot; class=&quot;패키지이름.클래스이름&quot; scope=&quot;범위&quot;/&gt;
 &lt;jsp:setProperty name=&quot;자바빈이름&quot; property=&quot;속성이름&quot; value=&quot;속성값&quot;/&gt;
 &lt;jsp:setProperty name=&quot;자바빈이름&quot; property=&quot;*&quot;/&gt;
 &lt;jsp:getProperty name=&quot;자바빈이름&quot; property=&quot;속성이름&quot;/&gt;
 </code></pre>
-<p><strong>3. &lt;jsp:useBean&gt; scope 속성의 값 (p.12)</strong>
-| scope | 사용범위 |
-|---|---|
-| page | 현재 JSP 페이지(기본값) |
-| request | 같은 요청이 처리되는 forward 또는 include 되는 페이지까지 |
-| session | 같은 session 객체가 유지될 때까지 |
-| application | 웹 컨테이너가 재시작 또는 종료될 때까지 |</p>
-<p><strong>4. &lt;jsp:setProperty&gt; value 지정 방식 (p.18~19)</strong>
-| 형태 | 동작 |
-|---|---|
-| value="10", value="&lt;%= calc() %&gt;", value="${param.age}" | 리터럴·표현식·EL 모두 가능 |
-| property="속성" param="파라미터이름" (value 없음) | 해당 요청 파라미터의 값으로 속성 설정 |
-| property="속성" (value·param 모두 없음) | 동일한 이름의 요청 파라미터를 적용 |
-| property="*" | 이름이 같은 모든 속성에 한꺼번에 적용 |</p>
-<p><strong>5. 게시글 예제 흐름 (p.23, p.26, p.28)</strong></p>
+<p class="sub"><strong>3. &lt;jsp:useBean&gt; scope 속성의 값 <span class="pg">p.12</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>scope</th>
+<th>사용범위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>page</td>
+<td>현재 JSP 페이지(기본값)</td>
+</tr>
+<tr>
+<td>request</td>
+<td>같은 요청이 처리되는 forward 또는 include 되는 페이지까지</td>
+</tr>
+<tr>
+<td>session</td>
+<td>같은 session 객체가 유지될 때까지</td>
+</tr>
+<tr>
+<td>application</td>
+<td>웹 컨테이너가 재시작 또는 종료될 때까지</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>4. &lt;jsp:setProperty&gt; value 지정 방식 <span class="pg">p.18~19</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>형태</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>value="10", value="&lt;%= calc() %&gt;", value="${param.age}"</td>
+<td>리터럴·표현식·EL 모두 가능</td>
+</tr>
+<tr>
+<td>property="속성" param="파라미터이름" (value 없음)</td>
+<td>해당 요청 파라미터의 값으로 속성 설정</td>
+</tr>
+<tr>
+<td>property="속성" (value·param 모두 없음)</td>
+<td>동일한 이름의 요청 파라미터를 적용</td>
+</tr>
+<tr>
+<td>property="*"</td>
+<td>이름이 같은 모든 속성에 한꺼번에 적용</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>5. 게시글 예제 흐름 <span class="pg">p.23, p.26, p.28</span></strong></p>
 <ol>
-<li>write_form.jsp: 입력 필드 이름(name="title/writer/text/pass")을 자바빈 속성 이름과 일치 → write.jsp로 post 전송 (p.25)</li>
-<li>write.jsp: <code>request.setCharacterEncoding("UTF-8")</code> → <code>&lt;jsp:useBean id="boardData" class="com.board.BoardData" scope="request"/&gt;</code> → <code>&lt;jsp:setProperty name="boardData" property="*"/&gt;</code> → <code>&lt;jsp:forward page="view.jsp"/&gt;</code> (p.26)</li>
-<li>view.jsp: 같은 id·class·scope="request"로 useBean 선언 후 <code>&lt;jsp:getProperty name="boardData" property="title"/&gt;</code> 등으로 출력 (p.28)</li>
+<li>write_form.jsp: 입력 필드 이름(name="title/writer/text/pass")을 자바빈 속성 이름과 일치 → write.jsp로 post 전송 <span class="pg">p.25</span></li>
+<li>write.jsp: <code>request.setCharacterEncoding("UTF-8")</code> → <code>&lt;jsp:useBean id="boardData" class="com.board.BoardData" scope="request"/&gt;</code> → <code>&lt;jsp:setProperty name="boardData" property="*"/&gt;</code> → <code>&lt;jsp:forward page="view.jsp"/&gt;</code> <span class="pg">p.26</span></li>
+<li>view.jsp: 같은 id·class·scope="request"로 useBean 선언 후 <code>&lt;jsp:getProperty name="boardData" property="title"/&gt;</code> 등으로 출력 <span class="pg">p.28</span></li>
 </ol>
-<p><strong>6. 서블릿 → JSP → EL 전형적 흐름 (p.9)</strong></p>
+<p class="sub"><strong>6. 서블릿 → JSP → EL 전형적 흐름 <span class="pg">p.9</span></strong></p>
 <pre><code class="language-java">MemberInfo obj = new MemberInfo(); obj.setName(&quot;Kim&quot;); obj.setAge(19);
 request.setAttribute(&quot;bean&quot;, obj);
 </code></pre>
 <pre><code class="language-jsp">&lt;jsp:useBean id=&quot;bean&quot; class=&quot;com.member.MemberInfo&quot; scope=&quot;request&quot;/&gt;
 ${bean.name}, ${bean.age}
 </code></pre>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1851,112 +2617,156 @@ ${bean.name}, ${bean.age}
 </thead>
 <tbody>
 <tr>
-<td>useBean 본문 유무 (p.13, p.18)</td>
+<td>useBean 본문 유무 <span class="pg">p.13, p.18</span></td>
 <td>본문 안의 &lt;jsp:setProperty&gt;: 객체를 <strong>생성하는 경우에만</strong> 실행</td>
 <td>독립적으로 쓴 &lt;jsp:setProperty&gt;: <strong>항상</strong> 실행</td>
 </tr>
 <tr>
-<td>액션 태그 vs 스크립트릿 (p.20, p.27)</td>
+<td>액션 태그 vs 스크립트릿 <span class="pg">p.20, p.27</span></td>
 <td><code>&lt;jsp:setProperty name="meminfo" property="age" value="10"/&gt;</code></td>
 <td><code>&lt;% meminfo.setAge(10); %&gt;</code> — 동일 동작</td>
 </tr>
 <tr>
-<td>getProperty vs 스크립트릿 (p.21)</td>
+<td>getProperty vs 스크립트릿 <span class="pg">p.21</span></td>
 <td><code>&lt;jsp:getProperty name="meminfo" property="name"/&gt;</code></td>
 <td><code>out.print(meminfo.getName())</code></td>
 </tr>
 <tr>
-<td>scope="page" vs "request" + forward (p.15~17)</td>
+<td>scope="page" vs "request" + forward <span class="pg">p.15~17</span></td>
 <td>page: forward된 10-3.jsp에서 빈 공유 안 됨(새로 생성)</td>
 <td>request: 같은 요청의 forward 페이지까지 공유</td>
 </tr>
 <tr>
-<td>property="*" vs param 개별 지정 (p.27)</td>
+<td>property="*" vs param 개별 지정 <span class="pg">p.27</span></td>
 <td><code>property="*"</code> 한 줄</td>
 <td><code>property="title" param="title"</code> 등 속성마다 반복 — 결과 동일</td>
 </tr>
 <tr>
-<td>getter vs setter 규칙 (p.5)</td>
+<td>getter vs setter 규칙 <span class="pg">p.5</span></td>
 <td>파라미터 없음, 속성 타입 리턴, boolean은 isXxx()</td>
 <td>파라미터 1개(속성 타입), 리턴 void</td>
 </tr>
 <tr>
-<td>useBean의 id vs setProperty의 name (p.12, p.18)</td>
+<td>useBean의 id vs setProperty의 name <span class="pg">p.12, p.18</span></td>
 <td>id = 자바빈 객체의 이름</td>
 <td>name = 자바빈 객체의 이름(id와 같아야 함)</td>
 </tr>
 <tr>
-<td>역할 분담 (p.4)</td>
+<td>역할 분담 <span class="pg">p.4</span></td>
 <td>JSP = 화면 출력 / 서블릿 = 흐름제어</td>
 <td>자바빈 = 데이터와 로직</td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>자바빈 설계 규약 4가지: 기본 생성자, private 속성, public getter/setter, 명명 규칙(getXxx/setXxx/isXxx) (p.5)</li>
-<li>&lt;jsp:useBean&gt;의 동작: 지정 scope에 같은 id의 객체가 있으면 사용, 없으면 새로 생성 (p.11~12)</li>
-<li>scope 기본값은 page, 네 영역(page/request/session/application)의 사용범위 (p.12)</li>
-<li>useBean 본문 안의 setProperty는 객체 생성 시에만 실행, 독립 setProperty는 항상 실행 (p.13, p.18)</li>
-<li>setProperty의 value 생략·param 생략·property="*"의 각 동작 차이 (p.19)</li>
-<li>setProperty ↔ setter, getProperty ↔ getter 대응 관계와 스크립트릿 동치 코드 (p.18, p.20~21)</li>
-<li>forward 시 빈 공유를 위해 scope를 request로 해야 하는 이유 (p.15~17, p.26)</li>
-<li>폼 필드 이름을 자바빈 속성 이름과 일치시켜야 property="*"가 동작, POST는 setCharacterEncoding("UTF-8") 선행 (p.25~26)</li>
-<li>자바빈 사용 이유 3가지(로직 분리·재사용성·DTO)와 EL 영역 탐색 순서 (p.4, p.9)</li>
+<li>자바빈 설계 규약 4가지: 기본 생성자, private 속성, public getter/setter, 명명 규칙(getXxx/setXxx/isXxx) <span class="pg">p.5</span></li>
+<li>&lt;jsp:useBean&gt;의 동작: 지정 scope에 같은 id의 객체가 있으면 사용, 없으면 새로 생성 <span class="pg">p.11~12</span></li>
+<li>scope 기본값은 page, 네 영역(page/request/session/application)의 사용범위 <span class="pg">p.12</span></li>
+<li>useBean 본문 안의 setProperty는 객체 생성 시에만 실행, 독립 setProperty는 항상 실행 <span class="pg">p.13, p.18</span></li>
+<li>setProperty의 value 생략·param 생략·property="*"의 각 동작 차이 <span class="pg">p.19</span></li>
+<li>setProperty ↔ setter, getProperty ↔ getter 대응 관계와 스크립트릿 동치 코드 <span class="pg">p.18, p.20~21</span></li>
+<li>forward 시 빈 공유를 위해 scope를 request로 해야 하는 이유 <span class="pg">p.15~17, p.26</span></li>
+<li>폼 필드 이름을 자바빈 속성 이름과 일치시켜야 property="*"가 동작, POST는 setCharacterEncoding("UTF-8") 선행 <span class="pg">p.25~26</span></li>
+<li>자바빈 사용 이유 3가지(로직 분리·재사용성·DTO)와 EL 영역 탐색 순서 <span class="pg">p.4, p.9</span></li>
 </ul>
-<hr />
-<h2>11강 JDBC를 이용한 데이터베이스 프로그래밍 (MariaDB, SQL, DB 연동)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s15"><h2><span class="no">11강</span>JDBC를 이용한 데이터베이스 프로그래밍<small>MariaDB, SQL, DB 연동</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>MariaDB 서버 설치</li>
 <li>MariaDB 사용하기</li>
 <li>SQL 명령</li>
 <li>DB 연동 프로그래밍</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>데이터베이스: 데이터를 체계적으로 모아 놓은 집합 장소 (p.4)</li>
-<li>DBMS: 데이터베이스를 효율적으로 저장/검색/관리할 수 있게 하는 소프트웨어. 관계형 DBMS는 데이터를 테이블 형태로 저장 (p.4)</li>
-<li>테이블·레코드·필드: 데이터베이스는 여러 테이블로, 테이블은 여러 레코드(행)로, 레코드는 여러 필드(열)로 구성 (p.4)</li>
-<li>DBMS 종류: Oracle, Informix, MSSQL, MySQL, MariaDB 등 — 본 강의는 MariaDB 사용 (p.4)</li>
-<li>데이터베이스 스키마: 자료의 구조, 자료 간의 관계에 관한 정의. 테이블 구조(필드, 자료형, 제약조건) + 인덱스·뷰·권한 정의 포함 (p.6)</li>
-<li>MariaDB 서버 설치: mariadb.org/download → mariadb-11.8.3-winx64.msi, root 계정 암호 설정·기억, C:\Program Files\MariaDB 11.8\에 설치 (p.7)</li>
-<li>설치 확인: 윈도우 서비스 관리자에서 MariaDB 서비스 실행 확인, 시작 &gt; MariaDB 11.8(x64) &gt; MySQL Client 실행 (p.9)</li>
-<li>자바 커넥터: JSP 프로그램과 MariaDB를 연결시켜 주는 일종의 드라이버 = JDBC API를 구현한 것. MariaDB Connector/J(DBMS 제조사 제공), mariadb-java-client-3.5.6.jar (p.10)</li>
-<li>커넥터 저장 위치: [톰캣설치폴더]\lib(톰캣 재시작) 또는 [웹애플리케이션]\WEB-INF\lib(이클립스 Refresh 필요) (p.10)</li>
-<li>MariaDB 클라이언트 전용 명령: show databases; / create database 이름;(root 실행) / use 이름; / show tables; / drop database 이름; / drop table 이름; (p.12~13)</li>
-<li>사용자 계정 생성과 권한 부여: create user(계정 생성) → grant(권한 부여) → flush privileges(변경된 권한 적용). root 권한 필요 (p.15)</li>
-<li>MariaDB 로그인: mysql -u사용자계정 -p — mysql은 클라이언트 실행 명령, -u 사용자 지정, -p 비밀번호 입력 요구 (p.16)</li>
-<li>기본키 필드: 유일 값이고 NOT NULL 이어야 함. NULL 불가 필드는 반드시 값 필요 (p.18)</li>
-<li>JDBC API(java.sql 패키지): Connection(DB 연결), Statement(SQL 실행), ResultSet(SQL 조회 결과 저장). <code>&lt;%@ page import="java.sql.*" %&gt;</code> (p.27)</li>
-<li>JDBC 드라이버 로드: 동적 바인딩 방식 <code>Class.forName("org.mariadb.jdbc.Driver");</code> — 프로그램에서 생략 가능 (p.29)</li>
-<li>DriverManager.getConnection(url, user, pw): MariaDB 서버 접속. 데이터베이스 사용 전 반드시 연결 (p.29)</li>
-<li>try-with-resources: try-catch 구문을 마친 후 close() 해야 하는 자원을 자동으로 해제 (p.30)</li>
-<li>Statement 메서드: executeQuery(select → ResultSet), executeUpdate(insert/update/delete → 영향 받은 행 개수 int), execute(모든 SQL → boolean) (p.32)</li>
-<li>ResultSet 커서: 행을 가리키는 포인터가 자동 생성. next() 최초 호출 시 첫 번째 행, 이후 다음 행, 유효한 행 없으면 false (p.34)</li>
-<li>ResultSet 값 읽기: getString("필드이름") 또는 getString(index) — index는 1부터 시작. getInt(), getDate() 등 제공 (p.34)</li>
+<li>데이터베이스: 데이터를 체계적으로 모아 놓은 집합 장소 <span class="pg">p.4</span></li>
+<li>DBMS: 데이터베이스를 효율적으로 저장/검색/관리할 수 있게 하는 소프트웨어. 관계형 DBMS는 데이터를 테이블 형태로 저장 <span class="pg">p.4</span></li>
+<li>테이블·레코드·필드: 데이터베이스는 여러 테이블로, 테이블은 여러 레코드(행)로, 레코드는 여러 필드(열)로 구성 <span class="pg">p.4</span></li>
+<li>DBMS 종류: Oracle, Informix, MSSQL, MySQL, MariaDB 등 — 본 강의는 MariaDB 사용 <span class="pg">p.4</span></li>
+<li>데이터베이스 스키마: 자료의 구조, 자료 간의 관계에 관한 정의. 테이블 구조(필드, 자료형, 제약조건) + 인덱스·뷰·권한 정의 포함 <span class="pg">p.6</span></li>
+<li>MariaDB 서버 설치: mariadb.org/download → mariadb-11.8.3-winx64.msi, root 계정 암호 설정·기억, C:\Program Files\MariaDB 11.8\에 설치 <span class="pg">p.7</span></li>
+<li>설치 확인: 윈도우 서비스 관리자에서 MariaDB 서비스 실행 확인, 시작 &gt; MariaDB 11.8(x64) &gt; MySQL Client 실행 <span class="pg">p.9</span></li>
+<li>자바 커넥터: JSP 프로그램과 MariaDB를 연결시켜 주는 일종의 드라이버 = JDBC API를 구현한 것. MariaDB Connector/J(DBMS 제조사 제공), mariadb-java-client-3.5.6.jar <span class="pg">p.10</span></li>
+<li>커넥터 저장 위치: [톰캣설치폴더]\lib(톰캣 재시작) 또는 [웹애플리케이션]\WEB-INF\lib(이클립스 Refresh 필요) <span class="pg">p.10</span></li>
+<li>MariaDB 클라이언트 전용 명령: show databases; / create database 이름;(root 실행) / use 이름; / show tables; / drop database 이름; / drop table 이름; <span class="pg">p.12~13</span></li>
+<li>사용자 계정 생성과 권한 부여: create user(계정 생성) → grant(권한 부여) → flush privileges(변경된 권한 적용). root 권한 필요 <span class="pg">p.15</span></li>
+<li>MariaDB 로그인: mysql -u사용자계정 -p — mysql은 클라이언트 실행 명령, -u 사용자 지정, -p 비밀번호 입력 요구 <span class="pg">p.16</span></li>
+<li>기본키 필드: 유일 값이고 NOT NULL 이어야 함. NULL 불가 필드는 반드시 값 필요 <span class="pg">p.18</span></li>
+<li>JDBC API(java.sql 패키지): Connection(DB 연결), Statement(SQL 실행), ResultSet(SQL 조회 결과 저장). <code>&lt;%@ page import="java.sql.*" %&gt;</code> <span class="pg">p.27</span></li>
+<li>JDBC 드라이버 로드: 동적 바인딩 방식 <code>Class.forName("org.mariadb.jdbc.Driver");</code> — 프로그램에서 생략 가능 <span class="pg">p.29</span></li>
+<li>DriverManager.getConnection(url, user, pw): MariaDB 서버 접속. 데이터베이스 사용 전 반드시 연결 <span class="pg">p.29</span></li>
+<li>try-with-resources: try-catch 구문을 마친 후 close() 해야 하는 자원을 자동으로 해제 <span class="pg">p.30</span></li>
+<li>Statement 메서드: executeQuery(select → ResultSet), executeUpdate(insert/update/delete → 영향 받은 행 개수 int), execute(모든 SQL → boolean) <span class="pg">p.32</span></li>
+<li>ResultSet 커서: 행을 가리키는 포인터가 자동 생성. next() 최초 호출 시 첫 번째 행, 이후 다음 행, 유효한 행 없으면 false <span class="pg">p.34</span></li>
+<li>ResultSet 값 읽기: getString("필드이름") 또는 getString(index) — index는 1부터 시작. getInt(), getDate() 등 제공 <span class="pg">p.34</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. JSP–DBMS 연동 흐름 (p.26)</strong>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>1. JSP–DBMS 연동 흐름 <span class="pg">p.26</span></strong>
 클라이언트 → 웹 컨테이너 → DBMS: ① JSP 페이지 요청 → ② JSP 페이지 실행 → ③ DB 접속·SQL 실행 → ④ SQL 결과 전송 → ⑤ 실행결과 전송 → ⑥ 응답 결과 전송</p>
-<p><strong>2. DB 프로그래밍 변수 (p.28)</strong>
-| 변수 | 타입 | 기능 |
-|---|---|---|
-| con | Connection | MariaDB 서버와의 접속 관리 |
-| url | String | 서버주소와 접속방법 (<code>jdbc:mariadb://localhost:3306/my_db</code>) |
-| user / pw | String | 접속 사용자 아이디 / 비밀번호 |
-| stmt | Statement | 서버에서 실행시킬 SQL 구문 |
-| rs | ResultSet | SELECT 실행 결과 저장 |</p>
-<p><strong>3. SQL 명령 형식 (p.18~23)</strong></p>
+<p class="sub"><strong>2. DB 프로그래밍 변수 <span class="pg">p.28</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>변수</th>
+<th>타입</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>con</td>
+<td>Connection</td>
+<td>MariaDB 서버와의 접속 관리</td>
+</tr>
+<tr>
+<td>url</td>
+<td>String</td>
+<td>서버주소와 접속방법 (<code>jdbc:mariadb://localhost:3306/my_db</code>)</td>
+</tr>
+<tr>
+<td>user / pw</td>
+<td>String</td>
+<td>접속 사용자 아이디 / 비밀번호</td>
+</tr>
+<tr>
+<td>stmt</td>
+<td>Statement</td>
+<td>서버에서 실행시킬 SQL 구문</td>
+</tr>
+<tr>
+<td>rs</td>
+<td>ResultSet</td>
+<td>SELECT 실행 결과 저장</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>3. SQL 명령 형식 <span class="pg">p.18~23</span></strong></p>
 <ul>
 <li><code>create table 테이블이름 ( 필드이름1 자료형 [옵션], 필드이름2 자료형 [옵션], … );</code> / <code>drop table 테이블이름;</code></li>
 <li><code>insert into 테이블이름 (필드1, 필드2, …) values (값1, 값2, …);</code> — 필드 목록 생략 시 테이블 생성 시 지정된 필드 순으로 입력</li>
 <li><code>select 필드1, 필드2, … from 테이블이름 [where 조건];</code></li>
 <li><code>update 테이블이름 set 필드이름=값 where 조건;</code> — where 없으면 모든 레코드에 적용</li>
 <li><code>delete from 테이블이름 where 조건;</code> — where 없으면 모든 레코드 삭제</li>
-<li>예제 member 테이블(p.18): id int 기본키 / pass VARCHAR(20) NULL 불가 / name VARCHAR(20) NULL 불가 / phone VARCHAR(20) NULL 허용 / address VARCHAR(100) NULL 허용</li>
+<li>예제 member 테이블<span class="pg">p.18</span>: id int 기본키 / pass VARCHAR(20) NULL 불가 / name VARCHAR(20) NULL 불가 / phone VARCHAR(20) NULL 허용 / address VARCHAR(100) NULL 허용</li>
 </ul>
-<p><strong>4. 연결 + select 실행 패턴 (p.29, p.31, p.33)</strong></p>
+<p class="sub"><strong>4. 연결 + select 실행 패턴 <span class="pg">p.29, p.31, p.33</span></strong></p>
 <pre><code class="language-java">&lt;%@ page import=&quot;java.sql.*&quot; %&gt;
 String url = &quot;jdbc:mariadb://localhost:3306/my_db&quot;; String user = &quot;user&quot;; String pw = &quot;user1234&quot;;
 try ( Connection con = DriverManager.getConnection(url, user, pw);
@@ -1966,16 +2776,19 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 } catch (Exception e) { ... }
 </code></pre>
 <p>순서: Connection 생성 → createStatement() → executeQuery() → ResultSet → rs.next()로 행 이동 → getXxx()로 읽기</p>
-<p><strong>5. insert / update / delete 실행 패턴 (p.36, p.40, p.42)</strong>
+<p><strong>5. insert / update / delete 실행 패턴 <span class="pg">p.36, p.40, p.42</span></strong>
 <code>String sql = String.format("insert into member values(%s,'%s',…)", id, pass, …);</code> → <code>int res = stmt.executeUpdate(sql);</code> → <code>if(res == 1) out.print("레코드 insert 성공");</code></p>
-<p><strong>6. 데이터 관리 예제 파일 구성 (p.35~42)</strong></p>
+<p class="sub"><strong>6. 데이터 관리 예제 파일 구성 <span class="pg">p.35~42</span></strong></p>
 <ul>
 <li>11-3.html: 입력 폼(method=post) → 11-4.jsp: insert 실행</li>
 <li>11-5.jsp: 초기 화면 — select * from member 조회 + 행마다 <code>11-6.jsp?id=</code> 수정 링크, <code>11-8.jsp?id=</code> 삭제 링크</li>
 <li>11-6.jsp: <code>select * from member where id = %s</code>로 현재 레코드 조회 후 수정 폼(→ 11-7.jsp) / 11-7.jsp: update 실행 후 '초기 화면' 링크</li>
 <li>11-8.jsp: <code>delete from member where id = %s</code> 실행 후 '초기 화면' 링크</li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2042,7 +2855,10 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>자바 커넥터(MariaDB Connector/J)의 정의 — JDBC API를 구현한 드라이버, jar 저장 위치 두 가지(톰캣 lib / WEB-INF\lib)</li>
 <li>java.sql 패키지 3대 인터페이스 역할: Connection(연결), Statement(실행), ResultSet(조회 결과)</li>
@@ -2053,40 +2869,52 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 <li>SQL 기본 명령 4개(insert/select/update/delete) 형식과 update·delete에서 where 생략 시 전체 적용</li>
 <li>MariaDB 계정 생성 절차(create user → grant → flush privileges)와 로그인 명령 <code>mysql -u계정 -p</code></li>
 </ol>
-<hr />
-<h2>12강 DAO와 DTO</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s16"><h2><span class="no">12강</span>DAO와 DTO</h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>DAO와 DTO 개요</li>
 <li>DTO 클래스 만들기</li>
 <li>DAO 클래스 만들기</li>
 <li>JSP 프로그램 수정하기</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>11장 회원 관리 프로그램: JSP 5개 + HTML 1개로 구성. 각 JSP가 MariaDB 연결 → SQL 구문 실행 → 결과 처리를 직접 수행 (p.4)</li>
-<li>11장 프로그램의 문제점: MariaDB 연결 코드가 모든 JSP에 중복, SQL 구문도 일부 중복, 데이터베이스 정보가 노출 → DAO와 DTO로 수정 (p.4)</li>
-<li>DTO(Data Transfer Object): 데이터를 주고받을 때 사용되는 객체. 테이블의 한 레코드에 해당(테이블 구조를 표현). DAO 메서드의 인자 또는 리턴 값 (p.5)</li>
-<li>DTO 클래스 구성: 각 필드 값을 저장하고 조회할 수 있는 메서드(setter/getter)로 구성 (p.5)</li>
-<li>DAO(Data Access Object): DB 연결과 SQL 구문 실행을 담당하는 객체. DB 연결 → SQL 실행 → 결과 리턴 (p.5)</li>
-<li>DAO 클래스의 메서드: getConnection(), selectAll(), selectOne(), updateOne(), deleteOne(), insertOne() 등 (p.5)</li>
-<li>구현 순서: DTO 클래스를 먼저 만들고, DB와 연동하는 DAO 클래스를 구현 (p.5)</li>
-<li>프로젝트 생성: 이클립스에서 MariaDBTest2 프로젝트 생성. 테이블이 하나이므로 DTO 클래스는 1개. DTO·DAO는 프로젝트 내부 자바 클래스로 패키지 com.member.db에 관리 (p.6)</li>
-<li>MemberDTO: 회원 정보 테이블 구조를 표현. 객체 하나 = 레코드 하나(회원 한 명). 필드 id(int), pass·name·phone·address(String) + getter/setter (p.8)</li>
-<li>DTO 객체가 필요한 시점: select(결과), insert와 update(입력) 구문 실행 시 레코드 값(DTO 객체) 필요. 레코드 하나 select·delete는 id 필드 값만 필요 (p.9)</li>
-<li>MemberDAO: DB에 연결하고 SQL 구문을 실행하는 메서드로 구성. DB 접근 로직을 JSP에서 작성하지 않고 DAO 클래스에 메서드로 작성 (p.11)</li>
-<li>getConnection(): MariaDB에 연결하고 연결 정보(Connection)를 리턴. Class.forName()과 DriverManager.getConnection()에 예외 처리 필요 → throws Exception으로 호출한 곳에 전파 (p.12)</li>
-<li>selectAll(): member 테이블의 모든 레코드 리턴. 여러 MemberDTO를 다루므로 리턴 유형은 ArrayList&lt;MemberDTO&gt; (p.13)</li>
-<li>selectOne(int id): 매개 변수 id로 1개 레코드 조회. 리턴 유형은 MemberDTO (p.14)</li>
-<li>updateOne(MemberDTO mb): 주어진 객체의 id 속성과 같은 id 값을 가지는 레코드를 수정 (p.15)</li>
-<li>deleteOne(int id): 매개 변수와 같은 id 값을 가지는 레코드 삭제 (p.16)</li>
-<li>insertOne(MemberDTO mb): 매개 변수로 주어진 MemberDTO 객체를 레코드로 삽입 (p.17)</li>
-<li>DAO의 효과: 재사용을 통해 코드 중복 최소화, JSP에 DB 연결 정보나 SQL 구문이 나타나지 않음, JSP는 오직 화면 출력 담당 (p.27)</li>
-<li>DTO의 효과: 코드 가독성 향상, 메서드 형식의 일관성 유지, 데이터 캡슐화 효과 (p.27)</li>
-<li>변경 국소화: DB 연결 정보나 member 테이블 스키마가 변경되더라도 DAO 클래스만 변경하고 JSP 변경은 최소화 (p.28)</li>
+<li>11장 회원 관리 프로그램: JSP 5개 + HTML 1개로 구성. 각 JSP가 MariaDB 연결 → SQL 구문 실행 → 결과 처리를 직접 수행 <span class="pg">p.4</span></li>
+<li>11장 프로그램의 문제점: MariaDB 연결 코드가 모든 JSP에 중복, SQL 구문도 일부 중복, 데이터베이스 정보가 노출 → DAO와 DTO로 수정 <span class="pg">p.4</span></li>
+<li>DTO(Data Transfer Object): 데이터를 주고받을 때 사용되는 객체. 테이블의 한 레코드에 해당(테이블 구조를 표현). DAO 메서드의 인자 또는 리턴 값 <span class="pg">p.5</span></li>
+<li>DTO 클래스 구성: 각 필드 값을 저장하고 조회할 수 있는 메서드(setter/getter)로 구성 <span class="pg">p.5</span></li>
+<li>DAO(Data Access Object): DB 연결과 SQL 구문 실행을 담당하는 객체. DB 연결 → SQL 실행 → 결과 리턴 <span class="pg">p.5</span></li>
+<li>DAO 클래스의 메서드: getConnection(), selectAll(), selectOne(), updateOne(), deleteOne(), insertOne() 등 <span class="pg">p.5</span></li>
+<li>구현 순서: DTO 클래스를 먼저 만들고, DB와 연동하는 DAO 클래스를 구현 <span class="pg">p.5</span></li>
+<li>프로젝트 생성: 이클립스에서 MariaDBTest2 프로젝트 생성. 테이블이 하나이므로 DTO 클래스는 1개. DTO·DAO는 프로젝트 내부 자바 클래스로 패키지 com.member.db에 관리 <span class="pg">p.6</span></li>
+<li>MemberDTO: 회원 정보 테이블 구조를 표현. 객체 하나 = 레코드 하나(회원 한 명). 필드 id(int), pass·name·phone·address(String) + getter/setter <span class="pg">p.8</span></li>
+<li>DTO 객체가 필요한 시점: select(결과), insert와 update(입력) 구문 실행 시 레코드 값(DTO 객체) 필요. 레코드 하나 select·delete는 id 필드 값만 필요 <span class="pg">p.9</span></li>
+<li>MemberDAO: DB에 연결하고 SQL 구문을 실행하는 메서드로 구성. DB 접근 로직을 JSP에서 작성하지 않고 DAO 클래스에 메서드로 작성 <span class="pg">p.11</span></li>
+<li>getConnection(): MariaDB에 연결하고 연결 정보(Connection)를 리턴. Class.forName()과 DriverManager.getConnection()에 예외 처리 필요 → throws Exception으로 호출한 곳에 전파 <span class="pg">p.12</span></li>
+<li>selectAll(): member 테이블의 모든 레코드 리턴. 여러 MemberDTO를 다루므로 리턴 유형은 ArrayList&lt;MemberDTO&gt; <span class="pg">p.13</span></li>
+<li>selectOne(int id): 매개 변수 id로 1개 레코드 조회. 리턴 유형은 MemberDTO <span class="pg">p.14</span></li>
+<li>updateOne(MemberDTO mb): 주어진 객체의 id 속성과 같은 id 값을 가지는 레코드를 수정 <span class="pg">p.15</span></li>
+<li>deleteOne(int id): 매개 변수와 같은 id 값을 가지는 레코드 삭제 <span class="pg">p.16</span></li>
+<li>insertOne(MemberDTO mb): 매개 변수로 주어진 MemberDTO 객체를 레코드로 삽입 <span class="pg">p.17</span></li>
+<li>DAO의 효과: 재사용을 통해 코드 중복 최소화, JSP에 DB 연결 정보나 SQL 구문이 나타나지 않음, JSP는 오직 화면 출력 담당 <span class="pg">p.27</span></li>
+<li>DTO의 효과: 코드 가독성 향상, 메서드 형식의 일관성 유지, 데이터 캡슐화 효과 <span class="pg">p.27</span></li>
+<li>변경 국소화: DB 연결 정보나 member 테이블 스키마가 변경되더라도 DAO 클래스만 변경하고 JSP 변경은 최소화 <span class="pg">p.28</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. getConnection() 패턴 (p.12)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1. getConnection() 패턴 <span class="pg">p.12</span></strong></p>
 <pre><code class="language-java">private Connection getConnection() throws Exception {
     Class.forName(&quot;org.mariadb.jdbc.Driver&quot;);
     String url = &quot;jdbc:mariadb://localhost:3306/my_db&quot;;
@@ -2094,29 +2922,32 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
     return con;
 }
 </code></pre>
-<p><strong>2. selectAll() 동작 순서 (p.13)</strong></p>
+<p class="sub"><strong>2. selectAll() 동작 순서 <span class="pg">p.13</span></strong></p>
 <ol>
 <li><code>ArrayList&lt;MemberDTO&gt; memberList</code> 생성</li>
 <li>try-with-resources: <code>getConnection()</code> → <code>createStatement()</code> → <code>executeQuery("select * from member")</code></li>
 <li><code>while(rs.next())</code> 마다 <code>new MemberDTO()</code> → <code>member.setId(rs.getInt("id"))</code> 등 setter로 채움 → <code>memberList.add(member)</code></li>
 <li><code>catch(Exception e) { e.printStackTrace(); }</code> → <code>return memberList</code></li>
 </ol>
-<p><strong>3. selectOne(int id) (p.14)</strong>: <code>String.format("select * from member where id=%s", id)</code> executeQuery → <code>rs.next()</code> 1회 → setter로 mb 채움 → <code>return mb</code></p>
-<p><strong>4. 갱신 메서드 공통 패턴 (p.15~17)</strong>: String.format으로 SQL 조립 → <code>stmt.executeUpdate(sql)</code> → catch에서 printStackTrace</p>
+<p class="lbl"><strong>3. selectOne(int id) <span class="pg">p.14</span></strong>: <code>String.format("select * from member where id=%s", id)</code> executeQuery → <code>rs.next()</code> 1회 → setter로 mb 채움 → <code>return mb</code></p>
+<p class="lbl"><strong>4. 갱신 메서드 공통 패턴 <span class="pg">p.15~17</span></strong>: String.format으로 SQL 조립 → <code>stmt.executeUpdate(sql)</code> → catch에서 printStackTrace</p>
 <ul>
 <li>updateOne: <code>"update member set id=%s, pass='%s', name='%s', phone='%s', address='%s' where id=%s"</code> (getter 값 + mb.getId())</li>
 <li>deleteOne: <code>"delete from member where id=%s"</code></li>
 <li>insertOne: <code>"insert into member values(%s,'%s','%s','%s','%s')"</code></li>
 </ul>
-<p><strong>5. JSP 수정 패턴 (p.21~26)</strong></p>
+<p class="sub"><strong>5. JSP 수정 패턴 <span class="pg">p.21~26</span></strong></p>
 <ul>
 <li>11-5.jsp: <code>ArrayList&lt;MemberDTO&gt; mbList = new MemberDAO().selectAll();</code> → <code>for(MemberDTO mb : mbList)</code> 에서 <code>mb.getId()</code> 등으로 출력</li>
 <li>11-6.jsp: <code>MemberDTO mb = new MemberDAO().selectOne(Integer.parseInt(id));</code> → 폼 초기값에 <code>value="&lt;%=mb.getId()%&gt;"</code> 등 getter 사용</li>
 <li>11-7.jsp / 11-4.jsp: <code>new MemberDTO()</code> 생성 → <code>mb.setId(Integer.parseInt(request.getParameter("id")))</code>, <code>mb.setPass(request.getParameter("pass"))</code> … → <code>new MemberDAO().updateOne(mb)</code> / <code>insertOne(mb)</code></li>
 <li>11-8.jsp: <code>new MemberDAO().deleteOne(Integer.parseInt(request.getParameter("id")));</code></li>
-<li>필요한 import: <code>&lt;%@page import="java.sql.*" %&gt;</code>, <code>&lt;%@page import="java.util.*" %&gt;</code>, <code>&lt;%@page import="com.member.db.*" %&gt;</code> (p.25)</li>
+<li>필요한 import: <code>&lt;%@page import="java.sql.*" %&gt;</code>, <code>&lt;%@page import="java.util.*" %&gt;</code>, <code>&lt;%@page import="com.member.db.*" %&gt;</code> <span class="pg">p.25</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2273,76 +3104,135 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
-<li>DTO = Data Transfer Object: 테이블의 한 레코드(테이블 구조)를 표현, DAO 메서드의 인자 또는 리턴 값으로 사용 (p.5)</li>
-<li>DAO = Data Access Object: DB 연결 → SQL 실행 → 결과 리턴을 담당하는 객체 (p.5)</li>
-<li>구현 순서는 DTO 클래스 먼저, 그다음 DAO 클래스 (p.5)</li>
-<li>11장 프로그램의 문제점 3가지: 연결 코드 중복, SQL 구문 일부 중복, DB 정보 노출 (p.4)</li>
-<li>selectAll() 리턴 유형은 ArrayList&lt;MemberDTO&gt;, selectOne()은 MemberDTO (p.13~14)</li>
-<li>getConnection()은 throws Exception으로 예외를 호출한 곳에 전파, 나머지 메서드는 try-catch에서 printStackTrace (p.12~17)</li>
-<li>update·insert는 MemberDTO 객체를 매개 변수로, selectOne·delete는 id 값(int)만 매개 변수로 받음 (p.9, p.14~17)</li>
-<li>DAO·DTO 효과: 코드 중복 최소화, JSP에 DB 연결 정보·SQL 미노출, JSP는 화면 출력만, 가독성·일관성·캡슐화. 스키마 변경 시 DAO만 수정 (p.27~28)</li>
+<li>DTO = Data Transfer Object: 테이블의 한 레코드(테이블 구조)를 표현, DAO 메서드의 인자 또는 리턴 값으로 사용 <span class="pg">p.5</span></li>
+<li>DAO = Data Access Object: DB 연결 → SQL 실행 → 결과 리턴을 담당하는 객체 <span class="pg">p.5</span></li>
+<li>구현 순서는 DTO 클래스 먼저, 그다음 DAO 클래스 <span class="pg">p.5</span></li>
+<li>11장 프로그램의 문제점 3가지: 연결 코드 중복, SQL 구문 일부 중복, DB 정보 노출 <span class="pg">p.4</span></li>
+<li>selectAll() 리턴 유형은 ArrayList&lt;MemberDTO&gt;, selectOne()은 MemberDTO <span class="pg">p.13~14</span></li>
+<li>getConnection()은 throws Exception으로 예외를 호출한 곳에 전파, 나머지 메서드는 try-catch에서 printStackTrace <span class="pg">p.12~17</span></li>
+<li>update·insert는 MemberDTO 객체를 매개 변수로, selectOne·delete는 id 값(int)만 매개 변수로 받음 <span class="pg">p.9, p.14~17</span></li>
+<li>DAO·DTO 효과: 코드 중복 최소화, JSP에 DB 연결 정보·SQL 미노출, JSP는 화면 출력만, 가독성·일관성·캡슐화. 스키마 변경 시 DAO만 수정 <span class="pg">p.27~28</span></li>
 </ol>
-<hr />
-<h2>13강 표현언어 (기본 문법, 내장 객체, 표현 언어와 자바빈)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s17"><h2><span class="no">13강</span>표현언어<small>기본 문법, 내장 객체, 표현 언어와 자바빈</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>표현 언어의 기본 문법</li>
 <li>표현 언어의 내장 객체</li>
 <li>표현 언어와 자바빈</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>표현 언어(Expression Language, EL): JSP 2.0에서 도입된 간결한 수식 언어. 기존 표현식 <code>&lt;%= ... %&gt;</code>을 대체하며, 자바 코드 없이 점(.) 표기법으로 내장 객체·자바빈 속성값 참조 (p.4)</li>
-<li><code>${expr}</code> 형식: 스크립트 요소 밖에서 사용. 데이터 출력 또는 HTML·액션 태그의 속성 값 지정에 사용. 출력 변수가 null이어도 예외가 발생하지 않음 (p.4)</li>
-<li>EL의 장점: <code>&lt;%= %&gt;</code>보다 간단, null 처리와 자동 형변환 지원, 산술·관계·논리 연산 및 함수 호출 가능 (p.5)</li>
-<li>가장 많이 쓰는 연산자: <code>.</code> 과 <code>[ ]</code> — <code>${customer.address}</code> = <code>${customer["address"]}</code>, <code>${배열[첨자]}</code>, <code>${맵["키"]}</code> (p.5)</li>
-<li><code>${name}</code>의 해석: page → request → session → application 영역 순으로 속성 탐색, 먼저 발견된 것 사용, 없으면 null 반환 (p.5, p.7, p.18)</li>
-<li>EL 자료형: 정수, 실수, 문자열, 불리언(true/false), null. 문자열은 <code>'xx'</code>와 <code>"xx"</code>를 같은 의미로 사용 (p.7)</li>
-<li>수식 결과: 최종적으로 문자열로 변환되어 표시됨 (p.7, p.8)</li>
-<li><code>&lt;%@page isELIgnored="true" %&gt;</code>: 페이지에서 EL 비활성화. 기본값은 "false" (p.8)</li>
-<li><code>${person[name]}</code> (인용 부호 없음): name은 변수로 취급되어 값을 계산, 변수가 없으면 null 처리 (p.9)</li>
-<li>배열·리스트 인덱스: <code>${person[1]}</code>, <code>${person["1"]}</code> 가능, <code>${person.1}</code>은 불가 (p.9)</li>
-<li>pageScope / requestScope / sessionScope / applicationScope: 각 영역에 저장된 속성의 &lt;이름, 값&gt;을 저장한 <code>Map&lt;String,Object&gt;</code> 객체 (p.15)</li>
-<li>param: <code>Map&lt;String,String&gt;</code>, <code>${param.name}</code> = <code>request.getParameter("name")</code> (p.15)</li>
-<li>paramValues: <code>Map&lt;String,String[]&gt;</code>, <code>${paramValues.name}</code> = <code>request.getParameterValues("name")</code> (p.15)</li>
-<li>header / headerValues: <code>${header.name}</code> = <code>request.getHeader("name")</code>, <code>${headerValues.name}</code> = <code>request.getHeaders("name")</code> (p.16)</li>
-<li>cookie: <code>request.getCookies()</code>가 리턴한 Cookie 배열을 &lt;쿠키이름, Cookie 객체&gt;로 저장한 <code>Map&lt;String,Cookie&gt;</code>. <code>${cookie.쿠키이름.name}</code>, <code>${cookie.쿠키이름.value}</code> (p.16, p.20)</li>
-<li>initParam: <code>Map&lt;String,String&gt;</code>, <code>${initParam["name"]}</code> = <code>application.getInitParameter("name")</code> (p.16)</li>
-<li>pageContext: JSP 내장객체 pageContext와 동일. <code>${pageContext.request.requestURI}</code>로 request 객체 접근 (p.16, p.17)</li>
-<li>empty 연산자: null 또는 길이가 0인 문자열·배열·리스트 등을 검사. 예 <code>${empty param.value}</code> (p.12)</li>
-<li>함수 호출: 자바빈 메서드 <code>${member.getName()}</code>, 태그 라이브러리 함수 <code>${fn:length(list)}</code> (p.6, p.12)</li>
-<li>EL과 자바빈: 자바빈 객체는 영역에 등록(영역의 속성)되어 있어야 EL로 접근 가능. 스크립트릿에서 단순 생성한 객체는 영역에 등록되지 않아 EL로 접근 불가 (p.23, p.26)</li>
+<li>표현 언어(Expression Language, EL): JSP 2.0에서 도입된 간결한 수식 언어. 기존 표현식 <code>&lt;%= ... %&gt;</code>을 대체하며, 자바 코드 없이 점(.) 표기법으로 내장 객체·자바빈 속성값 참조 <span class="pg">p.4</span></li>
+<li><code>${expr}</code> 형식: 스크립트 요소 밖에서 사용. 데이터 출력 또는 HTML·액션 태그의 속성 값 지정에 사용. 출력 변수가 null이어도 예외가 발생하지 않음 <span class="pg">p.4</span></li>
+<li>EL의 장점: <code>&lt;%= %&gt;</code>보다 간단, null 처리와 자동 형변환 지원, 산술·관계·논리 연산 및 함수 호출 가능 <span class="pg">p.5</span></li>
+<li>가장 많이 쓰는 연산자: <code>.</code> 과 <code>[ ]</code> — <code>${customer.address}</code> = <code>${customer["address"]}</code>, <code>${배열[첨자]}</code>, <code>${맵["키"]}</code> <span class="pg">p.5</span></li>
+<li><code>${name}</code>의 해석: page → request → session → application 영역 순으로 속성 탐색, 먼저 발견된 것 사용, 없으면 null 반환 <span class="pg">p.5, p.7, p.18</span></li>
+<li>EL 자료형: 정수, 실수, 문자열, 불리언(true/false), null. 문자열은 <code>'xx'</code>와 <code>"xx"</code>를 같은 의미로 사용 <span class="pg">p.7</span></li>
+<li>수식 결과: 최종적으로 문자열로 변환되어 표시됨 <span class="pg">p.7, p.8</span></li>
+<li><code>&lt;%@page isELIgnored="true" %&gt;</code>: 페이지에서 EL 비활성화. 기본값은 "false" <span class="pg">p.8</span></li>
+<li><code>${person[name]}</code> (인용 부호 없음): name은 변수로 취급되어 값을 계산, 변수가 없으면 null 처리 <span class="pg">p.9</span></li>
+<li>배열·리스트 인덱스: <code>${person[1]}</code>, <code>${person["1"]}</code> 가능, <code>${person.1}</code>은 불가 <span class="pg">p.9</span></li>
+<li>pageScope / requestScope / sessionScope / applicationScope: 각 영역에 저장된 속성의 &lt;이름, 값&gt;을 저장한 <code>Map&lt;String,Object&gt;</code> 객체 <span class="pg">p.15</span></li>
+<li>param: <code>Map&lt;String,String&gt;</code>, <code>${param.name}</code> = <code>request.getParameter("name")</code> <span class="pg">p.15</span></li>
+<li>paramValues: <code>Map&lt;String,String[]&gt;</code>, <code>${paramValues.name}</code> = <code>request.getParameterValues("name")</code> <span class="pg">p.15</span></li>
+<li>header / headerValues: <code>${header.name}</code> = <code>request.getHeader("name")</code>, <code>${headerValues.name}</code> = <code>request.getHeaders("name")</code> <span class="pg">p.16</span></li>
+<li>cookie: <code>request.getCookies()</code>가 리턴한 Cookie 배열을 &lt;쿠키이름, Cookie 객체&gt;로 저장한 <code>Map&lt;String,Cookie&gt;</code>. <code>${cookie.쿠키이름.name}</code>, <code>${cookie.쿠키이름.value}</code> <span class="pg">p.16, p.20</span></li>
+<li>initParam: <code>Map&lt;String,String&gt;</code>, <code>${initParam["name"]}</code> = <code>application.getInitParameter("name")</code> <span class="pg">p.16</span></li>
+<li>pageContext: JSP 내장객체 pageContext와 동일. <code>${pageContext.request.requestURI}</code>로 request 객체 접근 <span class="pg">p.16, p.17</span></li>
+<li>empty 연산자: null 또는 길이가 0인 문자열·배열·리스트 등을 검사. 예 <code>${empty param.value}</code> <span class="pg">p.12</span></li>
+<li>함수 호출: 자바빈 메서드 <code>${member.getName()}</code>, 태그 라이브러리 함수 <code>${fn:length(list)}</code> <span class="pg">p.6, p.12</span></li>
+<li>EL과 자바빈: 자바빈 객체는 영역에 등록(영역의 속성)되어 있어야 EL로 접근 가능. 스크립트릿에서 단순 생성한 객체는 영역에 등록되지 않아 EL로 접근 불가 <span class="pg">p.23, p.26</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. <code>${name}</code> 탐색 순서 (p.5, p.18)</strong>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>1. <code>${name}</code> 탐색 순서 <span class="pg">p.5, p.18</span></strong>
 <code>pageContext.getAttribute("name")</code> → <code>request.getAttribute("name")</code> → session → application. 즉 <code>${pageScope.name}</code> → <code>${requestScope.name}</code> → …</p>
-<p><strong>2. EL 연산자 표 (p.12)</strong>
-| 구분 | 연산자 | 설명 |
-|---|---|---|
-| 객체 접근 | <code>.</code> | 객체의 속성 또는 Map 요소 접근 |
-| 인덱스 접근 | <code>[ ]</code> | 배열·리스트의 인덱스나 맵의 키로 접근 |
-| 산술 | <code>+ - * / div % mod</code> | 사칙 연산 등 |
-| 관계 | <code>== != &lt; &gt; &lt;= &gt;=</code> / <code>eq ne lt gt le ge</code> | 비교 연산 |
-| 논리 | <code>&amp;&amp; \|\| !</code> / <code>and or not</code> | 대체 표기(영어 연산자) 제공 |
-| 조건 | <code>? :</code> | 삼항 연산자. <code>${score &gt;= 60 ? '합격' : '불합격'}</code> |
-| 기타 | <code>empty</code> | null 또는 길이 0 검사 |
-| 함수 | <code>func(args)</code> | JSTL 내장 함수 호출 |</p>
-<p><strong>3. 13-1.jsp 연산자 예 (p.13)</strong>: <code>${3 + 4}</code>, <code>${4 - 2}</code>, <code>${5 div 3}</code>, <code>${13 mod 4}</code>, <code>${3 &lt; 7}</code>, <code>${5 gt 3}</code>, <code>${(6 &gt; 3) ? 7 : 8}</code>, <code>${header["user-agent"]}</code>, <code>${header["host"]}</code> — 화면에 EL 원문을 보이려면 <code>\${...}</code>로 이스케이프</p>
+<p class="sub"><strong>2. EL 연산자 표 <span class="pg">p.12</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>연산자</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>객체 접근</td>
+<td><code>.</code></td>
+<td>객체의 속성 또는 Map 요소 접근</td>
+</tr>
+<tr>
+<td>인덱스 접근</td>
+<td><code>[ ]</code></td>
+<td>배열·리스트의 인덱스나 맵의 키로 접근</td>
+</tr>
+<tr>
+<td>산술</td>
+<td><code>+ - * / div % mod</code></td>
+<td>사칙 연산 등</td>
+</tr>
+<tr>
+<td>관계</td>
+<td><code>== != &lt; &gt; &lt;= &gt;=</code> / <code>eq ne lt gt le ge</code></td>
+<td>비교 연산</td>
+</tr>
+<tr>
+<td>논리</td>
+<td><code>&amp;&amp; \|\| !</code> / <code>and or not</code></td>
+<td>대체 표기(영어 연산자) 제공</td>
+</tr>
+<tr>
+<td>조건</td>
+<td><code>? :</code></td>
+<td>삼항 연산자. <code>${score &gt;= 60 ? '합격' : '불합격'}</code></td>
+</tr>
+<tr>
+<td>기타</td>
+<td><code>empty</code></td>
+<td>null 또는 길이 0 검사</td>
+</tr>
+<tr>
+<td>함수</td>
+<td><code>func(args)</code></td>
+<td>JSTL 내장 함수 호출</td>
+</tr>
+</tbody>
+</table></div>
+<p class="lbl"><strong>3. 13-1.jsp 연산자 예 <span class="pg">p.13</span></strong>: <code>${3 + 4}</code>, <code>${4 - 2}</code>, <code>${5 div 3}</code>, <code>${13 mod 4}</code>, <code>${3 &lt; 7}</code>, <code>${5 gt 3}</code>, <code>${(6 &gt; 3) ? 7 : 8}</code>, <code>${header["user-agent"]}</code>, <code>${header["host"]}</code> — 화면에 EL 원문을 보이려면 <code>\${...}</code>로 이스케이프</p>
 <p><strong>4. cookie 내장 객체 (13-3 → 13-4, p.19~20)</strong>
 1) <code>Cookie c1 = new Cookie("name", "Jimmy"); response.addCookie(c1);</code> 로 쿠키 생성·전송
 2) 다른 페이지에서 <code>${cookie.name.name} ${cookie.name.value}</code> 로 쿠키 이름과 값 출력</p>
 <p><strong>5. param 내장 객체 폼 처리 (13-5, p.21)</strong>
 <code>&lt;input type="text" name="name" value="${param['name']}"&gt;</code> → 같은 페이지로 제출 후 <code>${param.name}</code>으로 출력. 폼 제출 후에도 이전 입력 값이 유지됨</p>
-<p><strong>6. EL에서 자바빈 객체 사용 2가지 방법 (13-8, p.26~28)</strong></p>
+<p class="sub"><strong>6. EL에서 자바빈 객체 사용 2가지 방법 (13-8, p.26~28)</strong></p>
 <ul>
 <li>(A) <code>&lt;jsp:useBean id="score1" class="com.school.Score" scope="page"/&gt;</code> + <code>&lt;jsp:setProperty .../&gt;</code> → <code>${score1.name}</code>, <code>${score1.kor}</code></li>
 <li>(B) 스크립트릿 <code>Score score = new Score(); score.setName("Jimmy"); ... request.setAttribute("score2", score);</code> → <code>${score2.name}</code></li>
 <li>공통 원칙: EL은 scope 내의 속성만 탐색하므로 영역(page, request, session, application) 중 하나에 등록 필요</li>
 </ul>
-<p><strong>7. 13-2.jsp (p.17)</strong>: <code>&lt;% request.setAttribute("name","Jimmy"); %&gt;</code> → <code>${pageContext.request.requestURI}</code>, <code>${requestScope.name}</code>, <code>${param.code}</code></p>
-<h3>비교·구분 포인트</h3>
+<p class="lbl"><strong>7. 13-2.jsp <span class="pg">p.17</span></strong>: <code>&lt;% request.setAttribute("name","Jimmy"); %&gt;</code> → <code>${pageContext.request.requestURI}</code>, <code>${requestScope.name}</code>, <code>${param.code}</code></p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2355,22 +3245,22 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 <tr>
 <td>요청 파라미터 출력</td>
 <td><code>&lt;%= request.getParameter("userid") %&gt;</code></td>
-<td><code>${param.userid}</code>, <code>${param['userid']}</code> (p.10)</td>
+<td><code>${param.userid}</code>, <code>${param['userid']}</code> <span class="pg">p.10</span></td>
 </tr>
 <tr>
 <td>request 영역 속성 출력</td>
 <td><code>&lt;%= request.getAttribute("name") %&gt;</code></td>
-<td><code>${requestScope.name}</code> (p.10)</td>
+<td><code>${requestScope.name}</code> <span class="pg">p.10</span></td>
 </tr>
 <tr>
 <td>자바빈 속성 출력</td>
 <td><code>&lt;jsp:getProperty name="customer" property="address"/&gt;</code></td>
-<td><code>${customer.address}</code> (p.11)</td>
+<td><code>${customer.address}</code> <span class="pg">p.11</span></td>
 </tr>
 <tr>
 <td>page 영역 속성</td>
 <td><code>&lt;%= pageContext.getAttribute("name") %&gt;</code></td>
-<td><code>${pageScope.name}</code> (p.18)</td>
+<td><code>${pageScope.name}</code> <span class="pg">p.18</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -2384,103 +3274,118 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 <tbody>
 <tr>
 <td><code>${name}</code> vs <code>${requestScope.name}</code></td>
-<td>전자는 4개 영역을 순서대로 탐색, 후자는 request 영역만 (p.18)</td>
+<td>전자는 4개 영역을 순서대로 탐색, 후자는 request 영역만 <span class="pg">p.18</span></td>
 </tr>
 <tr>
 <td><code>${person.name}</code> vs <code>${person["name"]}</code></td>
-<td>거의 같은 의미 (p.9)</td>
+<td>거의 같은 의미 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td><code>${person["name"]}</code> vs <code>${person[name]}</code></td>
-<td>인용 부호 없으면 name은 변수로 취급 (p.9)</td>
+<td>인용 부호 없으면 name은 변수로 취급 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td><code>${person[1]}</code> vs <code>${person.1}</code></td>
-<td>숫자 인덱스는 <code>[ ]</code>만 가능, <code>.1</code>은 불가 (p.9)</td>
+<td>숫자 인덱스는 <code>[ ]</code>만 가능, <code>.1</code>은 불가 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>param vs paramValues</td>
-<td><code>Map&lt;String,String&gt;</code> / <code>Map&lt;String,String[]&gt;</code> — getParameter / getParameterValues (p.15)</td>
+<td><code>Map&lt;String,String&gt;</code> / <code>Map&lt;String,String[]&gt;</code> — getParameter / getParameterValues <span class="pg">p.15</span></td>
 </tr>
 <tr>
 <td>header vs headerValues</td>
-<td>getHeader / getHeaders (p.16)</td>
+<td>getHeader / getHeaders <span class="pg">p.16</span></td>
 </tr>
 <tr>
 <td>pageContext vs pageScope</td>
-<td>pageContext는 JSP 내장객체 그 자체, pageScope는 page 영역 속성 Map (p.15~16)</td>
+<td>pageContext는 JSP 내장객체 그 자체, pageScope는 page 영역 속성 Map <span class="pg">p.15~16</span></td>
 </tr>
 <tr>
 <td><code>${cookie.name.name}</code> vs <code>${cookie.name.value}</code></td>
-<td>Cookie 객체의 이름 / 값 (p.20)</td>
+<td>Cookie 객체의 이름 / 값 <span class="pg">p.20</span></td>
 </tr>
 <tr>
 <td>기호 연산자 vs 영어 대체 표기</td>
-<td><code>==</code>eq, <code>!=</code>ne, <code>&lt;</code>lt, <code>&gt;</code>gt, <code>&lt;=</code>le, <code>&gt;=</code>ge, <code>&amp;&amp;</code>and, <code>\|\|</code>or, <code>!</code>not, <code>/</code>div, <code>%</code>mod (p.12)</td>
+<td><code>==</code>eq, <code>!=</code>ne, <code>&lt;</code>lt, <code>&gt;</code>gt, <code>&lt;=</code>le, <code>&gt;=</code>ge, <code>&amp;&amp;</code>and, <code>\|\|</code>or, <code>!</code>not, <code>/</code>div, <code>%</code>mod <span class="pg">p.12</span></td>
 </tr>
 <tr>
 <td>useBean 자바빈 vs 스크립트릿 생성 자바빈</td>
-<td>useBean은 영역에 등록되어 EL 접근 가능, 스크립트릿 단순 생성은 setAttribute로 영역에 저장해야 EL 접근 가능 (p.23, p.26)</td>
+<td>useBean은 영역에 등록되어 EL 접근 가능, 스크립트릿 단순 생성은 setAttribute로 영역에 저장해야 EL 접근 가능 <span class="pg">p.23, p.26</span></td>
 </tr>
 <tr>
 <td>isELIgnored true vs false</td>
-<td>true면 EL 비활성화, 기본값은 false (p.8)</td>
+<td>true면 EL 비활성화, 기본값은 false <span class="pg">p.8</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>EL은 JSP 2.0 도입, <code>${expr}</code> 형식, <code>&lt;%= %&gt;</code> 대체, 스크립트 요소 밖에서 사용, null이어도 예외 없음 (p.4)</li>
-<li><code>${name}</code> 탐색 순서: page → request → session → application, 없으면 null (p.5, p.7, p.18)</li>
-<li>EL 내장 객체 11개와 대응 자바 메서드: param↔getParameter, paramValues↔getParameterValues, header↔getHeader, headerValues↔getHeaders, initParam↔application.getInitParameter, cookie↔getCookies (p.15~16)</li>
-<li>4개 영역 내장 객체(pageScope, requestScope, sessionScope, applicationScope)는 <code>Map&lt;String,Object&gt;</code> (p.15)</li>
-<li>연산자 영어 대체 표기(eq, ne, lt, gt, le, ge, and, or, not, div, mod)와 empty, <code>? :</code> (p.12)</li>
-<li><code>.</code>과 <code>[ ]</code> 차이: <code>${person.1}</code> 불가, <code>${person[name]}</code>은 변수 (p.9)</li>
-<li><code>&lt;%@page isELIgnored="true" %&gt;</code>로 EL 비활성화, 기본값 "false" (p.8)</li>
-<li>스크립트릿에서 생성한 자바빈은 <code>request.setAttribute()</code>로 영역에 등록해야 EL에서 사용 가능 — EL은 scope 내 속성만 탐색 (p.23, p.26, p.28)</li>
+<li>EL은 JSP 2.0 도입, <code>${expr}</code> 형식, <code>&lt;%= %&gt;</code> 대체, 스크립트 요소 밖에서 사용, null이어도 예외 없음 <span class="pg">p.4</span></li>
+<li><code>${name}</code> 탐색 순서: page → request → session → application, 없으면 null <span class="pg">p.5, p.7, p.18</span></li>
+<li>EL 내장 객체 11개와 대응 자바 메서드: param↔getParameter, paramValues↔getParameterValues, header↔getHeader, headerValues↔getHeaders, initParam↔application.getInitParameter, cookie↔getCookies <span class="pg">p.15~16</span></li>
+<li>4개 영역 내장 객체(pageScope, requestScope, sessionScope, applicationScope)는 <code>Map&lt;String,Object&gt;</code> <span class="pg">p.15</span></li>
+<li>연산자 영어 대체 표기(eq, ne, lt, gt, le, ge, and, or, not, div, mod)와 empty, <code>? :</code> <span class="pg">p.12</span></li>
+<li><code>.</code>과 <code>[ ]</code> 차이: <code>${person.1}</code> 불가, <code>${person[name]}</code>은 변수 <span class="pg">p.9</span></li>
+<li><code>&lt;%@page isELIgnored="true" %&gt;</code>로 EL 비활성화, 기본값 "false" <span class="pg">p.8</span></li>
+<li>스크립트릿에서 생성한 자바빈은 <code>request.setAttribute()</code>로 영역에 등록해야 EL에서 사용 가능 — EL은 scope 내 속성만 탐색 <span class="pg">p.23, p.26, p.28</span></li>
 </ul>
-<hr />
-<h2>14강 표준 태그 라이브러리 (커스텀 태그, JSTL, 코어 태그 라이브러리)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s18"><h2><span class="no">14강</span>표준 태그 라이브러리<small>커스텀 태그, JSTL, 코어 태그 라이브러리</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>커스텀 태그</li>
 <li>JSP 표준 태그 라이브러리</li>
 <li>코어 태그 라이브러리</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>액션 태그: JSP가 제공하는 표준 액션. <code>&lt;jsp:태그이름&gt;</code>으로 시작, XML 문법. 페이지 실행 결과 삽입·자바빈 생성·속성값 설정·포워딩 등 (p.4)</li>
-<li>사용자 정의 태그(커스텀 태그): 사용자가 정의하는 태그. 직접 구현 시 태그 핸들러 클래스와 TLD(Tag Library Descriptor) 파일 필요 (p.5)</li>
-<li>태그 라이브러리: 여러 커스텀 태그들의 집합 (p.5)</li>
-<li>JSTL(JavaServer Pages Standard Tag Library): JSP에서 자주 쓰이는 기능을 표준화한 커스텀 태그들의 집합. 자바 코드를 줄이고 HTML 태그 형태로 기능 처리. JSTL 라이브러리(.jar)에 TLD 파일 + 구현 자바 클래스 포함 (p.5)</li>
-<li>태그 형식: 시작/종료 태그, 속성값은 따옴표("..." 또는 '...'), 이름 충돌 방지용 접두어(prefix). prefix는 TLD의 URI와 연결되며 taglib 지시어에서 정의 (p.6)</li>
-<li>URI: 실제 인터넷 주소가 아니라 식별자 역할 (p.10)</li>
-<li>JSTL 5종: 코어(c, 변수·흐름제어·URL처리) / XML(x) / 국제화·포맷팅(fmt, 메시지·숫자·날짜 형식) / 데이터베이스(sql, SQL 실행) / 함수(fn, 문자열·컬렉션 처리) (p.10)</li>
-<li>JSTL 설치: Spec(API)와 Impl(구현체) 두 개의 jar(taglibs-standard-spec/impl-1.2.5.jar). 프로젝트 <code>WEB-INF\lib\</code> 또는 톰캣 <code>lib\</code>에 복사 (p.11)</li>
-<li>taglib 지시어: prefix와 uri를 매핑하여 TLD 파일을 찾을 수 있게 하는 선언 (p.12)</li>
-<li><code>&lt;c:set&gt;</code> var 버전: 영역에 이름(var)·값(value)으로 속성 설정. scope 기본값 page. setAttribute()와 유사, 모든 타입 저장 가능. 속성 없으면 생성, value 대신 본문(body)에 값 가능 (p.15)</li>
-<li><code>&lt;c:set&gt;</code> target 버전: Map 원소 또는 자바빈 속성에 값 지정. <code>&lt;jsp:setProperty&gt;</code>와 유사. target은 표현식/EL로 객체 지정(이름 문자열 불가) (p.16)</li>
-<li><code>&lt;c:remove&gt;</code>: 영역의 속성 제거, removeAttribute()와 동일. scope 생략 시 page→request→session→application 순으로 모든 영역에서 제거 (p.17)</li>
-<li><code>&lt;c:if&gt;</code>: test 조건이 true이면 몸체 실행. 조건은 리터럴 또는 EL. if-else 구문 미지원 (p.21)</li>
-<li><code>&lt;c:choose&gt;</code>: switch문과 유사. <code>&lt;c:when&gt;</code> 중 true인 첫 블럭만 실행, 모두 false면 <code>&lt;c:otherwise&gt;</code>(생략 가능). 많아야 1개 몸체 실행 (p.23)</li>
-<li><code>&lt;c:forEach&gt;</code>: for/while/foreach 반복 표현. 속성 items·begin·end·step(기본 1)·var·varStatus (p.25~26)</li>
-<li>varStatus 변수: first·last·current(현재 항목)·index(배열 첨자)·count(몇 번째 반복, 1부터 시작) (p.26)</li>
-<li><code>&lt;c:forTokens&gt;</code>: 구분자로 분리하여 문자열을 반복 처리 (p.14)</li>
-<li><code>&lt;c:import&gt;</code>: <code>&lt;jsp:include&gt;</code>와 유사한 동적 인클루드. 외부 페이지도 url에 지정 가능. var 없으면 화면 출력, 있으면 영역 속성(문자열)에 저장 (p.30)</li>
-<li><code>&lt;c:url&gt;</code>: URL을 문자열로 변환해 var에 저장. 상대경로·'/'경로에 컨텍스트 경로 자동 추가. <code>&lt;c:param&gt;</code>은 쿼리문자열로 결합, 한글 자동 인코딩 (p.32)</li>
-<li><code>&lt;c:redirect&gt;</code>: response.sendRedirect()와 유사. HTTP 302 응답으로 재요청 유도. 출력 커밋 전에만 사용 가능 (p.33)</li>
-<li><code>&lt;c:out&gt;</code>: value 출력. null이면 default 출력. escapeXml 기본값 true → 특수문자(<code>&lt; &gt; &amp; ' "</code>)를 <code>&amp;lt; &amp;gt; &amp;amp; &amp;#039; &amp;#034;</code>로 변환(보안 목적) (p.35)</li>
-<li><code>&lt;c:catch&gt;</code>: 예외 발생 시 var 변수에 예외 객체 저장. JSP 비정상 종료 방지 (p.37)</li>
-<li>함수 라이브러리(fn): 코어와 별도. EL 식 안에서 호출, 자바 String 메소드와 유사 (fn:length, fn:toUpperCase, fn:substring) (p.39)</li>
+<li>액션 태그: JSP가 제공하는 표준 액션. <code>&lt;jsp:태그이름&gt;</code>으로 시작, XML 문법. 페이지 실행 결과 삽입·자바빈 생성·속성값 설정·포워딩 등 <span class="pg">p.4</span></li>
+<li>사용자 정의 태그(커스텀 태그): 사용자가 정의하는 태그. 직접 구현 시 태그 핸들러 클래스와 TLD(Tag Library Descriptor) 파일 필요 <span class="pg">p.5</span></li>
+<li>태그 라이브러리: 여러 커스텀 태그들의 집합 <span class="pg">p.5</span></li>
+<li>JSTL(JavaServer Pages Standard Tag Library): JSP에서 자주 쓰이는 기능을 표준화한 커스텀 태그들의 집합. 자바 코드를 줄이고 HTML 태그 형태로 기능 처리. JSTL 라이브러리(.jar)에 TLD 파일 + 구현 자바 클래스 포함 <span class="pg">p.5</span></li>
+<li>태그 형식: 시작/종료 태그, 속성값은 따옴표("..." 또는 '...'), 이름 충돌 방지용 접두어(prefix). prefix는 TLD의 URI와 연결되며 taglib 지시어에서 정의 <span class="pg">p.6</span></li>
+<li>URI: 실제 인터넷 주소가 아니라 식별자 역할 <span class="pg">p.10</span></li>
+<li>JSTL 5종: 코어(c, 변수·흐름제어·URL처리) / XML(x) / 국제화·포맷팅(fmt, 메시지·숫자·날짜 형식) / 데이터베이스(sql, SQL 실행) / 함수(fn, 문자열·컬렉션 처리) <span class="pg">p.10</span></li>
+<li>JSTL 설치: Spec(API)와 Impl(구현체) 두 개의 jar(taglibs-standard-spec/impl-1.2.5.jar). 프로젝트 <code>WEB-INF\lib\</code> 또는 톰캣 <code>lib\</code>에 복사 <span class="pg">p.11</span></li>
+<li>taglib 지시어: prefix와 uri를 매핑하여 TLD 파일을 찾을 수 있게 하는 선언 <span class="pg">p.12</span></li>
+<li><code>&lt;c:set&gt;</code> var 버전: 영역에 이름(var)·값(value)으로 속성 설정. scope 기본값 page. setAttribute()와 유사, 모든 타입 저장 가능. 속성 없으면 생성, value 대신 본문(body)에 값 가능 <span class="pg">p.15</span></li>
+<li><code>&lt;c:set&gt;</code> target 버전: Map 원소 또는 자바빈 속성에 값 지정. <code>&lt;jsp:setProperty&gt;</code>와 유사. target은 표현식/EL로 객체 지정(이름 문자열 불가) <span class="pg">p.16</span></li>
+<li><code>&lt;c:remove&gt;</code>: 영역의 속성 제거, removeAttribute()와 동일. scope 생략 시 page→request→session→application 순으로 모든 영역에서 제거 <span class="pg">p.17</span></li>
+<li><code>&lt;c:if&gt;</code>: test 조건이 true이면 몸체 실행. 조건은 리터럴 또는 EL. if-else 구문 미지원 <span class="pg">p.21</span></li>
+<li><code>&lt;c:choose&gt;</code>: switch문과 유사. <code>&lt;c:when&gt;</code> 중 true인 첫 블럭만 실행, 모두 false면 <code>&lt;c:otherwise&gt;</code>(생략 가능). 많아야 1개 몸체 실행 <span class="pg">p.23</span></li>
+<li><code>&lt;c:forEach&gt;</code>: for/while/foreach 반복 표현. 속성 items·begin·end·step(기본 1)·var·varStatus <span class="pg">p.25~26</span></li>
+<li>varStatus 변수: first·last·current(현재 항목)·index(배열 첨자)·count(몇 번째 반복, 1부터 시작) <span class="pg">p.26</span></li>
+<li><code>&lt;c:forTokens&gt;</code>: 구분자로 분리하여 문자열을 반복 처리 <span class="pg">p.14</span></li>
+<li><code>&lt;c:import&gt;</code>: <code>&lt;jsp:include&gt;</code>와 유사한 동적 인클루드. 외부 페이지도 url에 지정 가능. var 없으면 화면 출력, 있으면 영역 속성(문자열)에 저장 <span class="pg">p.30</span></li>
+<li><code>&lt;c:url&gt;</code>: URL을 문자열로 변환해 var에 저장. 상대경로·'/'경로에 컨텍스트 경로 자동 추가. <code>&lt;c:param&gt;</code>은 쿼리문자열로 결합, 한글 자동 인코딩 <span class="pg">p.32</span></li>
+<li><code>&lt;c:redirect&gt;</code>: response.sendRedirect()와 유사. HTTP 302 응답으로 재요청 유도. 출력 커밋 전에만 사용 가능 <span class="pg">p.33</span></li>
+<li><code>&lt;c:out&gt;</code>: value 출력. null이면 default 출력. escapeXml 기본값 true → 특수문자(<code>&lt; &gt; &amp; ' "</code>)를 <code>&amp;lt; &amp;gt; &amp;amp; &amp;#039; &amp;#034;</code>로 변환(보안 목적) <span class="pg">p.35</span></li>
+<li><code>&lt;c:catch&gt;</code>: 예외 발생 시 var 변수에 예외 객체 저장. JSP 비정상 종료 방지 <span class="pg">p.37</span></li>
+<li>함수 라이브러리(fn): 코어와 별도. EL 식 안에서 호출, 자바 String 메소드와 유사 (fn:length, fn:toUpperCase, fn:substring) <span class="pg">p.39</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
 <ol>
-<li>JSTL 사용 절차: jar 2개(spec+impl) 복사 → <code>&lt;%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %&gt;</code> 선언 → <code>&lt;c:태그&gt;</code> 사용 (p.11~12)<ul>
-<li>Tomcat10 이상: <code>-migrated-0.0.1.jar</code>, uri <code>jakarta.tags.core</code>도 사용 (p.11~12)</li>
+<li>JSTL 사용 절차: jar 2개(spec+impl) 복사 → <code>&lt;%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %&gt;</code> 선언 → <code>&lt;c:태그&gt;</code> 사용 <span class="pg">p.11~12</span><ul>
+<li>Tomcat10 이상: <code>-migrated-0.0.1.jar</code>, uri <code>jakarta.tags.core</code>도 사용 <span class="pg">p.11~12</span></li>
 </ul>
 </li>
 <li>
-<p>스크립트릿 → JSTL+EL 변환 (p.7~8)</p>
+<p>스크립트릿 → JSTL+EL 변환 <span class="pg">p.7~8</span></p>
 <pre><code>&lt;c:forEach var="i" begin="1" end="100"&gt;
   &lt;c:if test="${i % 2 == 0}"&gt;${i}는 짝수입니다.&lt;br&gt;&lt;/c:if&gt;
   &lt;c:if test="${i % 2 != 0}"&gt;${i}는 홀수입니다.&lt;br&gt;&lt;/c:if&gt;
@@ -2488,14 +3393,14 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 </code></pre>
 </li>
 <li>
-<p>변수 처리 (p.15~17)</p>
+<p>변수 처리 <span class="pg">p.15~17</span></p>
 <ul>
 <li><code>&lt;c:set var="이름" value="값" [scope="영역"]/&gt;</code> 또는 <code>&lt;c:set var="이름"&gt;값&lt;/c:set&gt;</code></li>
 <li><code>&lt;c:set target="${m}" property="name" value="Jimmy"/&gt;</code> (target은 <code>${m}</code> 또는 <code>&lt;%=m%&gt;</code>)</li>
 <li><code>&lt;c:remove var="이름" [scope="영역"]/&gt;</code></li>
 </ul>
 </li>
-<li>흐름 제어 (p.21~28)<ul>
+<li>흐름 제어 <span class="pg">p.21~28</span><ul>
 <li><code>&lt;c:if test="${score &gt;= 60}"&gt;합격입니다.&lt;/c:if&gt;</code></li>
 <li><code>&lt;c:choose&gt;&lt;c:when test=".."&gt;..&lt;/c:when&gt;&lt;c:otherwise&gt;..&lt;/c:otherwise&gt;&lt;/c:choose&gt;</code></li>
 <li><code>&lt;c:forEach var="i" begin="1" end="10" step="1"&gt;&lt;c:set var="s" value="${s+i}"/&gt;&lt;/c:forEach&gt;</code> → 합계</li>
@@ -2503,20 +3408,23 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 <li>Map 반복: <code>&lt;c:forEach var="m" items="${map}"&gt;${m.key}=${m.value}&lt;/c:forEach&gt;</code></li>
 </ul>
 </li>
-<li>URL 처리 (p.30~34)<ul>
+<li>URL 처리 <span class="pg">p.30~34</span><ul>
 <li><code>&lt;c:import url="URL" [var="변수"] [scope="영역"] [charEncoding="charset"]&gt;&lt;c:param .../&gt;&lt;/c:import&gt;</code></li>
 <li><code>&lt;c:url value="URL" var="google"&gt;&lt;c:param name="q" value="거북선"/&gt;&lt;/c:url&gt;</code> → <code>&lt;c:redirect url="${google}"/&gt;</code></li>
 <li><code>&lt;c:redirect url="이동할 페이지"&gt;&lt;c:param name="이름" value="값"/&gt;&lt;/c:redirect&gt;</code></li>
 </ul>
 </li>
-<li>출력·예외 (p.35~38)<ul>
+<li>출력·예외 <span class="pg">p.35~38</span><ul>
 <li><code>&lt;c:out value="출력할 값" [default="기본값"] [escapeXml="(true|false)"]/&gt;</code></li>
 <li><code>&lt;c:catch var="ex"&gt;...&lt;/c:catch&gt;</code> → <code>&lt;c:if test="${ex != null}"&gt;${ex}&lt;/c:if&gt;</code></li>
 </ul>
 </li>
-<li>함수: <code>&lt;%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %&gt;</code> → <code>${fn:length(foo)}</code> (p.39)</li>
+<li>함수: <code>&lt;%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %&gt;</code> → <code>${fn:length(foo)}</code> <span class="pg">p.39</span></li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2529,114 +3437,129 @@ try ( Connection con = DriverManager.getConnection(url, user, pw);
 <tr>
 <td>액션 태그 vs 커스텀 태그</td>
 <td>JSP 표준 제공, <code>&lt;jsp:...&gt;</code></td>
-<td>사용자 정의, 태그 핸들러 클래스+TLD 필요 (p.4~5)</td>
+<td>사용자 정의, 태그 핸들러 클래스+TLD 필요 <span class="pg">p.4~5</span></td>
 </tr>
 <tr>
 <td><code>&lt;c:set&gt;</code> var vs target</td>
 <td>영역 속성 설정, setAttribute() 유사</td>
-<td>Map 원소/자바빈 속성 설정, <code>&lt;jsp:setProperty&gt;</code> 유사 (p.15~16)</td>
+<td>Map 원소/자바빈 속성 설정, <code>&lt;jsp:setProperty&gt;</code> 유사 <span class="pg">p.15~16</span></td>
 </tr>
 <tr>
 <td><code>&lt;c:if&gt;</code> vs <code>&lt;c:choose&gt;</code></td>
 <td>단일 조건, if-else 미지원</td>
-<td>switch 유사, when 중 첫 true 하나만, otherwise 생략 가능 (p.21, 23)</td>
+<td>switch 유사, when 중 첫 true 하나만, otherwise 생략 가능 <span class="pg">p.21, 23</span></td>
 </tr>
 <tr>
 <td>varStatus index vs count</td>
 <td>배열 첨자(0부터)</td>
-<td>몇 번째 반복(1부터) (p.26)</td>
+<td>몇 번째 반복(1부터) <span class="pg">p.26</span></td>
 </tr>
 <tr>
 <td><code>&lt;c:import&gt;</code> vs <code>&lt;jsp:include&gt;</code></td>
 <td>외부 페이지 가능, var 저장 가능</td>
-<td>동적 인클루드(같은 앱) (p.30)</td>
+<td>동적 인클루드(같은 앱) <span class="pg">p.30</span></td>
 </tr>
 <tr>
 <td><code>&lt;c:url&gt;</code> vs <code>&lt;c:redirect&gt;</code></td>
 <td>URL 문자열 생성·저장(컨텍스트 경로 자동)</td>
-<td>302로 페이지 이동, 커밋 전만 가능 (p.32~33)</td>
+<td>302로 페이지 이동, 커밋 전만 가능 <span class="pg">p.32~33</span></td>
 </tr>
 <tr>
 <td><code>&lt;c:out&gt;</code> vs EL <code>${}</code></td>
 <td>특수문자 안전 처리, null 시 default</td>
-<td>단순 출력 (p.35)</td>
+<td>단순 출력 <span class="pg">p.35</span></td>
 </tr>
 <tr>
 <td>escapeXml true vs false</td>
 <td>태그 문자 자체를 화면에 출력</td>
-<td>HTML 태그로 해석 (p.35~36)</td>
+<td>HTML 태그로 해석 <span class="pg">p.35~36</span></td>
 </tr>
 <tr>
 <td><code>&lt;c:remove&gt;</code> scope 지정 vs 생략</td>
 <td>해당 영역만</td>
-<td>page→request→session→application 모두 (p.17)</td>
+<td>page→request→session→application 모두 <span class="pg">p.17</span></td>
 </tr>
 <tr>
 <td>코어(c) vs 함수(fn)</td>
 <td>태그 형태로 사용</td>
-<td>EL 식 안에서 함수 호출 (p.39)</td>
+<td>EL 식 안에서 함수 호출 <span class="pg">p.39</span></td>
 </tr>
 <tr>
 <td>Spec jar vs Impl jar</td>
 <td>API</td>
-<td>구현체 (p.11)</td>
+<td>구현체 <span class="pg">p.11</span></td>
 </tr>
 <tr>
 <td>Tomcat9 이하 vs 10 이상</td>
 <td><code>http://java.sun.com/jsp/jstl/core</code></td>
-<td><code>jakarta.tags.core</code>, migrated jar (p.11~12)</td>
+<td><code>jakarta.tags.core</code>, migrated jar <span class="pg">p.11~12</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>JSTL 정의와 5개 라이브러리의 접두어·URI·기능(c/x/fmt/sql/fn) 매칭 (p.10)</li>
-<li>커스텀 태그 직접 구현에 필요한 두 요소: 태그 핸들러 클래스 + TLD 파일 (p.5)</li>
-<li>taglib 지시어의 역할(prefix↔uri 매핑으로 TLD 찾기), URI는 식별자일 뿐 (p.10, 12)</li>
-<li><code>&lt;c:set&gt;</code> scope 기본값 page, <code>&lt;c:remove&gt;</code> scope 생략 시 모든 영역 제거 순서 (p.15, 17)</li>
-<li><code>&lt;c:choose&gt;</code>는 true인 첫 <code>&lt;c:when&gt;</code>만 실행, <code>&lt;c:otherwise&gt;</code> 생략 가능, <code>&lt;c:if&gt;</code>는 else 없음 (p.21, 23)</li>
-<li><code>&lt;c:forEach&gt;</code> varStatus의 index(0부터)·count(1부터)·current·first·last 구분 (p.26, 28)</li>
-<li><code>&lt;c:out&gt;</code> escapeXml 기본값 true와 변환되는 특수문자, default 속성 (p.35)</li>
-<li><code>&lt;c:redirect&gt;</code>는 302 응답·커밋 전만 가능, <code>&lt;c:url&gt;</code>은 컨텍스트 경로 자동 추가·한글 자동 인코딩 (p.32~33)</li>
+<li>JSTL 정의와 5개 라이브러리의 접두어·URI·기능(c/x/fmt/sql/fn) 매칭 <span class="pg">p.10</span></li>
+<li>커스텀 태그 직접 구현에 필요한 두 요소: 태그 핸들러 클래스 + TLD 파일 <span class="pg">p.5</span></li>
+<li>taglib 지시어의 역할(prefix↔uri 매핑으로 TLD 찾기), URI는 식별자일 뿐 <span class="pg">p.10, 12</span></li>
+<li><code>&lt;c:set&gt;</code> scope 기본값 page, <code>&lt;c:remove&gt;</code> scope 생략 시 모든 영역 제거 순서 <span class="pg">p.15, 17</span></li>
+<li><code>&lt;c:choose&gt;</code>는 true인 첫 <code>&lt;c:when&gt;</code>만 실행, <code>&lt;c:otherwise&gt;</code> 생략 가능, <code>&lt;c:if&gt;</code>는 else 없음 <span class="pg">p.21, 23</span></li>
+<li><code>&lt;c:forEach&gt;</code> varStatus의 index(0부터)·count(1부터)·current·first·last 구분 <span class="pg">p.26, 28</span></li>
+<li><code>&lt;c:out&gt;</code> escapeXml 기본값 true와 변환되는 특수문자, default 속성 <span class="pg">p.35</span></li>
+<li><code>&lt;c:redirect&gt;</code>는 302 응답·커밋 전만 가능, <code>&lt;c:url&gt;</code>은 컨텍스트 경로 자동 추가·한글 자동 인코딩 <span class="pg">p.32~33</span></li>
 </ul>
-<hr />
-<h2>15강 회원관리 시스템 만들기 (데이터베이스 준비, DAO·DTO, 회원관리 시스템)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s19"><h2><span class="no">15강</span>회원관리 시스템 만들기<small>데이터베이스 준비, DAO·DTO, 회원관리 시스템</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>데이터베이스 준비</li>
 <li>DAO와 DTO 클래스 만들기 (p.2 학습목차에는 "DTP"로 표기, p.6 절 제목은 DTO)</li>
 <li>회원관리 시스템</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>데이터베이스 준비</strong>: 기존 계정 <code>user</code>, 기존 데이터베이스 <code>my_db</code>를 그대로 사용하고 회원 정보 저장용 <code>member2</code> 테이블만 새로 생성 (p.4)</li>
-<li><strong>member2 테이블 구조</strong>: id VARCHAR(10) 기본키 / pass VARCHAR(20) NOT NULL / name VARCHAR(20) / phone VARCHAR(20) / email VARCHAR(50) (p.4)</li>
-<li><strong>MemberManager</strong>: 새로 만드는 동적 웹프로젝트. 클래스는 <code>com.member</code> 패키지에 작성 (p.7)</li>
-<li><strong>MemberDTO</strong>: 회원 정보를 저장할 테이블 구조를 표현하는 클래스. 객체 하나 = 레코드 하나 = 한 명의 회원 정보. 필드 id·pass·name·phone·email + getter/setter (p.7~8)</li>
-<li><strong>MemberDAO</strong>: DB 접근 클래스. 12장 예제와 기본 구조가 같고, <code>selectAll()</code>이 없어지고 <code>isNotMember()</code>가 추가됨 (p.9)</li>
-<li><strong>DAO 메서드 반환 규칙</strong>: <code>getConnection()</code>과 <code>selectOne()</code>을 제외한 메서드는 성공 시 true, 실패 시 false 반환 (p.9)</li>
-<li><strong>getConnection()</strong>: <code>Class.forName("org.mariadb.jdbc.Driver")</code>, url <code>jdbc:mariadb://localhost:3306/my_db</code>, user/pw = user/user1234 로 Connection 반환 (p.9)</li>
-<li><strong>selectOne(String id)</strong>: id로 회원 한 명을 조회하여 MemberDTO 객체 반환 (p.9, p.19)</li>
-<li><strong>updateOne(MemberDTO)</strong>: <code>update member2 set ... where id=</code> 를 <code>executeUpdate()</code>로 실행, 결과가 0이면 false (p.10)</li>
-<li><strong>insertOne(MemberDTO) / deleteOne(String id)</strong>: 회원 삽입·삭제, 성공 true / 실패 false (p.11)</li>
-<li><strong>isNotMember(id, pass)</strong>: <code>select * from member2 where id='%s' and pass='%s'</code> 실행 후 <code>rs.next()</code> 결과를 부정(<code>!res</code>)해 반환 → 회원이 아니면 true (p.11)</li>
-<li><strong>try-with-resources</strong>: <code>try( Connection ...; Statement ...; ResultSet ... ){ }</code> 형태로 자원 자동 반납 (p.10~11)</li>
-<li><strong><code>&lt;jsp:setProperty name="member" property="*" /&gt;</code></strong>: 폼에서 넘어온 요청 파라미터 값을 같은 이름의 자바빈 프로퍼티에 일괄 저장 (p.15, p.18, p.21)</li>
-<li><strong>session 속성 "id"</strong>: login.jsp에서 로그인 성공 시 <code>session.setAttribute("id", member.getId())</code>로 실제 id 값을 저장 (p.17~18)</li>
-<li><strong>request 속성 "mb"</strong>: member_info.jsp에서 <code>request.setAttribute("mb", mb)</code>로 회원정보 객체를 저장 → 표현 언어 수식 <code>${mb.id}</code> 등으로 사용 (p.19~20)</li>
-<li><strong>session.invalidate()</strong>: logout.jsp에서 기존 세션 삭제 (p.22)</li>
-<li><strong><code>&lt;c:redirect url="logout.jsp"&gt;</code></strong>: delete.jsp에서 삭제 성공 시 logout.jsp로 이동해 세션 삭제까지 처리 (p.23)</li>
-<li><strong>request.setCharacterEncoding("UTF-8")</strong>: 폼 파라미터를 받는 register.jsp·login.jsp 첫 줄에서 한글 인코딩 설정 (p.15, p.18)</li>
+<li><strong>데이터베이스 준비</strong>: 기존 계정 <code>user</code>, 기존 데이터베이스 <code>my_db</code>를 그대로 사용하고 회원 정보 저장용 <code>member2</code> 테이블만 새로 생성 <span class="pg">p.4</span></li>
+<li><strong>member2 테이블 구조</strong>: id VARCHAR(10) 기본키 / pass VARCHAR(20) NOT NULL / name VARCHAR(20) / phone VARCHAR(20) / email VARCHAR(50) <span class="pg">p.4</span></li>
+<li><strong>MemberManager</strong>: 새로 만드는 동적 웹프로젝트. 클래스는 <code>com.member</code> 패키지에 작성 <span class="pg">p.7</span></li>
+<li><strong>MemberDTO</strong>: 회원 정보를 저장할 테이블 구조를 표현하는 클래스. 객체 하나 = 레코드 하나 = 한 명의 회원 정보. 필드 id·pass·name·phone·email + getter/setter <span class="pg">p.7~8</span></li>
+<li><strong>MemberDAO</strong>: DB 접근 클래스. 12장 예제와 기본 구조가 같고, <code>selectAll()</code>이 없어지고 <code>isNotMember()</code>가 추가됨 <span class="pg">p.9</span></li>
+<li><strong>DAO 메서드 반환 규칙</strong>: <code>getConnection()</code>과 <code>selectOne()</code>을 제외한 메서드는 성공 시 true, 실패 시 false 반환 <span class="pg">p.9</span></li>
+<li><strong>getConnection()</strong>: <code>Class.forName("org.mariadb.jdbc.Driver")</code>, url <code>jdbc:mariadb://localhost:3306/my_db</code>, user/pw = user/user1234 로 Connection 반환 <span class="pg">p.9</span></li>
+<li><strong>selectOne(String id)</strong>: id로 회원 한 명을 조회하여 MemberDTO 객체 반환 <span class="pg">p.9, p.19</span></li>
+<li><strong>updateOne(MemberDTO)</strong>: <code>update member2 set ... where id=</code> 를 <code>executeUpdate()</code>로 실행, 결과가 0이면 false <span class="pg">p.10</span></li>
+<li><strong>insertOne(MemberDTO) / deleteOne(String id)</strong>: 회원 삽입·삭제, 성공 true / 실패 false <span class="pg">p.11</span></li>
+<li><strong>isNotMember(id, pass)</strong>: <code>select * from member2 where id='%s' and pass='%s'</code> 실행 후 <code>rs.next()</code> 결과를 부정(<code>!res</code>)해 반환 → 회원이 아니면 true <span class="pg">p.11</span></li>
+<li><strong>try-with-resources</strong>: <code>try( Connection ...; Statement ...; ResultSet ... ){ }</code> 형태로 자원 자동 반납 <span class="pg">p.10~11</span></li>
+<li><strong><code>&lt;jsp:setProperty name="member" property="*" /&gt;</code></strong>: 폼에서 넘어온 요청 파라미터 값을 같은 이름의 자바빈 프로퍼티에 일괄 저장 <span class="pg">p.15, p.18, p.21</span></li>
+<li><strong>session 속성 "id"</strong>: login.jsp에서 로그인 성공 시 <code>session.setAttribute("id", member.getId())</code>로 실제 id 값을 저장 <span class="pg">p.17~18</span></li>
+<li><strong>request 속성 "mb"</strong>: member_info.jsp에서 <code>request.setAttribute("mb", mb)</code>로 회원정보 객체를 저장 → 표현 언어 수식 <code>${mb.id}</code> 등으로 사용 <span class="pg">p.19~20</span></li>
+<li><strong>session.invalidate()</strong>: logout.jsp에서 기존 세션 삭제 <span class="pg">p.22</span></li>
+<li><strong><code>&lt;c:redirect url="logout.jsp"&gt;</code></strong>: delete.jsp에서 삭제 성공 시 logout.jsp로 이동해 세션 삭제까지 처리 <span class="pg">p.23</span></li>
+<li><strong>request.setCharacterEncoding("UTF-8")</strong>: 폼 파라미터를 받는 register.jsp·login.jsp 첫 줄에서 한글 인코딩 설정 <span class="pg">p.15, p.18</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1) 테이블 생성 SQL (p.5)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1) 테이블 생성 SQL <span class="pg">p.5</span></strong></p>
 <pre><code class="language-sql">use my_db;
 create table member2 (
   id varchar(10) primary key,
   pass varchar(20) not null,
   name varchar(20), phone varchar(20), email varchar(50));
 </code></pre>
-<p><strong>2) isNotMember() 핵심 패턴 (p.11)</strong></p>
+<p class="sub"><strong>2) isNotMember() 핵심 패턴 <span class="pg">p.11</span></strong></p>
 <pre><code class="language-java">boolean res = true;
 try(Connection con = getConnection(); Statement stmt = con.createStatement();
     ResultSet rs = stmt.executeQuery(String.format(&quot;select * from member2 where id='%s' and pass='%s'&quot;, id, pass));){
@@ -2644,28 +3567,31 @@ try(Connection con = getConnection(); Statement stmt = con.createStatement();
 } catch(Exception e){ e.printStackTrace(); }
 return !(res);
 </code></pre>
-<p><strong>3) updateOne() 핵심 패턴 (p.10)</strong>: <code>upd = stmt.executeUpdate(sql); res = (upd == 0) ? false : true;</code></p>
-<p><strong>4) 회원가입 흐름 (p.13~16)</strong></p>
+<p class="lbl"><strong>3) updateOne() 핵심 패턴 <span class="pg">p.10</span></strong>: <code>upd = stmt.executeUpdate(sql); res = (upd == 0) ? false : true;</code></p>
+<p class="sub"><strong>4) 회원가입 흐름 <span class="pg">p.13~16</span></strong></p>
 <ol>
 <li>index.jsp의 <code>회원가입</code> 링크 → register_form.jsp (폼 action="register.jsp", post)</li>
 <li>register.jsp: <code>useBean member(MemberDTO)</code> + <code>setProperty property="*"</code>, <code>useBean data(MemberDAO)</code></li>
 <li><code>isNotMember(id, pass)</code> 참 → <code>insertOne(member)</code> 참이면 "회원 가입에 성공" + index.jsp 링크 / 거짓이면 "실패" + register_form.jsp 링크</li>
 <li><code>isNotMember</code> 거짓 → "이미 가입된 아이디입니다" + register_form.jsp 링크</li>
 </ol>
-<p><strong>5) 로그인 흐름 (p.17~18)</strong></p>
+<p class="sub"><strong>5) 로그인 흐름 <span class="pg">p.17~18</span></strong></p>
 <ol>
 <li>index.jsp 폼(action="login.jsp", post)에 id·pass 입력</li>
 <li>login.jsp: <code>isNotMember</code> 참 → "가입되지 않은 아이디이거나 비밀번호가 틀렸습니다" + index.jsp 링크</li>
 <li>거짓(회원) → <code>session.setAttribute("id", member.getId())</code> → "로그인 되었습니다" + member_info.jsp 링크</li>
 </ol>
-<p><strong>6) 회원정보 확인·수정·탈퇴·로그아웃 (p.19~23)</strong></p>
+<p class="sub"><strong>6) 회원정보 확인·수정·탈퇴·로그아웃 <span class="pg">p.19~23</span></strong></p>
 <ol>
 <li>member_info.jsp: <code>mb = data.selectOne((String)session.getAttribute("id"))</code> → <code>request.setAttribute("mb", mb)</code> → 폼(action="update.jsp")에 <code>${mb.id}</code>(readonly)·<code>${mb.pass}</code>·… 출력, <code>수정</code> 버튼, logout.jsp 링크, <code>delete.jsp?id=${mb.id}</code> 링크</li>
 <li>update.jsp: 자바빈에 파라미터 저장 → <code>updateOne(member)</code> 성공/실패 메시지 → member_info.jsp 링크</li>
 <li>delete.jsp: <code>request.getParameter("id")</code> → <code>deleteOne(id)</code> 성공 시 <code>&lt;c:redirect url="logout.jsp"&gt;</code> / 실패 시 member_info.jsp 링크</li>
 <li>logout.jsp: <code>id != null</code>이면 <code>session.invalidate()</code> → index.jsp 링크</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2677,68 +3603,75 @@ return !(res);
 <tbody>
 <tr>
 <td>DTO vs DAO</td>
-<td>MemberDTO: 테이블 구조 표현, 한 레코드(회원 한 명) 저장 (p.7)</td>
-<td>MemberDAO: DB 연결·SQL 실행 메서드 모음 (p.9)</td>
+<td>MemberDTO: 테이블 구조 표현, 한 레코드(회원 한 명) 저장 <span class="pg">p.7</span></td>
+<td>MemberDAO: DB 연결·SQL 실행 메서드 모음 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>DAO 반환값</td>
-<td>getConnection() → Connection, selectOne() → MemberDTO (p.9)</td>
-<td>나머지(insert/update/delete/isNotMember) → boolean (p.9)</td>
+<td>getConnection() → Connection, selectOne() → MemberDTO <span class="pg">p.9</span></td>
+<td>나머지(insert/update/delete/isNotMember) → boolean <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>12장 DAO vs 15강 DAO</td>
 <td>12장: selectAll() 있음</td>
-<td>15강: selectAll() 제거, isNotMember() 추가 (p.9)</td>
+<td>15강: selectAll() 제거, isNotMember() 추가 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>isNotMember 결과</td>
 <td>true = 해당 id·pass 레코드 없음(비회원) → 가입 허용 / 로그인 실패</td>
-<td>false = 회원 → 가입 거부(중복 id) / 로그인 성공 (p.11, 15, 18)</td>
+<td>false = 회원 → 가입 거부(중복 id) / 로그인 성공 <span class="pg">p.11, 15, 18</span></td>
 </tr>
 <tr>
 <td>executeQuery vs executeUpdate</td>
 <td>select 문 → ResultSet (isNotMember, selectOne)</td>
-<td>update·insert·delete → 영향 행 수 int (updateOne) (p.10~11)</td>
+<td>update·insert·delete → 영향 행 수 int (updateOne) <span class="pg">p.10~11</span></td>
 </tr>
 <tr>
 <td>session 속성 vs request 속성</td>
-<td>"id": 로그인한 회원 id, login.jsp에서 저장 (p.18)</td>
-<td>"mb": MemberDTO 객체, member_info.jsp에서 EL용으로 저장 (p.20)</td>
+<td>"id": 로그인한 회원 id, login.jsp에서 저장 <span class="pg">p.18</span></td>
+<td>"mb": MemberDTO 객체, member_info.jsp에서 EL용으로 저장 <span class="pg">p.20</span></td>
 </tr>
 <tr>
 <td>logout.jsp vs delete.jsp</td>
-<td>세션만 삭제(session.invalidate) (p.22)</td>
-<td>테이블 레코드 삭제 후 logout.jsp로 redirect하여 세션도 삭제 (p.23)</td>
+<td>세션만 삭제(session.invalidate) <span class="pg">p.22</span></td>
+<td>테이블 레코드 삭제 후 logout.jsp로 redirect하여 세션도 삭제 <span class="pg">p.23</span></td>
 </tr>
 <tr>
 <td>폼의 action</td>
 <td>index.jsp → login.jsp / register_form.jsp → register.jsp</td>
-<td>member_info.jsp → update.jsp (p.13, 14, 20)</td>
+<td>member_info.jsp → update.jsp <span class="pg">p.13, 14, 20</span></td>
 </tr>
 <tr>
 <td>성공·실패 후 링크</td>
 <td>가입 성공·로그아웃 → index.jsp</td>
-<td>가입 실패·중복 id → register_form.jsp, 수정·삭제 실패 → member_info.jsp (p.15~23)</td>
+<td>가입 실패·중복 id → register_form.jsp, 수정·삭제 실패 → member_info.jsp <span class="pg">p.15~23</span></td>
 </tr>
 <tr>
 <td>아이디 입력란</td>
-<td>가입 폼: 일반 text 입력 (p.14)</td>
-<td>회원정보 폼: <code>readonly</code> (id는 수정 불가) (p.20)</td>
+<td>가입 폼: 일반 text 입력 <span class="pg">p.14</span></td>
+<td>회원정보 폼: <code>readonly</code> (id는 수정 불가) <span class="pg">p.20</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>member2 테이블 5개 속성의 데이터 타입·길이·옵션: id VARCHAR(10) 기본키, pass VARCHAR(20) NOT NULL, email VARCHAR(50) (p.4~5)</li>
-<li>MemberDAO는 12장 DAO와 구조가 같으나 selectAll() 제거·isNotMember() 추가, getConnection()·selectOne() 외 메서드는 boolean 반환 (p.9)</li>
-<li>isNotMember()는 rs.next() 결과를 <code>!</code>로 뒤집어 반환 → 비회원이면 true; register.jsp와 login.jsp 양쪽에서 조건으로 사용 (p.11, 15, 18)</li>
-<li>로그인 성공 시 <code>session.setAttribute("id", member.getId())</code>, 로그아웃은 <code>session.invalidate()</code> (p.18, p.22)</li>
-<li>member_info.jsp는 session의 id → selectOne() → <code>request.setAttribute("mb", mb)</code> → EL <code>${mb.name}</code> 순서로 동작 (p.19~20)</li>
-<li><code>&lt;jsp:useBean&gt;</code> + <code>&lt;jsp:setProperty property="*"&gt;</code> 조합으로 폼 파라미터를 MemberDTO에 한 번에 저장 (p.15, 18, 21)</li>
-<li>delete.jsp는 <code>delete.jsp?id=${mb.id}</code>로 id를 받아 deleteOne() 후 <code>&lt;c:redirect url="logout.jsp"&gt;</code>로 세션 삭제 (p.20, p.23)</li>
-<li>각 페이지의 action 대상과 성공·실패 시 이동 링크(index / register_form / member_info) 매칭 (p.13~23)</li>
+<li>member2 테이블 5개 속성의 데이터 타입·길이·옵션: id VARCHAR(10) 기본키, pass VARCHAR(20) NOT NULL, email VARCHAR(50) <span class="pg">p.4~5</span></li>
+<li>MemberDAO는 12장 DAO와 구조가 같으나 selectAll() 제거·isNotMember() 추가, getConnection()·selectOne() 외 메서드는 boolean 반환 <span class="pg">p.9</span></li>
+<li>isNotMember()는 rs.next() 결과를 <code>!</code>로 뒤집어 반환 → 비회원이면 true; register.jsp와 login.jsp 양쪽에서 조건으로 사용 <span class="pg">p.11, 15, 18</span></li>
+<li>로그인 성공 시 <code>session.setAttribute("id", member.getId())</code>, 로그아웃은 <code>session.invalidate()</code> <span class="pg">p.18, p.22</span></li>
+<li>member_info.jsp는 session의 id → selectOne() → <code>request.setAttribute("mb", mb)</code> → EL <code>${mb.name}</code> 순서로 동작 <span class="pg">p.19~20</span></li>
+<li><code>&lt;jsp:useBean&gt;</code> + <code>&lt;jsp:setProperty property="*"&gt;</code> 조합으로 폼 파라미터를 MemberDTO에 한 번에 저장 <span class="pg">p.15, 18, 21</span></li>
+<li>delete.jsp는 <code>delete.jsp?id=${mb.id}</code>로 id를 받아 deleteOne() 후 <code>&lt;c:redirect url="logout.jsp"&gt;</code>로 세션 삭제 <span class="pg">p.20, p.23</span></li>
+<li>각 페이지의 action 대상과 성공·실패 시 이동 링크(index / register_form / member_info) 매칭 <span class="pg">p.13~23</span></li>
 </ul>
-<hr />
+
+</section>
+</section>
+</section>
+<a class="totop" href="#toc">↑ 목차</a>
 </main>
 </body>
 </html>

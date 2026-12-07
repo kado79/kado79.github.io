@@ -10,43 +10,103 @@ let u = null; try { u = JSON.parse(localStorage.getItem('knou-user')); } catch (
 if (!(u && u.id && u.name)) location.replace('../?next=' + encodeURIComponent(location.pathname));
 </script>
 <style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --code:#eef1f5; }
+:root { --bg:#f3f5f8; --card:#fff; --text:#1f2733; --muted:#677285; --line:#e1e5eb; --accent:#2b6cb0; --onacc:#fff;
+        --code:#eef1f5; --th:#eaf0f7; --zebra:#f8fafc;
+        --goal:#5b6b82; --key:#2b6cb0; --proc:#2c7a7b; --cmp:#6b46c1; --exam:#c05621; --skip:#8a95a6; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --code:#262b34; }
+  :root { --bg:#121519; --card:#1b1f26; --text:#e4e8ee; --muted:#939dad; --line:#2c323c; --accent:#6aa8ff; --onacc:#0d1b2e;
+          --code:#262c35; --th:#242b36; --zebra:#1f242b;
+          --goal:#9fb0c6; --key:#6aa8ff; --proc:#4fd1c5; --cmp:#b794f4; --exam:#f6ad55; --skip:#7c8798; }
 }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
-       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }
-main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
-nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--text); font-size:16px; line-height:1.75; word-break:keep-all;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }   /* keep-all: 한글 낱말 중간에서 줄을 바꾸지 않는다 */
+main { max-width:860px; margin:0 auto; padding:16px 14px 90px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
 nav a { font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
         color:var(--accent); background:var(--card); }
-nav a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+nav a.on { background:var(--accent); border-color:var(--accent); color:var(--onacc); }
 h1 { font-size:22px; line-height:1.4; margin:22px 0 10px; }
-h2 { font-size:19px; line-height:1.4; margin:32px 0 10px; padding-left:10px; border-left:4px solid var(--accent); }
-h3 { font-size:16px; margin:22px 0 6px; }
+h1.title { font-size:24px; margin:14px 0 4px; }
+.lead { color:var(--muted); font-size:14px; }
+.lead p { margin:0 0 4px; }
 p, li { overflow-wrap:anywhere; }
-ul, ol { padding-left:22px; }
-hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+ul, ol { padding-left:22px; margin:6px 0 10px; }
+li { margin:4px 0; }
+li::marker { color:var(--muted); }
 img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8px; background:#fff; }
-.tbl { overflow-x:auto; margin:10px 0 14px; }
-table { border-collapse:collapse; min-width:100%; font-size:14px; background:var(--card); }
-th, td { border:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
-th { background:var(--code); }
+/* 목차 */
+.toc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px 10px; margin:14px 0 6px; scroll-margin-top:10px; }
+.toc b { display:block; font-size:13px; color:var(--muted); margin:4px 0 2px; }
+.toc ol { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:0 16px; }
+.toc li { margin:0; }
+.toc a { display:flex; gap:8px; padding:4px 6px; border-radius:6px; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.5; }
+.toc a:hover { background:var(--th); }
+.toc .n { flex:none; min-width:2.6em; color:var(--accent); font-weight:700; }
+/* 큰 묶음(과목 전체 개관·강별 요약)과 강마다 카드 */
+.part > h1 { font-size:20px; margin:34px 0 0; padding-bottom:6px; border-bottom:2px solid var(--line); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 22px 8px; margin:16px 0; scroll-margin-top:10px; }
+.card > h2 { font-size:19px; line-height:1.45; margin:0 0 10px; }
+.card > h2 .no { display:inline-block; margin-right:8px; padding:1px 10px; border-radius:10px; font-size:14px; vertical-align:2px;
+                 background:var(--accent); color:var(--onacc); }
+.card > h2 small { display:block; margin-top:4px; font-size:14px; font-weight:400; color:var(--muted); }
+/* 강 안의 소단원: 학습목표·핵심 개념·공식·비교·시험 포인트를 색 이름표로 나눈다 */
+.blk { --k:var(--accent); margin:12px 0 18px; }
+.blk > h3 { display:inline-block; margin:0 0 6px; padding:2px 12px; border-radius:999px; font-size:14px; line-height:1.6;
+            color:var(--k); background:var(--th); background:color-mix(in srgb, var(--k) 13%, transparent); }
+.blk.other > h3 { display:block; padding:0 0 0 10px; border-radius:0; border-left:3px solid var(--accent); background:none; color:var(--text); font-size:16px; }
+.blk.goal { --k:var(--goal); } .blk.key { --k:var(--key); } .blk.proc { --k:var(--proc); }
+.blk.cmp { --k:var(--cmp); } .blk.skip { --k:var(--skip); opacity:.8; }
+.blk.exam { --k:var(--exam); padding:12px 16px 4px; border-radius:12px;
+            background:var(--zebra); background:color-mix(in srgb, var(--exam) 7%, var(--card));
+            border:1px solid var(--line); border-color:color-mix(in srgb, var(--exam) 35%, var(--card)); }
+.blk.key li > strong:first-child, .lbl > strong { color:var(--k); }
+.sub { margin:16px 0 4px; }
+.sub-note { display:block; font-size:14px; color:var(--muted); }
+.lbl ul { margin-top:2px; }
+.note { font-size:14px; color:var(--muted); }
+.pg { margin-left:3px; padding:0 6px; border-radius:6px; font-size:12px; font-weight:400; white-space:nowrap; vertical-align:1px;
+      color:var(--muted); background:var(--code); }
+/* 표 */
+.tbl { overflow-x:auto; margin:8px 0 16px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.6; background:var(--card); }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:break-word; }
+th + th, td + td { border-left:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:0; }
+th { background:var(--th); }
+tbody tr:nth-child(even) td { background:var(--zebra); }
+td:first-child:not(:only-child) { font-weight:600; }
 code { font-family:Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
 pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 pre code { padding:0; background:none; }
+.totop { position:fixed; right:14px; bottom:14px; padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none;
+         color:var(--onacc); background:var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.25); }
+@media (max-width:600px) {
+  main { padding:12px 10px 90px; }
+  .card { padding:14px 14px 6px; border-radius:12px; }
+  .blk.exam { padding:10px 12px 2px; }
+}
 </style>
 </head>
 <body>
 <main>
 <nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html" class=on>요약집</a></nav>
-<h1>클라우드 컴퓨팅 기말시험 대비 요약집</h1>
+<h1 class="title">클라우드 컴퓨팅 기말시험 대비 요약집</h1>
+<div class="lead">
 <p>자료: 클라우드 컴퓨팅 강의록. 쪽 번호(p.)는 각 강의록 PDF 의 쪽 번호.</p>
-<h1>과목 전체 개관</h1>
-<h2>1. 과목 전체 흐름</h2>
+</div>
+<div class="toc" id="toc"><b>과목 전체 개관</b><ol><li><a href="#s1">과목 전체 흐름</a></li><li><a href="#s2">강의별 한 줄 요약</a></li><li><a href="#s3">강을 넘나드는 헷갈리는 개념 비교</a></li><li><a href="#s4">시험 직전 암기 포인트 15</a></li></ol><b>강별 요약</b><ol><li><a href="#s5"><span class="n">01강</span>클라우드 컴퓨팅의 이해</a></li><li><a href="#s6"><span class="n">02강</span>온프레미스와 클라우드 컴퓨팅</a></li><li><a href="#s7"><span class="n">03강</span>클라우드 컴퓨팅의 도입효과</a></li><li><a href="#s8"><span class="n">04강</span>클라우드 컴퓨팅의 단점과 적용 사례</a></li><li><a href="#s9"><span class="n">05강</span>클라우드 컴퓨팅의 특징</a></li><li><a href="#s10"><span class="n">06강</span>클라우드 이용 모델</a></li><li><a href="#s11"><span class="n">07강</span>서버 가상화</a></li><li><a href="#s12"><span class="n">08강</span>네트워크 가상화</a></li><li><a href="#s13"><span class="n">09강</span>스토리지 가상화</a></li><li><a href="#s14"><span class="n">10강</span>클라우드 아키텍처 1</a></li><li><a href="#s15"><span class="n">11강</span>클라우드 아키텍처 2</a></li><li><a href="#s16"><span class="n">12강</span>클라우드 컴퓨팅의 미래</a></li><li><a href="#s17"><span class="n">13강</span>클라우드 서비스 트렌드</a></li></ol></div>
+<section class="part"><h1>과목 전체 개관</h1>
+
+
+<section class="card" id="s1"><h2>1. 과목 전체 흐름</h2>
+
 <p>클라우드 컴퓨팅은 IT 리소스를 직접 소유하지 않고 CSP(Cloud Service Provider)가 렌탈서비스 형태로 제공하는 것을 빌려 쓰는 모델이다. 과목은 이 개념과 등장 배경(1강)에서 시작한다. 이어서 온프레미스와 비교하고(2강), 장점·도입효과(3강)와 단점·적용 사례(4강)를 다룬 뒤, NIST 정의에 따른 본질적 특성 5가지(5강)와 서비스·배포 모델(6강)로 개념의 틀을 잡는다. 그다음 클라우드를 떠받치는 가상화 기술을 서버(7강)·네트워크(8강)·스토리지(9강) 순서로 배우고, 이를 엮는 클라우드 아키텍처로 리소스 풀링·로드 밸런싱·스케일링(10강), 오토 스케일링·클라우드 버스팅·무중단 재배치(11강)를 익힌다. 끝으로 엣지·포그 컴퓨팅과 SASE(12강), 글로벌·국내 CSP 동향(13강)을 보며 클라우드의 미래와 시장 흐름을 정리한다. 3강부터는 강마다 실습 단원(Azure 구독·비용 관리, 가상 머신, 데이터베이스 서버, 쇼핑몰 사이트, Blob Storage, 부하 분산 장치, 키 자격 모음, 오토 스케일링, 부하 테스트)이 이어진다.</p>
-<h2>2. 강의별 한 줄 요약</h2>
+
+</section>
+<section class="card" id="s2"><h2>2. 강의별 한 줄 요약</h2>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -123,8 +183,13 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h2>3. 강을 넘나드는 헷갈리는 개념 비교</h2>
-<h3>3-1. 특징·장점·단점·본질적 특성 묶음 (1·3·4·5강)</h3>
+
+</section>
+<section class="card" id="s3"><h2>3. 강을 넘나드는 헷갈리는 개념 비교</h2>
+
+
+<section class="blk other"><h3>3-1. 특징·장점·단점·본질적 특성 묶음 (1·3·4·5강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -156,7 +221,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-2. 서비스 모델 (2·3·6강)</h3>
+
+</section>
+<section class="blk other"><h3>3-2. 서비스 모델 (2·3·6강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -198,7 +266,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-3. 배포 모델과 클라우드 버스팅 (2·6·11강)</h3>
+
+</section>
+<section class="blk other"><h3>3-3. 배포 모델과 클라우드 버스팅 (2·6·11강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -230,7 +301,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-4. 가상화 방식 (3·7강)</h3>
+
+</section>
+<section class="blk other"><h3>3-4. 가상화 방식 (3·7강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -262,7 +336,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-5. 클러스터링과 그리드 컴퓨팅 (1·3강)</h3>
+
+</section>
+<section class="blk other"><h3>3-5. 클러스터링과 그리드 컴퓨팅 (1·3강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -284,7 +361,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-6. 스케일링 (10·11강)</h3>
+
+</section>
+<section class="blk other"><h3>3-6. 스케일링 (10·11강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -311,7 +391,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>3-7. 장애 대응 (9·11강)</h3>
+
+</section>
+<section class="blk other"><h3>3-7. 장애 대응 (9·11강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -342,7 +425,11 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h2>4. 시험 직전 암기 포인트 15</h2>
+
+</section>
+</section>
+<section class="card" id="s4"><h2>4. 시험 직전 암기 포인트 15</h2>
+
 <ol>
 <li>NIST(2011) 숫자: 본질적 특성 5, 서비스 모델 3, 배포 모델 4. 서비스 모델은 제공 리소스·기능 범위로, 배포 모델은 소유 주체·접근 범위·공유 수준으로 나눈다.</li>
 <li>프로비저닝: IT 리소스를 실시간으로 쓸 수 있는 상태로 만들거나 규격품 형태로 패키징하는 기술.</li>
@@ -360,45 +447,59 @@ pre code { padding:0; background:none; }
 <li>엣지는 데이터가 생기는 곳 가까이에서 먼저 처리하며 클라우드를 보완한다(프론트·니어·파 엔드). 포그는 Cisco가 제안한 엣지와 중앙 클라우드 사이 중간 계층이다. SASE(2019 가트너)는 CASB·SWG·ZTNA·SD-WAN·FWaaS로 구성된다.</li>
 <li>국내 민간 시장 AWS 점유율 60.2%. CSAP는 클라우드컴퓨팅법에 근거하며 상·중·하 등급제(2023년 1월)이고, 하등급은 논리적 망분리를 허용한다. N2SF는 업무정보를 기밀·민감·공개로 분류한다. 자체 실리콘은 Graviton·Trainium(AWS), TPU(Google).</li>
 </ol>
-<hr />
-<h1>강별 요약</h1>
-<h2>01강 클라우드 컴퓨팅의 이해 (개념 및 정의, 등장 배경)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="part"><h1>강별 요약</h1>
+
+
+<section class="card" id="s5"><h2><span class="no">01강</span>클라우드 컴퓨팅의 이해<small>개념 및 정의, 등장 배경</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>클라우드 컴퓨팅의 개념 및 정의</li>
 <li>클라우드 컴퓨팅의 등장 배경</li>
 <li>실습하기 (MS계정 및 Azure 스터디 구독 발급)</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>클라우드 컴퓨팅(개념)</strong>: 형태와 성질을 쉽게 바꿀 수 있고 손에 잡히지 않는 구름(cloud)과 컴퓨터의 다양한 처리 기능(computing)이 결합되어, 두 특성을 모두 제공하는 컴퓨팅 개념 (p.7)</li>
-<li><strong>클라우드 컴퓨팅(정리)</strong>: 언제 어디서나 필요한 만큼의 IT 리소스를 필요한 시간만큼 인터넷을 통해 활용하는 컴퓨팅 방식 (p.20)</li>
-<li><strong>인터넷을 통한 IT 리소스 서비스 제공</strong>: 클라우드(특성)와 컴퓨팅(H/W·S/W 리소스)이 결합된 것 (p.8)</li>
-<li><strong>확장성과 유연성</strong>: 서비스나 시간에 따라 IT 리소스를 탄력적으로 확대/축소할 수 있음 (p.7)</li>
-<li><strong>신속성과 가용성</strong>: 사용자가 요구하는 리소스의 양을 즉시 충족함. 공급 중심이 아니라 수요가 모든 것을 결정 (p.7)</li>
-<li><strong>보안성</strong>: 전문 인력과 보안 규제를 갖춘 CSP를 통해 높은 수준의 보안 서비스 제공 (p.7)</li>
-<li><strong>클라우드 측면 5특성</strong>: 즉시성(필요할 때 즉시 사용)·유연성(수요에 따라 자유롭게 조정)·확장성(손쉬운 규모 확대·축소)·가용성(언제 어디서나 접근)·보안성(전문적 보안 관리·운영) (p.8)</li>
-<li><strong>컴퓨팅 측면(IT 리소스)</strong>: H/W(서버·CPU·메모리·저장장치·네트워크 장치) + S/W(운영체제·데이터베이스·보안 솔루션·이메일 시스템·백업·복구 시스템·미들웨어·애플리케이션) (p.8)</li>
-<li><strong>클라우드 컴퓨팅의 정의(모델)</strong>: IT 리소스(IT resource)를 소유하지 않고 렌탈서비스 형태로 이용하는 모델 (p.11)</li>
-<li><strong>CSP(Cloud Service Provider)</strong>: 인터넷 상에 있는 클라우드 사업자. 컴퓨팅기술을 서비스 형태로 제공함 (p.11)</li>
-<li><strong>정보 서비스 제공 방식</strong>: 클라이언트(스마트폰·PC·태블릿)가 서비스를 요청하면 서버가 서비스로 응답함 (p.6)</li>
-<li><strong>유틸리티 컴퓨팅</strong>: 1961년 존 매카시가 제안한 개념. 클라우드 컴퓨팅의 역사적 출발점 (p.14, p.20)</li>
-<li><strong>프로비저닝(provisioning)</strong>: IT 리소스를 실시간으로 사용가능한 상태로 만드는, 또는 규격품 형태로 패키징하는 기술 (p.15)</li>
-<li><strong>서버의 유휴 리소스 활용(보급원인1)</strong>: 개별 서버의 리소스 사용률은 평균 10~15%. 남는 리소스를 여러 사용자나 다른 서비스와 공유해 사용률을 70%까지 높임 (p.16)</li>
-<li><strong>비용 절감 효과(보급원인2)</strong>: CPU·RAM·저장장치 등 H/W의 비약적 발전 + 가상화 기술·분산 처리 기술 등 S/W의 발전 + 규모의 경제 (p.17)</li>
-<li><strong>규모의 경제</strong>: 대용량 자원을 많이 보유·운용할수록 비용이 줄어듦 (p.17)</li>
-<li><strong>유연한 IT 서비스 요구(보급원인3)</strong>: 니치마켓(niche market) 같은 특화 서비스 트렌드 때문에, 새 서비스를 신속하게 개시하고 불필요한 서비스를 선제적으로 제거해야 함 (p.18)</li>
-<li><strong>「클라우드 컴퓨팅 발전 및 이용자 보호에 관한 법률」</strong>: 이 법의 제정으로 정부 주도 정책이 시행되어 보급 원인이 됨 (p.18)</li>
+<li><strong>클라우드 컴퓨팅(개념)</strong>: 형태와 성질을 쉽게 바꿀 수 있고 손에 잡히지 않는 구름(cloud)과 컴퓨터의 다양한 처리 기능(computing)이 결합되어, 두 특성을 모두 제공하는 컴퓨팅 개념 <span class="pg">p.7</span></li>
+<li><strong>클라우드 컴퓨팅(정리)</strong>: 언제 어디서나 필요한 만큼의 IT 리소스를 필요한 시간만큼 인터넷을 통해 활용하는 컴퓨팅 방식 <span class="pg">p.20</span></li>
+<li><strong>인터넷을 통한 IT 리소스 서비스 제공</strong>: 클라우드(특성)와 컴퓨팅(H/W·S/W 리소스)이 결합된 것 <span class="pg">p.8</span></li>
+<li><strong>확장성과 유연성</strong>: 서비스나 시간에 따라 IT 리소스를 탄력적으로 확대/축소할 수 있음 <span class="pg">p.7</span></li>
+<li><strong>신속성과 가용성</strong>: 사용자가 요구하는 리소스의 양을 즉시 충족함. 공급 중심이 아니라 수요가 모든 것을 결정 <span class="pg">p.7</span></li>
+<li><strong>보안성</strong>: 전문 인력과 보안 규제를 갖춘 CSP를 통해 높은 수준의 보안 서비스 제공 <span class="pg">p.7</span></li>
+<li><strong>클라우드 측면 5특성</strong>: 즉시성(필요할 때 즉시 사용)·유연성(수요에 따라 자유롭게 조정)·확장성(손쉬운 규모 확대·축소)·가용성(언제 어디서나 접근)·보안성(전문적 보안 관리·운영) <span class="pg">p.8</span></li>
+<li><strong>컴퓨팅 측면(IT 리소스)</strong>: H/W(서버·CPU·메모리·저장장치·네트워크 장치) + S/W(운영체제·데이터베이스·보안 솔루션·이메일 시스템·백업·복구 시스템·미들웨어·애플리케이션) <span class="pg">p.8</span></li>
+<li><strong>클라우드 컴퓨팅의 정의(모델)</strong>: IT 리소스(IT resource)를 소유하지 않고 렌탈서비스 형태로 이용하는 모델 <span class="pg">p.11</span></li>
+<li><strong>CSP(Cloud Service Provider)</strong>: 인터넷 상에 있는 클라우드 사업자. 컴퓨팅기술을 서비스 형태로 제공함 <span class="pg">p.11</span></li>
+<li><strong>정보 서비스 제공 방식</strong>: 클라이언트(스마트폰·PC·태블릿)가 서비스를 요청하면 서버가 서비스로 응답함 <span class="pg">p.6</span></li>
+<li><strong>유틸리티 컴퓨팅</strong>: 1961년 존 매카시가 제안한 개념. 클라우드 컴퓨팅의 역사적 출발점 <span class="pg">p.14, p.20</span></li>
+<li><strong>프로비저닝(provisioning)</strong>: IT 리소스를 실시간으로 사용가능한 상태로 만드는, 또는 규격품 형태로 패키징하는 기술 <span class="pg">p.15</span></li>
+<li><strong>서버의 유휴 리소스 활용(보급원인1)</strong>: 개별 서버의 리소스 사용률은 평균 10~15%. 남는 리소스를 여러 사용자나 다른 서비스와 공유해 사용률을 70%까지 높임 <span class="pg">p.16</span></li>
+<li><strong>비용 절감 효과(보급원인2)</strong>: CPU·RAM·저장장치 등 H/W의 비약적 발전 + 가상화 기술·분산 처리 기술 등 S/W의 발전 + 규모의 경제 <span class="pg">p.17</span></li>
+<li><strong>규모의 경제</strong>: 대용량 자원을 많이 보유·운용할수록 비용이 줄어듦 <span class="pg">p.17</span></li>
+<li><strong>유연한 IT 서비스 요구(보급원인3)</strong>: 니치마켓(niche market) 같은 특화 서비스 트렌드 때문에, 새 서비스를 신속하게 개시하고 불필요한 서비스를 선제적으로 제거해야 함 <span class="pg">p.18</span></li>
+<li><strong>「클라우드 컴퓨팅 발전 및 이용자 보호에 관한 법률」</strong>: 이 법의 제정으로 정부 주도 정책이 시행되어 보급 원인이 됨 <span class="pg">p.18</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>컴퓨팅 기술의 발전 과정 (p.13)</strong> (연도는 그림 축 기준)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>컴퓨팅 기술의 발전 과정 <span class="pg">p.13</span></strong><span class="sub-note">(연도는 그림 축 기준)</span></p>
 <ol>
 <li>메인프레임 (1980)</li>
 <li>→ PC 대중화 → 클라이언트-서버 (1990)</li>
 <li>→ 네트워크 대중화 → 그리드 컴퓨팅 (2000)</li>
 <li>→ 유틸리티 컴퓨팅 대중화 → 클라우드 컴퓨팅 (2010)</li>
 </ol>
-<p><strong>클라우드 컴퓨팅 관련 기술의 역사 (p.14)</strong></p>
+<p class="sub"><strong>클라우드 컴퓨팅 관련 기술의 역사 <span class="pg">p.14</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -437,8 +538,11 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>비교·구분 포인트</h3>
-<p><strong>주요 기관별 정의 (p.9~10)</strong> (p.9 기관명은 슬라이드에 로고로만 나옴. 설명으로 보면 가트너와 NIST)</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<p class="sub"><strong>주요 기관별 정의 <span class="pg">p.9~10</span></strong><span class="sub-note">(p.9 기관명은 슬라이드에 로고로만 나옴. 설명으로 보면 가트너와 NIST)</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -469,8 +573,8 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p>※ 받아쓴 강의록에는 '직접·공유된'으로 적혀 있지만, 법률 원문은 '집적·공유된'이다.</p>
-<p><strong>클라우드 vs 컴퓨팅 (p.8)</strong></p>
+<p class="note">※ 받아쓴 강의록에는 '직접·공유된'으로 적혀 있지만, 법률 원문은 '집적·공유된'이다.</p>
+<p class="sub"><strong>클라우드 vs 컴퓨팅 <span class="pg">p.8</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -489,7 +593,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>소규모 IDC vs 대규모 IDC (p.17)</strong>: 규모의 경제 근거</p>
+<p class="lbl"><strong>소규모 IDC vs 대규모 IDC <span class="pg">p.17</span></strong>: 규모의 경제 근거</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -516,7 +620,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>보급 원인 3가지 (p.16~18)</strong></p>
+<p class="sub"><strong>보급 원인 3가지 <span class="pg">p.16~18</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -539,7 +643,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>헷갈리는 쌍</strong></p>
+<p class="sub"><strong>헷갈리는 쌍</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -569,12 +673,15 @@ pre code { padding:0; background:none; }
 <td>클라우드에서는 수요가 모든 것을 결정</td>
 </tr>
 <tr>
-<td>신속성(p.7) vs 즉시성(p.8·20)</td>
+<td>신속성<span class="pg">p.7</span> vs 즉시성(p.8·20)</td>
 <td>같은 특성을 다르게 부른 것</td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>클라우드 컴퓨팅의 특징은 확장성·유연성, 즉시성(신속성)·가용성, 보안성이다. "공급 중심이 아닌 수요가 모든 것을 결정"</li>
 <li>프로비저닝 = IT 리소스를 실시간으로 사용가능한 상태로 만드는, 또는 규격품 형태로 패키징하는 기술</li>
@@ -585,39 +692,51 @@ pre code { padding:0; background:none; }
 <li>컴퓨팅 발전 순서: 메인프레임 → 클라이언트-서버 → 그리드 컴퓨팅 → 클라우드 컴퓨팅</li>
 <li>클라우드는 IT 리소스를 소유하지 않고, CSP(Cloud Service Provider)가 제공하는 렌탈서비스 형태로 이용하는 모델이다</li>
 </ol>
-<hr />
-<h2>02강 온프레미스와 클라우드 컴퓨팅 (온프레미스 시스템 구축 과정, 클라우드 기반 시스템 구축, 클라우드 컴퓨팅 이용 방식)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s6"><h2><span class="no">02강</span>온프레미스와 클라우드 컴퓨팅<small>온프레미스 시스템 구축 과정, 클라우드 기반 시스템 구축, 클라우드 컴퓨팅 이용 방식</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>온프레미스 시스템 구축 과정</li>
 <li>클라우드 기반 시스템 구축</li>
 <li>클라우드 컴퓨팅 이용 방식</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>온프레미스(On-Premise): 정보 서비스 제공에 필요한 데이터 센터(하드웨어 및 소프트웨어 설비)를 자체적으로 보유하고 운용하는 방식. 클라우드와 대비되는 전통적인 인프라(infrastructure) 운영 방식 (p.4)</li>
-<li>결핍: 리소스 제공량이 서비스 요구량에 미달된 상태. 서비스 품질에 직접적인 악영향을 준다 (p.10, p.11)</li>
-<li>잉여: 리소스 제공량이 서비스 요구량을 초과한 상태 (p.10)</li>
-<li>피크타임(peak time) 요구량: 요구량 곡선의 최고점. 제공량을 여기에 맞추면 나머지 시간에는 잉여량이 생긴다 (p.12)</li>
-<li>이상적 리소스 제공량: 시간에 따라 변하는 요구량 바로 위를 아주 좁은 간격으로 따라가는 제공량 (p.13)</li>
-<li>직접 비용(hard cost): 장비 구입이나 도입을 위해 실제로 지출하는 비용 (p.14)</li>
-<li>간접 비용(soft cost): 유지관리와 인력·시간 투입으로 발생하는 비용 (p.14)</li>
-<li>SLA(Service Level Agreement): CSP가 제공하는 서비스 수준을 정량화해 제시하고, 미달하면 손해 배상하도록 하는 서비스 품질 보장 계약 (p.17)</li>
-<li>작동 중지 시간: 예약 단위당 특정 월의 시간(분)에 해당하는 총 누적 사용 불가능 시간 (p.17)</li>
-<li>CapEx(Capital Expenditure, 자본 지출): 물리적인 인프라에 대한 초기 투자 비용. 일정 기간에 걸쳐 감가상각하며 비용으로 인식한다 (p.18)</li>
-<li>OpEx(Operational Expenditure, 운영 지출): 서비스·제품 사용 과정에서 정기적으로 청구되는 비용. 초기 비용 없이 이용한 만큼 또는 계약된 주기만큼 지불한다 (p.18)</li>
-<li>리프트 앤 시프트(Lift and Shift): 작은 업무부터 이전하면서 클라우드 운영 경험을 쌓고 인프라·관리 비용을 줄이기 위해 점진적으로 옮기는 전략 (p.20)</li>
-<li>IaaS: H/W 리소스를 제공 (p.22)</li>
-<li>PaaS: H/W 리소스와 OS, S/W 개발을 위한 도구까지 제공 (p.22)</li>
-<li>SaaS: H/W 리소스와 OS, S/W를 모두 제공 (p.22)</li>
-<li>퍼블릭 클라우드: 다수의 사용자가 CSP가 공급하는 서버·저장소 같은 리소스를 공유해 사용하는 모델 (p.23)</li>
-<li>프라이빗 클라우드: 단일 조직이 독점적으로 데이터 센터를 구축하고 조직 내 사용자에게만 접근을 허용하는 폐쇄적 모델 (p.24)</li>
-<li>하이브리드 클라우드: 2개 이상의 CSP의 퍼블릭 클라우드 인프라와 조직 내에 구성한 프라이빗 클라우드 인프라를 결합한 모델 (p.25)</li>
-<li>커뮤니티 클라우드: 업무와 기능이 유사한 조직들이 파트너쉽을 맺고 공동으로 접근·사용하는 모델 (p.25)</li>
-<li>멀티 클라우드: 애플리케이션 및 서비스를 분산시키기 위해 2개 이상의 CSP가 제공하는 클라우드 서비스를 동시에 활용하는 모델 (p.25)</li>
+<li>온프레미스(On-Premise): 정보 서비스 제공에 필요한 데이터 센터(하드웨어 및 소프트웨어 설비)를 자체적으로 보유하고 운용하는 방식. 클라우드와 대비되는 전통적인 인프라(infrastructure) 운영 방식 <span class="pg">p.4</span></li>
+<li>결핍: 리소스 제공량이 서비스 요구량에 미달된 상태. 서비스 품질에 직접적인 악영향을 준다 <span class="pg">p.10, p.11</span></li>
+<li>잉여: 리소스 제공량이 서비스 요구량을 초과한 상태 <span class="pg">p.10</span></li>
+<li>피크타임(peak time) 요구량: 요구량 곡선의 최고점. 제공량을 여기에 맞추면 나머지 시간에는 잉여량이 생긴다 <span class="pg">p.12</span></li>
+<li>이상적 리소스 제공량: 시간에 따라 변하는 요구량 바로 위를 아주 좁은 간격으로 따라가는 제공량 <span class="pg">p.13</span></li>
+<li>직접 비용(hard cost): 장비 구입이나 도입을 위해 실제로 지출하는 비용 <span class="pg">p.14</span></li>
+<li>간접 비용(soft cost): 유지관리와 인력·시간 투입으로 발생하는 비용 <span class="pg">p.14</span></li>
+<li>SLA(Service Level Agreement): CSP가 제공하는 서비스 수준을 정량화해 제시하고, 미달하면 손해 배상하도록 하는 서비스 품질 보장 계약 <span class="pg">p.17</span></li>
+<li>작동 중지 시간: 예약 단위당 특정 월의 시간(분)에 해당하는 총 누적 사용 불가능 시간 <span class="pg">p.17</span></li>
+<li>CapEx(Capital Expenditure, 자본 지출): 물리적인 인프라에 대한 초기 투자 비용. 일정 기간에 걸쳐 감가상각하며 비용으로 인식한다 <span class="pg">p.18</span></li>
+<li>OpEx(Operational Expenditure, 운영 지출): 서비스·제품 사용 과정에서 정기적으로 청구되는 비용. 초기 비용 없이 이용한 만큼 또는 계약된 주기만큼 지불한다 <span class="pg">p.18</span></li>
+<li>리프트 앤 시프트(Lift and Shift): 작은 업무부터 이전하면서 클라우드 운영 경험을 쌓고 인프라·관리 비용을 줄이기 위해 점진적으로 옮기는 전략 <span class="pg">p.20</span></li>
+<li>IaaS: H/W 리소스를 제공 <span class="pg">p.22</span></li>
+<li>PaaS: H/W 리소스와 OS, S/W 개발을 위한 도구까지 제공 <span class="pg">p.22</span></li>
+<li>SaaS: H/W 리소스와 OS, S/W를 모두 제공 <span class="pg">p.22</span></li>
+<li>퍼블릭 클라우드: 다수의 사용자가 CSP가 공급하는 서버·저장소 같은 리소스를 공유해 사용하는 모델 <span class="pg">p.23</span></li>
+<li>프라이빗 클라우드: 단일 조직이 독점적으로 데이터 센터를 구축하고 조직 내 사용자에게만 접근을 허용하는 폐쇄적 모델 <span class="pg">p.24</span></li>
+<li>하이브리드 클라우드: 2개 이상의 CSP의 퍼블릭 클라우드 인프라와 조직 내에 구성한 프라이빗 클라우드 인프라를 결합한 모델 <span class="pg">p.25</span></li>
+<li>커뮤니티 클라우드: 업무와 기능이 유사한 조직들이 파트너쉽을 맺고 공동으로 접근·사용하는 모델 <span class="pg">p.25</span></li>
+<li>멀티 클라우드: 애플리케이션 및 서비스를 분산시키기 위해 2개 이상의 CSP가 제공하는 클라우드 서비스를 동시에 활용하는 모델 <span class="pg">p.25</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p>1) 온프레미스 시스템 구축 단계 (p.7~8)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p>1) 온프레미스 시스템 구축 단계 <span class="pg">p.7~8</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -648,28 +767,31 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p>2) 클라우드 기반 구축 단계 (p.16, p.27)</p>
+<p>2) 클라우드 기반 구축 단계 <span class="pg">p.16, p.27</span></p>
 <ul>
 <li>요구 기능 수집 → 설계 → [조달·구축·운영을 "통합"] → 시스템 확장 → 다시 조달로 순환</li>
 <li>물리 장비의 조달·구축 기간을 단축한다</li>
 </ul>
-<p>3) 일반적인 정보 서비스 시스템 구성 (p.5~6)</p>
+<p>3) 일반적인 정보 서비스 시스템 구성 <span class="pg">p.5~6</span></p>
 <ul>
 <li>클라이언트가 "서비스 요청"을 보내면 서버가 "서비스 응답"을 돌려준다</li>
 <li>클라이언트 → 인터넷 → 외부방화벽 → HTTP·Email·DNS → 내부방화벽 → 인트라넷(DB, WAS 등)</li>
 </ul>
-<p>4) SLA 작동 시간 비율 (Azure 가상 컴퓨터, 2026/7 기준) (p.17)</p>
+<p>4) SLA 작동 시간 비율 (Azure 가상 컴퓨터, 2026/7 기준) <span class="pg">p.17</span></p>
 <ul>
 <li>작동 시간 비율(%) = (해당 기간 시간(분) − 작동 중지 시간) ÷ 해당 기간 시간(분) × 100</li>
 <li>서비스 크레딧: 99.9% 미만 → 10%, 99% 미만 → 25%, 95% 미만 → 100%</li>
 <li>계산 예: 30일(43,200분) 중 60분 중지 → 약 99.86% → 99.9% 미만·99% 이상 구간이므로 크레딧 10%</li>
 </ul>
-<p>5) 온프레미스 구축·운영 비용 항목 (p.14)</p>
+<p>5) 온프레미스 구축·운영 비용 항목 <span class="pg">p.14</span></p>
 <ul>
 <li>hard cost: 물리 공간, 물리 보안, 항온·항습·전력, 백업 및 네트워크 장치, 로드 밸런싱 및 방화벽, 하드웨어, 운영체제 및 SW</li>
 <li>soft cost: H/W &amp; S/W 유지보수, 장비 관리 인력, 직무 교육</li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <p>온프레미스 vs 클라우드</p>
 <div class="tbl"><table>
 <thead>
@@ -682,34 +804,34 @@ pre code { padding:0; background:none; }
 <tbody>
 <tr>
 <td>설비</td>
-<td>서버·스토리지·네트워크 장비를 조직의 데이터 센터에 직접 배치 (p.4)</td>
-<td>물리 장비의 조달·구축 기간 단축 (p.27)</td>
+<td>서버·스토리지·네트워크 장비를 조직의 데이터 센터에 직접 배치 <span class="pg">p.4</span></td>
+<td>물리 장비의 조달·구축 기간 단축 <span class="pg">p.27</span></td>
 </tr>
 <tr>
 <td>구축 단계</td>
-<td>5단계를 차례로 진행, 조달에만 최소 수개월 (p.7)</td>
-<td>조달·구축·운영·시스템 확장을 통합 (p.16)</td>
+<td>5단계를 차례로 진행, 조달에만 최소 수개월 <span class="pg">p.7</span></td>
+<td>조달·구축·운영·시스템 확장을 통합 <span class="pg">p.16</span></td>
 </tr>
 <tr>
 <td>비용 구조</td>
 <td>CapEx 중심</td>
-<td>OpEx 중심 (p.18)</td>
+<td>OpEx 중심 <span class="pg">p.18</span></td>
 </tr>
 <tr>
-<td>비용 빙산 (p.19)</td>
+<td>비용 빙산 <span class="pg">p.19</span></td>
 <td>보이는 비용: IDC 비용 / 숨은 비용: 커스터마이징·구축, 하드웨어, IT 인력, 유지보수, 교육(훈련)</td>
 <td>보이는 비용: 월 사용료 / 숨은 비용: 커스터마이징·구축 &amp; 교육(훈련)</td>
 </tr>
 <tr>
-<td>맞는 업무 (p.20)</td>
+<td>맞는 업무 <span class="pg">p.20</span></td>
 <td>직접 통제와 내부 운영이 필요한 업무</td>
 <td>신속한 확장과 유연한 이용이 필요한 업무</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>둘 중 하나만 고르는 관계가 아니라 상호보완적 관계다 (p.20)</li>
-<li>클라우드에서도 보안, 비용관리와 운영 자동화 책임은 계속 필요하다 (p.27)</li>
+<li>둘 중 하나만 고르는 관계가 아니라 상호보완적 관계다 <span class="pg">p.20</span></li>
+<li>클라우드에서도 보안, 비용관리와 운영 자동화 책임은 계속 필요하다 <span class="pg">p.27</span></li>
 </ul>
 <p>헷갈리는 개념 쌍</p>
 <div class="tbl"><table>
@@ -748,7 +870,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p>서비스 모델 제공 범위 (p.22)</p>
+<p>서비스 모델 제공 범위 <span class="pg">p.22</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -779,7 +901,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p>일반적인 정보 서비스 시스템의 서버별 역할 (p.6)</p>
+<p>일반적인 정보 서비스 시스템의 서버별 역할 <span class="pg">p.6</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -822,7 +944,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>온프레미스 구축 5단계 순서(요구기능 수집→설계→조달→구축→운영)와 단계별 활동: 용량 계획은 요구기능 수집, 벤더 선정은 조달(최소 수개월)</li>
 <li>결핍(제공량 &lt; 요구량)과 잉여(제공량 &gt; 요구량) 정의. 피크타임에 맞추면 잉여가 생기고, 결핍은 서비스 품질에 직접 악영향</li>
@@ -833,38 +958,50 @@ pre code { padding:0; background:none; }
 <li>서버별 역할: DNS(도메인↔IP), 메일(SMTP·POP3·IMAP), 인증(인증·인가), 네트워크 관련(Proxy·NAT)</li>
 <li>서비스 모델 IaaS·PaaS·SaaS 제공 범위, 배포 모델 구분: 하이브리드(퍼블릭+프라이빗), 멀티(2개 이상 CSP 동시 활용), 커뮤니티(유사 업무 조직의 파트너쉽)</li>
 </ul>
-<hr />
-<h2>03강 클라우드 컴퓨팅의 도입효과 (장점과 도입효과, 관련 기술, Azure 구독 및 비용 관리)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s7"><h2><span class="no">03강</span>클라우드 컴퓨팅의 도입효과<small>장점과 도입효과, 관련 기술, Azure 구독 및 비용 관리</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>클라우드 컴퓨팅의 장점과 도입효과</li>
 <li>클라우드 컴퓨팅 관련 기술</li>
 <li>[실습] Azure 구독 및 비용관리 (강의록에는 간지만 있고 실습 내용은 없음)</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>민첩성</strong>: 변화에 적응하고 진화하는 조직의 역량. 클라우드는 요구량에 맞춰 IT 리소스를 적시에 확대·축소하는 기반을 제공함 (p.4)</li>
-<li><strong>클라우드 컴퓨팅의 주요 장점</strong>: 탄력성(elasticity)·신속성(agility)·경제성(economy)·신뢰성(reliability) (p.4)</li>
-<li><strong>탄력성(elasticity)</strong>: 요구량 증가/감소에 따라 온디맨드 방식으로 리소스를 실시간·동적으로 할당함. H/W·S/W 구입·유지에 드는 초기 대규모 IT 투자비용을 절감 (p.5)</li>
-<li><strong>신속성(agility)</strong>: 포털이나 관리 도구의 설정만으로 리소스를 신속하게 구성함. 마우스 클릭 몇 번으로 즉시 시스템 구축 가능 (p.6)</li>
-<li><strong>신속성의 특징</strong>: 온프레미스와 달리 CSP와 소통하지 않아도 리소스 할당이 시스템적으로 자동화되어 있음 (p.6)</li>
-<li><strong>경제성(economy)</strong>: CSP는 IDC와 리소스를 공동 운영해 단가를 낮춤. 사용자는 H/W·S/W를 소유하지 않고 필요한 기간만 쓰고 비용을 지불 (p.7)</li>
-<li><strong>경제성(통합 관리)</strong>: S/W와 데이터를 클라우드에서 통합 관리해 S/W 업데이트·유지보수 비용을 절감 (p.7)</li>
-<li><strong>신뢰성(reliability, 장점)</strong>: 탄력적인 리소스 제공으로 요구량 급증에 따른 서비스 중단 위험을 낮춤 (p.8)</li>
-<li><strong>가용성</strong>: 리소스에 중단 없이 안정적으로 접근할 수 있는 정도. 높을수록 장치에 오랜 시간 접근 가능 (p.8)</li>
-<li><strong>신뢰성(정의)</strong>: 장애 발생 가능성이 낮고, 장애가 나면 신속하게 복구되는 정도 (p.8)</li>
-<li><strong>이중화 구조</strong>: 클라우드는 재해에 강한 데이터 센터와 이중화 구조로 높은 가용성과 신뢰성을 지원 (p.8)</li>
-<li><strong>중소기업 관점 도입효과</strong>: 비용 절감, 인력문제 해소 (제약 요인은 투자 여력과 전문 운영 인력의 부족) (p.9)</li>
-<li><strong>대기업 관점 도입효과</strong>: 지역 분산, 업무 복잡성 해소 (부담 요인은 글로벌 확장, 복잡한 운영, 지역별 분산 시스템) (p.10)</li>
-<li><strong>클러스터링 기술</strong>: 고속 네트워크로 동기화되어 단일 시스템처럼 동작하는 독립적인 리소스 그룹. 이중화·장애복구(fault-tolerant) 기능 내장 (p.12)</li>
-<li><strong>그리드 컴퓨팅(grid computing) 기술</strong>: 컴퓨팅 리소스를 플랫폼의 논리적 리소스 풀로 등록하고, 풀의 리소스가 함께 고성능 컴퓨팅 환경을 제공하는 기술 (p.13)</li>
-<li><strong>그리드 컴퓨팅의 기여</strong>: 네트워크 접근·리소스 풀링·확장성·탄력성 측면에서 클라우드 컴퓨팅 발전에 기여 (p.13)</li>
-<li><strong>가상화 기술</strong>: 물리적 컴퓨터 위에 가상 인스턴스(또는 가상 머신)를 만드는 기술. 사용자마다 실제와 같은 논리적 CPU·메모리·저장장치를 할당 (p.14)</li>
-<li><strong>가상화 방식의 종류</strong>: 호스트 가상화, 하이퍼바이저 가상화, 컨테이너 가상화 (p.15)</li>
-<li><strong>서버리스 컴퓨팅 기술</strong>: 서버를 생성·구성·유지관리하지 않고도 애플리케이션 코드를 실행할 수 있는 환경 (p.16)</li>
+<li><strong>민첩성</strong>: 변화에 적응하고 진화하는 조직의 역량. 클라우드는 요구량에 맞춰 IT 리소스를 적시에 확대·축소하는 기반을 제공함 <span class="pg">p.4</span></li>
+<li><strong>클라우드 컴퓨팅의 주요 장점</strong>: 탄력성(elasticity)·신속성(agility)·경제성(economy)·신뢰성(reliability) <span class="pg">p.4</span></li>
+<li><strong>탄력성(elasticity)</strong>: 요구량 증가/감소에 따라 온디맨드 방식으로 리소스를 실시간·동적으로 할당함. H/W·S/W 구입·유지에 드는 초기 대규모 IT 투자비용을 절감 <span class="pg">p.5</span></li>
+<li><strong>신속성(agility)</strong>: 포털이나 관리 도구의 설정만으로 리소스를 신속하게 구성함. 마우스 클릭 몇 번으로 즉시 시스템 구축 가능 <span class="pg">p.6</span></li>
+<li><strong>신속성의 특징</strong>: 온프레미스와 달리 CSP와 소통하지 않아도 리소스 할당이 시스템적으로 자동화되어 있음 <span class="pg">p.6</span></li>
+<li><strong>경제성(economy)</strong>: CSP는 IDC와 리소스를 공동 운영해 단가를 낮춤. 사용자는 H/W·S/W를 소유하지 않고 필요한 기간만 쓰고 비용을 지불 <span class="pg">p.7</span></li>
+<li><strong>경제성(통합 관리)</strong>: S/W와 데이터를 클라우드에서 통합 관리해 S/W 업데이트·유지보수 비용을 절감 <span class="pg">p.7</span></li>
+<li><strong>신뢰성(reliability, 장점)</strong>: 탄력적인 리소스 제공으로 요구량 급증에 따른 서비스 중단 위험을 낮춤 <span class="pg">p.8</span></li>
+<li><strong>가용성</strong>: 리소스에 중단 없이 안정적으로 접근할 수 있는 정도. 높을수록 장치에 오랜 시간 접근 가능 <span class="pg">p.8</span></li>
+<li><strong>신뢰성(정의)</strong>: 장애 발생 가능성이 낮고, 장애가 나면 신속하게 복구되는 정도 <span class="pg">p.8</span></li>
+<li><strong>이중화 구조</strong>: 클라우드는 재해에 강한 데이터 센터와 이중화 구조로 높은 가용성과 신뢰성을 지원 <span class="pg">p.8</span></li>
+<li><strong>중소기업 관점 도입효과</strong>: 비용 절감, 인력문제 해소 (제약 요인은 투자 여력과 전문 운영 인력의 부족) <span class="pg">p.9</span></li>
+<li><strong>대기업 관점 도입효과</strong>: 지역 분산, 업무 복잡성 해소 (부담 요인은 글로벌 확장, 복잡한 운영, 지역별 분산 시스템) <span class="pg">p.10</span></li>
+<li><strong>클러스터링 기술</strong>: 고속 네트워크로 동기화되어 단일 시스템처럼 동작하는 독립적인 리소스 그룹. 이중화·장애복구(fault-tolerant) 기능 내장 <span class="pg">p.12</span></li>
+<li><strong>그리드 컴퓨팅(grid computing) 기술</strong>: 컴퓨팅 리소스를 플랫폼의 논리적 리소스 풀로 등록하고, 풀의 리소스가 함께 고성능 컴퓨팅 환경을 제공하는 기술 <span class="pg">p.13</span></li>
+<li><strong>그리드 컴퓨팅의 기여</strong>: 네트워크 접근·리소스 풀링·확장성·탄력성 측면에서 클라우드 컴퓨팅 발전에 기여 <span class="pg">p.13</span></li>
+<li><strong>가상화 기술</strong>: 물리적 컴퓨터 위에 가상 인스턴스(또는 가상 머신)를 만드는 기술. 사용자마다 실제와 같은 논리적 CPU·메모리·저장장치를 할당 <span class="pg">p.14</span></li>
+<li><strong>가상화 방식의 종류</strong>: 호스트 가상화, 하이퍼바이저 가상화, 컨테이너 가상화 <span class="pg">p.15</span></li>
+<li><strong>서버리스 컴퓨팅 기술</strong>: 서버를 생성·구성·유지관리하지 않고도 애플리케이션 코드를 실행할 수 있는 환경 <span class="pg">p.16</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>가상화 방식별 계층 구조 (아래 → 위)</strong> (p.15)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>가상화 방식별 계층 구조 (아래 → 위)</strong> <span class="pg">p.15</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -887,7 +1024,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>서버리스 컴퓨팅 동작 순서</strong> (p.16, p.18)</p>
+<p><strong>서버리스 컴퓨팅 동작 순서</strong> <span class="pg">p.16, p.18</span></p>
 <ol>
 <li>애플리케이션을 이벤트로 실행되는 함수 단위로 나눔</li>
 <li>요청이나 이벤트가 생길 때만 풀에서 서버(실행 자원)를 할당</li>
@@ -895,7 +1032,10 @@ pre code { padding:0; background:none; }
 <li>요청이 없으면 서버를 반환하고 유휴 상태로 돌아감</li>
 <li>실행 시간에 따라 과금</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -937,7 +1077,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>클라우드 4대 장점: 탄력성(elasticity)·신속성(agility)·경제성(economy)·신뢰성(reliability). 한글과 영문 짝짓기</li>
 <li>탄력성: 요구량에 따라 온디맨드로 실시간·동적 할당하고 초기 대규모 IT 투자비용을 절감</li>
@@ -948,46 +1091,58 @@ pre code { padding:0; background:none; }
 <li>서버리스: 이벤트로 실행되는 함수 단위. 요청이 있을 때만 서버를 할당하고 실행 시간에 따라 과금</li>
 <li>신속성의 특징: 온프레미스와 달리 CSP와 소통 없이 리소스 할당이 자동화됨</li>
 </ul>
-<hr />
-<h2>04강 클라우드 컴퓨팅의 단점과 적용 사례 (단점과 도입 고려사항, 적용 사례, 가상 머신 생성 및 관리)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s8"><h2><span class="no">04강</span>클라우드 컴퓨팅의 단점과 적용 사례<small>단점과 도입 고려사항, 적용 사례, 가상 머신 생성 및 관리</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>클라우드 컴퓨팅의 단점과 도입 고려사항</li>
 <li>클라우드 컴퓨팅의 적용 사례</li>
 <li>[실습] 가상 머신 생성 및 관리</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>클라우드의 적합성: 온프레미스보다 안전하고 경제적일 수 있지만 모든 시스템에서 항상 우수하다고 단정할 수 없음. 데이터 특성·업무 중요도·운영 방식에 따라 다름 (p.4)</li>
-<li>도입 전 검토 항목: 보안·책임·이식성·비용·규제를 종합적으로 검토 (p.4)</li>
-<li>단점을 보는 관점: 도입을 포기할 이유가 아니라 사전에 관리해야 할 제약과 위험 (p.4)</li>
-<li>CSP의 보안 역량: 전문 보안 인력과 체계화된 운영 절차를 갖추고, 규제와 대규모 보안 투자로 높은 보안 역량을 제공 (p.5)</li>
-<li>공유 책임: 데이터 보안 책임을 CSP와 공유함. CSP와 이용자가 역할과 책임을 나누는 구조 (p.5, p.16)</li>
-<li>보안 취약점(vulnerability) 증가: 기업 데이터가 클라우드 리소스에 저장·처리되면서 취약점이 늘어남 (p.5)</li>
-<li>네트워크 공격 위험: CSP와 사용자를 잇는 네트워크의 단절, 통신 도청, 중간자 공격, 스푸핑 (p.5)</li>
-<li>신뢰경계 확대: 원격 이용과 멀티테넌시 때문에 신뢰경계와 보안 고려 범위가 넓어짐 (p.16)</li>
-<li>책임소재의 불분명: 데이터 처리·저장 위치를 알기 어렵고, 물리 리소스 관리·제어 권한이 제한되어 장애 원인 규명과 직접 복구가 불가능 (p.6)</li>
-<li>지연시간·대역폭 제약: 지리적 거리가 멀고 전달 단계가 늘어나서 생김 (p.6)</li>
-<li>SLA: 대응 절차와 책임 분장을 계약·운영체계에 반영해야 함 (p.6)</li>
-<li>제한된 이식성: 산업 표준이 제한적이거나 국제 표준이 없음. CSP마다 서비스 구성·관리 방식·API·네트워크·보안 모델·데이터 형식이 다름 (p.7)</li>
-<li>벤더 락인(lock-in): 특정 CSP의 독자 서비스에 최적화할수록 종속성이 커짐. 다른 CSP로 옮기려면 데이터와 애플리케이션을 재설계해야 함 (p.7)</li>
-<li>이식성·종료 전략: 도입 단계부터 이식성·종료 전략과 대체 서비스 가능성을 검토 (p.7)</li>
-<li>과도한 비용 지출: 사용량 기반 OpEx로 절감할 수 있지만, 장기간 일정한 고부하로 운영하면 온프레미스가 더 경제적 (p.8)</li>
-<li>총소유비용(TCO): 월 이용요금이 아니라 이전·수정·운영 비용을 포함한 TCO로 비교 (p.8, p.16)</li>
-<li>규제 준수 관점의 재설계: 인프라만 옮기는 것이 아니라 시스템을 다시 설계하는 일. 개인정보·신용정보·고유식별정보 처리 여부를 미리 검토 (p.9)</li>
-<li>「클라우드컴퓨팅법」: 클라우드 활용 촉진과 이용자 보호의 법적 기반 (p.9)</li>
-<li>N2SF(국정원): 업무정보를 기밀·민감·공개로 나누고 보안통제를 차등 적용 (p.9)</li>
-<li>넷플릭스의 IaaS 선택: 자체 스트리밍 기술을 클라우드에서 돌리려고 일정 수준의 제어 권한이 있는 IaaS를 선택 (p.12)</li>
+<li>클라우드의 적합성: 온프레미스보다 안전하고 경제적일 수 있지만 모든 시스템에서 항상 우수하다고 단정할 수 없음. 데이터 특성·업무 중요도·운영 방식에 따라 다름 <span class="pg">p.4</span></li>
+<li>도입 전 검토 항목: 보안·책임·이식성·비용·규제를 종합적으로 검토 <span class="pg">p.4</span></li>
+<li>단점을 보는 관점: 도입을 포기할 이유가 아니라 사전에 관리해야 할 제약과 위험 <span class="pg">p.4</span></li>
+<li>CSP의 보안 역량: 전문 보안 인력과 체계화된 운영 절차를 갖추고, 규제와 대규모 보안 투자로 높은 보안 역량을 제공 <span class="pg">p.5</span></li>
+<li>공유 책임: 데이터 보안 책임을 CSP와 공유함. CSP와 이용자가 역할과 책임을 나누는 구조 <span class="pg">p.5, p.16</span></li>
+<li>보안 취약점(vulnerability) 증가: 기업 데이터가 클라우드 리소스에 저장·처리되면서 취약점이 늘어남 <span class="pg">p.5</span></li>
+<li>네트워크 공격 위험: CSP와 사용자를 잇는 네트워크의 단절, 통신 도청, 중간자 공격, 스푸핑 <span class="pg">p.5</span></li>
+<li>신뢰경계 확대: 원격 이용과 멀티테넌시 때문에 신뢰경계와 보안 고려 범위가 넓어짐 <span class="pg">p.16</span></li>
+<li>책임소재의 불분명: 데이터 처리·저장 위치를 알기 어렵고, 물리 리소스 관리·제어 권한이 제한되어 장애 원인 규명과 직접 복구가 불가능 <span class="pg">p.6</span></li>
+<li>지연시간·대역폭 제약: 지리적 거리가 멀고 전달 단계가 늘어나서 생김 <span class="pg">p.6</span></li>
+<li>SLA: 대응 절차와 책임 분장을 계약·운영체계에 반영해야 함 <span class="pg">p.6</span></li>
+<li>제한된 이식성: 산업 표준이 제한적이거나 국제 표준이 없음. CSP마다 서비스 구성·관리 방식·API·네트워크·보안 모델·데이터 형식이 다름 <span class="pg">p.7</span></li>
+<li>벤더 락인(lock-in): 특정 CSP의 독자 서비스에 최적화할수록 종속성이 커짐. 다른 CSP로 옮기려면 데이터와 애플리케이션을 재설계해야 함 <span class="pg">p.7</span></li>
+<li>이식성·종료 전략: 도입 단계부터 이식성·종료 전략과 대체 서비스 가능성을 검토 <span class="pg">p.7</span></li>
+<li>과도한 비용 지출: 사용량 기반 OpEx로 절감할 수 있지만, 장기간 일정한 고부하로 운영하면 온프레미스가 더 경제적 <span class="pg">p.8</span></li>
+<li>총소유비용(TCO): 월 이용요금이 아니라 이전·수정·운영 비용을 포함한 TCO로 비교 <span class="pg">p.8, p.16</span></li>
+<li>규제 준수 관점의 재설계: 인프라만 옮기는 것이 아니라 시스템을 다시 설계하는 일. 개인정보·신용정보·고유식별정보 처리 여부를 미리 검토 <span class="pg">p.9</span></li>
+<li>「클라우드컴퓨팅법」: 클라우드 활용 촉진과 이용자 보호의 법적 기반 <span class="pg">p.9</span></li>
+<li>N2SF(국정원): 업무정보를 기밀·민감·공개로 나누고 보안통제를 차등 적용 <span class="pg">p.9</span></li>
+<li>넷플릭스의 IaaS 선택: 자체 스트리밍 기술을 클라우드에서 돌리려고 일정 수준의 제어 권한이 있는 IaaS를 선택 <span class="pg">p.12</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
 <p>수식과 코드는 해당 없음. 동작 순서만 정리함.</p>
-<p><strong>규제 대응 순서 (p.9)</strong></p>
+<p class="sub"><strong>규제 대응 순서 <span class="pg">p.9</span></strong></p>
 <ol>
 <li>업무 중요도와 데이터 민감도로 적용 가능 범위 결정</li>
 <li>개인정보·신용정보·고유식별정보 처리 여부 사전 검토</li>
 <li>산업 규제와 조직의 보안정책을 충족하는 배포 모델 선택</li>
 </ol>
-<p><strong>넷플릭스 클라우드 전환 연혁 (p.12, p.14)</strong></p>
+<p class="sub"><strong>넷플릭스 클라우드 전환 연혁 <span class="pg">p.12, p.14</span></strong></p>
 <ol>
 <li>DB 오류로 서비스가 장시간 중단됨 → 2008년 클라우드로 마이그레이션 시작</li>
 <li>이후 가용성·신뢰성 문제를 겪음</li>
@@ -996,101 +1151,48 @@ pre code { padding:0; background:none; }
 </ol>
 <p><strong>넷플릭스 시스템 구조 (4단계 흐름, p.13)</strong>
 CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3, Transcoding on EC2) → DISTRIBUTION(Adaptive Streaming, Netflix Open Connect, Global CDN Partners) → PLAYBACK(200개 이상의 기기)</p>
-<h3>비교·구분 포인트</h3>
-<p><strong>클라우드의 단점 5가지와 대응 (p.5~9)</strong>
-| 단점 | 핵심 내용 | 대응 |
-|---|---|---|
-| 확장된 보안 위협과 공유 책임 | 취약점 증가, 단절·도청·중간자 공격·스푸핑 | 공유 책임 구조 이해 |
-| 책임소재의 불분명 | 위치 파악 어려움, 제어 권한 제한, 직접 복구 불가 | SLA, 대응 절차·책임 분장을 계약에 반영 |
-| 제한된 이식성과 벤더 락인 | 표준 부재, CSP별 API·데이터 형식이 다름 | 도입 단계부터 이식성·종료 전략, 대체 서비스 검토 |
-| 과도한 비용 지출 | 장기 고부하 운영, 마이그레이션·시스템 수정 비용 | TCO 기준으로 비교 |
-| 규제와 법적 이슈 | 개인정보·신용정보·고유식별정보 | 규제 준수 관점에서 재설계, 맞는 배포 모델 선택 |</p>
-<p><strong>헷갈리기 쉬운 쌍</strong>
-| 구분 | A | B |
-|---|---|---|
-| 비용 유리 (p.8) | 클라우드: 사용량 기반 OpEx로 절감 | 온프레미스: 장기간 일정한 고부하 운영 시 |
-| 비용 비교 기준 (p.8) | 월 이용요금 (X) | 총소유비용 TCO (O) |
-| 보안 (p.5) | CSP 강점: 전문 인력, 대규모 보안 투자 | 단점: 취약점 증가, 네트워크 공격 위험 |
-| 전환 형태 (p.16) | 전면 이전 | 단계적 이전 (예: Siemens) |</p>
-<p><strong>규제 정리 (p.9)</strong>
-| 규제 | 내용 |
-|---|---|
-| 「클라우드컴퓨팅법」 | 클라우드 활용 촉진 + 이용자 보호의 법적 기반 |
-| 「전자금융감독규정」 | 금융권에서 개정. 업무 중요도에 따라 클라우드 이용 차등 적용 |
-| 망분리 규제 | 연구·개발 분야 중심으로 단계적 완화 |
-| N2SF(국정원) | 기밀·민감·공개 3분류, 보안통제 차등 적용 |</p>
-<p><strong>클라우드 전환 사례 (p.11)</strong>
-| 산업 | 기업(연도) | CSP | 특징 |
-|---|---|---|---|
-| 금융 | Capital One(2020) | AWS | 자체 운영 IDC 8개 폐쇄 |
-| 소비재 | Unilever(2023) | Azure | 18개월간 대규모 이전, 클라우드 전용 기업으로 전환 발표 |
-| 제조 | Siemens Digital Industries(미공개) | AWS | 노후 온프레미스 SAP 11개 시스템, 약 30개월간 단계적 이전 |
-| 항공 | Lufthansa Technik(2021) | GCP | 프라이빗 클라우드 기반 항공 정비 분석 플랫폼을 무중단 전환 |</p>
-<h3>시험 포인트</h3>
-<ul>
-<li>클라우드 단점 5가지: 확장된 보안 위협과 공유 책임 / 책임소재의 불분명 / 제한된 이식성과 벤더 락인 / 과도한 비용 지출 / 규제와 법적 이슈</li>
-<li>단점은 도입을 포기할 이유가 아니라 사전에 관리해야 할 제약과 위험이다</li>
-<li>장기간 일정한 고부하로 운영하면 온프레미스가 경제적. 비용은 월 이용요금이 아니라 TCO로 비교</li>
-<li>벤더 락인 원인: 표준 부재, CSP별 서비스·API·데이터 형식 차이. 독자 서비스에 최적화할수록 종속성이 커짐</li>
-<li>네트워크 공격 유형: 단절, 통신 도청, 중간자 공격, 스푸핑</li>
-<li>N2SF는 기밀·민감·공개로 분류해 차등 통제. 「전자금융감독규정」은 업무 중요도에 따라 차등 적용</li>
-<li>넷플릭스: 2008년 DB 오류 뒤 마이그레이션 시작, 2015년 전면 전환. 제어 권한이 필요해 IaaS 선택(S3 저장, EC2 트랜스코딩)</li>
-<li>사례와 CSP 연결: Capital One–AWS, Unilever–Azure, Siemens–AWS(SAP 단계적 이전), Lufthansa Technik–GCP</li>
-</ul>
-<hr />
-<h2>05강 클라우드 컴퓨팅의 특징 (본질적 특성, 데이터베이스 서버 생성)</h2>
-<h3>학습목표</h3>
-<ol>
-<li>클라우드 컴퓨팅의 본질적 특성</li>
-<li>[실습] 데이터베이스 서버 생성</li>
-</ol>
-<h3>핵심 개념</h3>
-<ul>
-<li><strong>NIST 클라우드 컴퓨팅 정의</strong>: NIST(미국국립표준기술연구소)가 2011년 「The NIST Definition of Cloud Computing」으로 대표적인 정의 제시. 5가지 본질적 특성, 3가지 서비스 모델, 4가지 배포 모델 (p.4)</li>
-<li><strong>클라우드 컴퓨팅</strong>: 네트워크·서버·저장장치·애플리케이션 등 공유된 리소스 풀에 필요할 때 접근하는 모델. 다섯 가지 주요 특성을 가짐 (p.13)</li>
-<li><strong>온디맨드 셀프서비스(On-Demand Self-Service)</strong>: 사용자가 필요한 리소스를 필요한 시점에 직접 요청. CSP 담당자와 복잡한 협의·의사소통 없이 이용 (p.5)</li>
-<li><strong>클라우드 관리 포털</strong>: 리소스를 신속하게 생성·구성하는 곳. 요청한 리소스를 즉시 할당받아 시스템 구축에 활용 (p.5)</li>
-<li><strong>광범위 네트워크 액세스</strong>: 클라우드 리소스를 네트워크로 원격 이용. 표준화된 네트워크 접근 방식, 클라이언트-서버 구조 기반 (p.6)</li>
-<li><strong>다양한 기기 접근</strong>: 기종·운영체제와 관계없이 웹 인터페이스 등으로 모바일·태블릿·노트북·PC에서 접근 (p.7)</li>
-<li><strong>팻 클라이언트</strong>: 자체 정보처리 기능이 풍부한 단말 (p.7)</li>
-<li><strong>씬 클라이언트</strong>: 서버의 처리 기능에 크게 의존하는 단말 (p.7)</li>
-<li><strong>리소스 풀링</strong>: 멀티테넌트 모델 기반. CPU·메모리·스토리지·네트워크 대역폭 등 추상화된 리소스를 공유 리소스 풀에서 통합 관리 (p.8~9)</li>
-<li><strong>멀티테넌트(Multi-Tenant) 모델</strong>: 하나의 서비스와 물리 인프라를 여러 테넌트가 공동 이용. 리소스는 공유하되 각 사용 영역은 논리적으로 분리 (p.8)</li>
-<li><strong>테넌트</strong>: 공통된 접근 권한을 공유하는 사용자 그룹 (p.8)</li>
-<li><strong>동적 할당·반환</strong>: 리소스는 특정 사용자가 계속 소유·점유할 수 없음. 요청에 따라 동적으로 할당하고, 사용이 끝나면 풀로 반환 (p.9)</li>
-<li><strong>위치 독립성</strong>: 사용자는 리소스의 물리적 위치와 규모를 알 필요 없이 추상화된 리소스를 서비스 형태로 이용 (p.9)</li>
-<li><strong>활용률 향상</strong>: 통합 리소스로 적은 인프라로 더 많은 작업 처리. 유휴 리소스를 다른 사용자·서비스에 재할당 (p.9)</li>
-<li><strong>신속한 탄력성</strong>: 요구량에 따라 리소스를 자동으로 확장하거나 축소. 몇 분 이내 작업으로 필요한 규모 조정 (p.10)</li>
-<li><strong>탄력성의 두 측면</strong>: 추가로 사용한 리소스 비용만 부담. 가용 리소스와 요금 양쪽에서 탄력성 확보 (p.10)</li>
-<li><strong>서비스 사용량 측정</strong>: 스토리지·CPU·네트워크 대역폭 등의 사용량을 미터링하고, 사용량을 기반으로 서비스 비용 산정 (p.11)</li>
-<li><strong>측정의 효과</strong>: 측정 결과를 모니터링·제어하고 사용자에게 보고. CSP와 사용자에게 리소스 사용 현황 투명성 제공, 정확한 측정으로 신뢰 형성 (p.11)</li>
-</ul>
-<h3>공식·절차·코드</h3>
-<p><strong>NIST 정의 숫자 구조 (p.4)</strong>: 본질적 특성 5 · 서비스 모델 3 · 배포 모델 4</p>
-<p><strong>5가지 본질적 특성 (p.5~11, p.13)</strong></p>
-<ol>
-<li>온디맨드 셀프서비스</li>
-<li>광범위 네트워크 액세스</li>
-<li>리소스 풀링</li>
-<li>신속한 탄력성</li>
-<li>서비스 사용량 측정</li>
-</ol>
-<p><strong>온디맨드 셀프서비스 리소스 조달 순서 (p.5)</strong></p>
-<ol>
-<li>사용자가 클라우드 관리 포털에서 필요한 리소스를 직접 요청 (CSP 담당자와 협의 없음)</li>
-<li>리소스 신속 생성·구성</li>
-<li>즉시 할당받아 시스템 구축에 활용</li>
-</ol>
-<p><strong>리소스 풀링 동작 순서 (p.9)</strong></p>
-<ol>
-<li>추상화된 리소스를 공유 리소스 풀에서 통합 관리</li>
-<li>사용자 요청에 따라 필요한 리소스를 동적으로 할당</li>
-<li>사용이 끝난 리소스는 다시 풀로 반환</li>
-<li>유휴 리소스를 다른 사용자·서비스에 재할당해 활용률 향상</li>
-</ol>
-<p><strong>서비스 사용량 측정 흐름 (p.11)</strong>: 사용량 미터링 → 사용량 기반 비용 산정 → 모니터링·제어·사용자에게 보고</p>
-<p>※ [실습] 데이터베이스 서버 생성은 강의록에 제목만 있고 절차는 없음 (p.12)</p>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<p class="sub"><strong>클라우드의 단점 5가지와 대응 <span class="pg">p.5~9</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>단점</th>
+<th>핵심 내용</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>확장된 보안 위협과 공유 책임</td>
+<td>취약점 증가, 단절·도청·중간자 공격·스푸핑</td>
+<td>공유 책임 구조 이해</td>
+</tr>
+<tr>
+<td>책임소재의 불분명</td>
+<td>위치 파악 어려움, 제어 권한 제한, 직접 복구 불가</td>
+<td>SLA, 대응 절차·책임 분장을 계약에 반영</td>
+</tr>
+<tr>
+<td>제한된 이식성과 벤더 락인</td>
+<td>표준 부재, CSP별 API·데이터 형식이 다름</td>
+<td>도입 단계부터 이식성·종료 전략, 대체 서비스 검토</td>
+</tr>
+<tr>
+<td>과도한 비용 지출</td>
+<td>장기 고부하 운영, 마이그레이션·시스템 수정 비용</td>
+<td>TCO 기준으로 비교</td>
+</tr>
+<tr>
+<td>규제와 법적 이슈</td>
+<td>개인정보·신용정보·고유식별정보</td>
+<td>규제 준수 관점에서 재설계, 맞는 배포 모델 선택</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>헷갈리기 쉬운 쌍</strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1101,46 +1203,250 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </thead>
 <tbody>
 <tr>
-<td>팻 클라이언트 vs 씬 클라이언트 (p.7)</td>
+<td>비용 유리 <span class="pg">p.8</span></td>
+<td>클라우드: 사용량 기반 OpEx로 절감</td>
+<td>온프레미스: 장기간 일정한 고부하 운영 시</td>
+</tr>
+<tr>
+<td>비용 비교 기준 <span class="pg">p.8</span></td>
+<td>월 이용요금 (X)</td>
+<td>총소유비용 TCO (O)</td>
+</tr>
+<tr>
+<td>보안 <span class="pg">p.5</span></td>
+<td>CSP 강점: 전문 인력, 대규모 보안 투자</td>
+<td>단점: 취약점 증가, 네트워크 공격 위험</td>
+</tr>
+<tr>
+<td>전환 형태 <span class="pg">p.16</span></td>
+<td>전면 이전</td>
+<td>단계적 이전 (예: Siemens)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>규제 정리 <span class="pg">p.9</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>규제</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>「클라우드컴퓨팅법」</td>
+<td>클라우드 활용 촉진 + 이용자 보호의 법적 기반</td>
+</tr>
+<tr>
+<td>「전자금융감독규정」</td>
+<td>금융권에서 개정. 업무 중요도에 따라 클라우드 이용 차등 적용</td>
+</tr>
+<tr>
+<td>망분리 규제</td>
+<td>연구·개발 분야 중심으로 단계적 완화</td>
+</tr>
+<tr>
+<td>N2SF(국정원)</td>
+<td>기밀·민감·공개 3분류, 보안통제 차등 적용</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>클라우드 전환 사례 <span class="pg">p.11</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>산업</th>
+<th>기업(연도)</th>
+<th>CSP</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>금융</td>
+<td>Capital One(2020)</td>
+<td>AWS</td>
+<td>자체 운영 IDC 8개 폐쇄</td>
+</tr>
+<tr>
+<td>소비재</td>
+<td>Unilever(2023)</td>
+<td>Azure</td>
+<td>18개월간 대규모 이전, 클라우드 전용 기업으로 전환 발표</td>
+</tr>
+<tr>
+<td>제조</td>
+<td>Siemens Digital Industries(미공개)</td>
+<td>AWS</td>
+<td>노후 온프레미스 SAP 11개 시스템, 약 30개월간 단계적 이전</td>
+</tr>
+<tr>
+<td>항공</td>
+<td>Lufthansa Technik(2021)</td>
+<td>GCP</td>
+<td>프라이빗 클라우드 기반 항공 정비 분석 플랫폼을 무중단 전환</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
+<ul>
+<li>클라우드 단점 5가지: 확장된 보안 위협과 공유 책임 / 책임소재의 불분명 / 제한된 이식성과 벤더 락인 / 과도한 비용 지출 / 규제와 법적 이슈</li>
+<li>단점은 도입을 포기할 이유가 아니라 사전에 관리해야 할 제약과 위험이다</li>
+<li>장기간 일정한 고부하로 운영하면 온프레미스가 경제적. 비용은 월 이용요금이 아니라 TCO로 비교</li>
+<li>벤더 락인 원인: 표준 부재, CSP별 서비스·API·데이터 형식 차이. 독자 서비스에 최적화할수록 종속성이 커짐</li>
+<li>네트워크 공격 유형: 단절, 통신 도청, 중간자 공격, 스푸핑</li>
+<li>N2SF는 기밀·민감·공개로 분류해 차등 통제. 「전자금융감독규정」은 업무 중요도에 따라 차등 적용</li>
+<li>넷플릭스: 2008년 DB 오류 뒤 마이그레이션 시작, 2015년 전면 전환. 제어 권한이 필요해 IaaS 선택(S3 저장, EC2 트랜스코딩)</li>
+<li>사례와 CSP 연결: Capital One–AWS, Unilever–Azure, Siemens–AWS(SAP 단계적 이전), Lufthansa Technik–GCP</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s9"><h2><span class="no">05강</span>클라우드 컴퓨팅의 특징<small>본질적 특성, 데이터베이스 서버 생성</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
+<ol>
+<li>클라우드 컴퓨팅의 본질적 특성</li>
+<li>[실습] 데이터베이스 서버 생성</li>
+</ol>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
+<ul>
+<li><strong>NIST 클라우드 컴퓨팅 정의</strong>: NIST(미국국립표준기술연구소)가 2011년 「The NIST Definition of Cloud Computing」으로 대표적인 정의 제시. 5가지 본질적 특성, 3가지 서비스 모델, 4가지 배포 모델 <span class="pg">p.4</span></li>
+<li><strong>클라우드 컴퓨팅</strong>: 네트워크·서버·저장장치·애플리케이션 등 공유된 리소스 풀에 필요할 때 접근하는 모델. 다섯 가지 주요 특성을 가짐 <span class="pg">p.13</span></li>
+<li><strong>온디맨드 셀프서비스(On-Demand Self-Service)</strong>: 사용자가 필요한 리소스를 필요한 시점에 직접 요청. CSP 담당자와 복잡한 협의·의사소통 없이 이용 <span class="pg">p.5</span></li>
+<li><strong>클라우드 관리 포털</strong>: 리소스를 신속하게 생성·구성하는 곳. 요청한 리소스를 즉시 할당받아 시스템 구축에 활용 <span class="pg">p.5</span></li>
+<li><strong>광범위 네트워크 액세스</strong>: 클라우드 리소스를 네트워크로 원격 이용. 표준화된 네트워크 접근 방식, 클라이언트-서버 구조 기반 <span class="pg">p.6</span></li>
+<li><strong>다양한 기기 접근</strong>: 기종·운영체제와 관계없이 웹 인터페이스 등으로 모바일·태블릿·노트북·PC에서 접근 <span class="pg">p.7</span></li>
+<li><strong>팻 클라이언트</strong>: 자체 정보처리 기능이 풍부한 단말 <span class="pg">p.7</span></li>
+<li><strong>씬 클라이언트</strong>: 서버의 처리 기능에 크게 의존하는 단말 <span class="pg">p.7</span></li>
+<li><strong>리소스 풀링</strong>: 멀티테넌트 모델 기반. CPU·메모리·스토리지·네트워크 대역폭 등 추상화된 리소스를 공유 리소스 풀에서 통합 관리 <span class="pg">p.8~9</span></li>
+<li><strong>멀티테넌트(Multi-Tenant) 모델</strong>: 하나의 서비스와 물리 인프라를 여러 테넌트가 공동 이용. 리소스는 공유하되 각 사용 영역은 논리적으로 분리 <span class="pg">p.8</span></li>
+<li><strong>테넌트</strong>: 공통된 접근 권한을 공유하는 사용자 그룹 <span class="pg">p.8</span></li>
+<li><strong>동적 할당·반환</strong>: 리소스는 특정 사용자가 계속 소유·점유할 수 없음. 요청에 따라 동적으로 할당하고, 사용이 끝나면 풀로 반환 <span class="pg">p.9</span></li>
+<li><strong>위치 독립성</strong>: 사용자는 리소스의 물리적 위치와 규모를 알 필요 없이 추상화된 리소스를 서비스 형태로 이용 <span class="pg">p.9</span></li>
+<li><strong>활용률 향상</strong>: 통합 리소스로 적은 인프라로 더 많은 작업 처리. 유휴 리소스를 다른 사용자·서비스에 재할당 <span class="pg">p.9</span></li>
+<li><strong>신속한 탄력성</strong>: 요구량에 따라 리소스를 자동으로 확장하거나 축소. 몇 분 이내 작업으로 필요한 규모 조정 <span class="pg">p.10</span></li>
+<li><strong>탄력성의 두 측면</strong>: 추가로 사용한 리소스 비용만 부담. 가용 리소스와 요금 양쪽에서 탄력성 확보 <span class="pg">p.10</span></li>
+<li><strong>서비스 사용량 측정</strong>: 스토리지·CPU·네트워크 대역폭 등의 사용량을 미터링하고, 사용량을 기반으로 서비스 비용 산정 <span class="pg">p.11</span></li>
+<li><strong>측정의 효과</strong>: 측정 결과를 모니터링·제어하고 사용자에게 보고. CSP와 사용자에게 리소스 사용 현황 투명성 제공, 정확한 측정으로 신뢰 형성 <span class="pg">p.11</span></li>
+</ul>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="lbl"><strong>NIST 정의 숫자 구조 <span class="pg">p.4</span></strong>: 본질적 특성 5 · 서비스 모델 3 · 배포 모델 4</p>
+<p class="sub"><strong>5가지 본질적 특성 <span class="pg">p.5~11, p.13</span></strong></p>
+<ol>
+<li>온디맨드 셀프서비스</li>
+<li>광범위 네트워크 액세스</li>
+<li>리소스 풀링</li>
+<li>신속한 탄력성</li>
+<li>서비스 사용량 측정</li>
+</ol>
+<p class="sub"><strong>온디맨드 셀프서비스 리소스 조달 순서 <span class="pg">p.5</span></strong></p>
+<ol>
+<li>사용자가 클라우드 관리 포털에서 필요한 리소스를 직접 요청 (CSP 담당자와 협의 없음)</li>
+<li>리소스 신속 생성·구성</li>
+<li>즉시 할당받아 시스템 구축에 활용</li>
+</ol>
+<p class="sub"><strong>리소스 풀링 동작 순서 <span class="pg">p.9</span></strong></p>
+<ol>
+<li>추상화된 리소스를 공유 리소스 풀에서 통합 관리</li>
+<li>사용자 요청에 따라 필요한 리소스를 동적으로 할당</li>
+<li>사용이 끝난 리소스는 다시 풀로 반환</li>
+<li>유휴 리소스를 다른 사용자·서비스에 재할당해 활용률 향상</li>
+</ol>
+<p class="lbl"><strong>서비스 사용량 측정 흐름 <span class="pg">p.11</span></strong>: 사용량 미터링 → 사용량 기반 비용 산정 → 모니터링·제어·사용자에게 보고</p>
+<p class="note">※ [실습] 데이터베이스 서버 생성은 강의록에 제목만 있고 절차는 없음 <span class="pg">p.12</span></p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>팻 클라이언트 vs 씬 클라이언트 <span class="pg">p.7</span></td>
 <td>자체 정보처리 기능이 풍부한 단말</td>
 <td>서버의 처리 기능에 크게 의존하는 단말</td>
 </tr>
 <tr>
-<td>온프레미스 vs 클라우드: 리소스 조달 (p.5)</td>
+<td>온프레미스 vs 클라우드: 리소스 조달 <span class="pg">p.5</span></td>
 <td>장비를 직접 조달</td>
 <td>관리 포털에서 직접 요청하고 즉시 할당</td>
 </tr>
 <tr>
-<td>온프레미스 vs 클라우드: 증설 (p.10)</td>
+<td>온프레미스 vs 클라우드: 증설 <span class="pg">p.10</span></td>
 <td>장비 조달·설치 필요, 수요가 줄면 잉여 리소스 발생</td>
 <td>몇 분 이내 규모 조정, 추가 사용분만 비용 부담</td>
 </tr>
 <tr>
-<td>멀티테넌트: 공유 vs 분리 (p.8)</td>
+<td>멀티테넌트: 공유 vs 분리 <span class="pg">p.8</span></td>
 <td>서비스·물리 인프라는 여러 테넌트가 공유</td>
 <td>각 테넌트의 사용 영역은 논리적으로 분리</td>
 </tr>
 <tr>
-<td>온디맨드 셀프서비스 vs 신속한 탄력성 (p.5, p.10)</td>
+<td>온디맨드 셀프서비스 vs 신속한 탄력성 <span class="pg">p.5, p.10</span></td>
 <td>사용자가 필요한 시점에 직접 요청해 확보</td>
 <td>요구량 변화에 따라 자동으로 확장·축소</td>
 </tr>
 <tr>
-<td>리소스 풀링 vs 서비스 사용량 측정 (p.9, p.11)</td>
+<td>리소스 풀링 vs 서비스 사용량 측정 <span class="pg">p.9, p.11</span></td>
 <td>공유 풀에서 동적 할당·회수 (활용률)</td>
 <td>사용량 미터링·보고 (사용량 기반 과금·투명성)</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>특성별 키워드 (p.13 정리하기)</strong>
-| 특성 | 키워드 |
-|---|---|
-| 온디맨드 셀프서비스 | 서비스 제공자의 직접 개입 없이 리소스 자동 확보 |
-| 광범위 네트워크 액세스 | 다양한 단말, 표준화된 네트워크 방식 |
-| 리소스 풀링 | 공유 풀의 물리·가상 리소스를 동적 할당하고 사용 후 회수 |
-| 신속한 탄력성 | 요구량 변화에 따라 신속하게 확장·축소 |
-| 서비스 사용량 측정 | 측정·제어·보고, 투명한 관리, 사용량 기반 과금 |</p>
-<h3>시험 포인트</h3>
+<p class="sub"><strong>특성별 키워드 (p.13 정리하기)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>특성</th>
+<th>키워드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>온디맨드 셀프서비스</td>
+<td>서비스 제공자의 직접 개입 없이 리소스 자동 확보</td>
+</tr>
+<tr>
+<td>광범위 네트워크 액세스</td>
+<td>다양한 단말, 표준화된 네트워크 방식</td>
+</tr>
+<tr>
+<td>리소스 풀링</td>
+<td>공유 풀의 물리·가상 리소스를 동적 할당하고 사용 후 회수</td>
+</tr>
+<tr>
+<td>신속한 탄력성</td>
+<td>요구량 변화에 따라 신속하게 확장·축소</td>
+</tr>
+<tr>
+<td>서비스 사용량 측정</td>
+<td>측정·제어·보고, 투명한 관리, 사용량 기반 과금</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>NIST(2011) 정의의 숫자: 본질적 특성 5, 서비스 모델 3, 배포 모델 4</li>
 <li>5가지 본질적 특성의 이름, 그리고 특성과 설명 문장 짝짓기 (p.13 정리하기 문장)</li>
@@ -1150,42 +1456,54 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>신속한 탄력성: 자동 확장·축소, 추가 사용분만 비용 부담, 가용 리소스와 요금 양쪽의 탄력성 (온프레미스는 잉여 리소스 문제)</li>
 <li>서비스 사용량 측정: 미터링, 사용량 기반 비용 산정, 모니터링·제어·보고로 투명성과 신뢰 확보</li>
 </ol>
-<hr />
-<h2>06강 클라우드 이용 모델 (서비스 모델, 배포 모델, 데이터베이스 서버 관리)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s10"><h2><span class="no">06강</span>클라우드 이용 모델<small>서비스 모델, 배포 모델, 데이터베이스 서버 관리</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>클라우드 서비스 모델</li>
 <li>클라우드 배포 모델</li>
 <li>[실습] 데이터베이스 서버 관리</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>클라우드 서비스 모델</strong>: 사용자가 제공받는 리소스와 기능의 범위에 따른 구분. 이 범위에 따라 관리 책임과 제어 권한이 정해짐. NIST 분류 (p.4)</li>
-<li><strong>소프트웨어 실행 스택</strong>: Hardware(CPU·Memory·Storage·Network) → Operating System → Library/Runtime → Framework → Software(Application) (p.5)</li>
-<li><strong>SaaS</strong>: 완성된 애플리케이션을 네트워크로 제공. 설치·환경 설정 없이 웹 브라우저로 접근하며 세부 구성·인프라 제어는 제한됨 (p.7)</li>
-<li><strong>SaaS의 CSP 담당 업무</strong>: 서버 증설, 운영체제 패치, 데이터베이스 유지보수, 보안 업데이트 (p.7)</li>
-<li><strong>SaaS 유형</strong>: ERP(전사 업무 데이터 통합 관리), CRM(고객 정보·영업·마케팅·지원 통합 관리), SCM(수요예측~조달·생산·물류·유통까지 공급망 최적화) (p.7)</li>
-<li><strong>PaaS</strong>: 애플리케이션 개발·배포·실행에 필요한 플랫폼(OS·런타임·미들웨어·라이브러리·개발도구)을 제공. 사용자는 직접 개발한 애플리케이션과 데이터를 관리 (p.9)</li>
-<li><strong>관리형 데이터베이스</strong>: 데이터베이스 기능을 관리형 플랫폼으로 제공하고 CSP가 공통 DB 운영을 담당함. PaaS의 주요 사례 (p.10)</li>
-<li><strong>IaaS</strong>: 사용자가 요구한 리소스를 가상화해 제공. 사용자가 가상 서버 사양·저장용량·네트워크 구성을 고르고, CSP는 물리 인프라와 가상화 계층을 관리 (p.11)</li>
-<li><strong>IaaS의 특징</strong>: 기본 서비스 모델 중 사용자 제어권이 가장 넓음. 특정 OS·네트워크 구조·레거시 시스템 운영에 적합하지만 보안 패치·백업·장애 대응 역량이 필요 (p.11)</li>
-<li><strong>FaaS(Function as a Service)</strong>: 특정 이벤트나 요청이 생기면 등록된 개별 함수(이벤트 처리 코드)를 실행. 리소스 할당·회수는 CSP가 자동으로 하며, 요청이 없으면 리소스를 상시 점유하지 않음. 서버리스 컴퓨팅 기술의 기반 (p.12)</li>
-<li><strong>주요 FaaS</strong>: AWS 람다(Lambda), MS Azure 함수 앱(Functions), Google 클라우드 펑션(Cloud Functions) (p.13)</li>
-<li><strong>CaaS(Container as a Service)</strong>: 컨테이너화된 애플리케이션의 배포·관리·확장 환경을 제공. 컨테이너 실행 기반과 오케스트레이션 기능을 서비스로 이용 (p.14)</li>
-<li><strong>컨테이너</strong>: 애플리케이션과 그 구동에 필요한 리소스(라이브러리, 바이너리 등)를 묶은 패키지. 개발 환경과 운영 환경의 차이로 생기는 오류에 대응함 (p.14)</li>
-<li><strong>대표 CaaS</strong>: MS Azure의 AKS(Azure Kubernetes Service), AWS의 ECS(Elastic Container Service) (p.14)</li>
-<li><strong>복합 클라우드 서비스 모델</strong>: 여러 기본 서비스 모델과 기술을 결합해 하나의 서비스로 제공. 사용자는 기반 기술을 따로 의식하지 않고 통합 기능을 이용 (p.16)</li>
-<li><strong>VDI(Virtual Desktop Infrastructure)</strong>: 데스크톱 OS·애플리케이션·데이터를 중앙 서버에서 실행·관리하며 원격으로 제공. 일관된 업무 환경과 중앙 보안 관리를 지원 (p.16)</li>
-<li><strong>CDN(Contents Delivery Network)</strong>: 콘텐츠를 지리적으로 분산된 서버에 두고 사용자와 가까운 지점에서 전송. 전송 지연과 원본 서버 부하를 줄임 (p.16)</li>
-<li><strong>클라우드 배포 모델</strong>: 리소스의 소유 주체, 서비스 접근 범위, 리소스 공유 수준에 따른 구분. NIST 분류 (p.18)</li>
-<li><strong>프라이빗 클라우드(Private Cloud)</strong>: 단일 기업·조직 전용 클라우드. 조직 내부나 외부 전문 사업자 시설에 구축할 수 있고, 온프레미스에 자동화·리소스 풀링·셀프서비스를 적용함 (p.19)</li>
-<li><strong>퍼블릭 클라우드</strong>: CSP가 인프라를 소유·운영하며 다수 사용자에게 제공. 규모의 경제로 비용 효율을 얻으며, 데이터 민감도와 규제·보안 요구는 반드시 검토해야 함 (p.19)</li>
-<li><strong>하이브리드 클라우드</strong>: 퍼블릭과 프라이빗 클라우드 또는 온프레미스를 결합. 확장성이 중요한 업무는 퍼블릭에, 강한 통제가 필요한 업무는 프라이빗에 배치 (p.20)</li>
-<li><strong>멀티클라우드</strong>: 둘 이상의 CSP가 제공하는 퍼블릭 클라우드를 이용. 특정 CSP 종속을 완화하고 서비스 선택 범위를 넓히지만 통합 관리가 복잡해짐 (p.21)</li>
-<li><strong>커뮤니티 클라우드</strong>: 공통 정책·보안·규제·업무 목적을 공유하는 여러 조직만 공동으로 이용 (p.22)</li>
+<li><strong>클라우드 서비스 모델</strong>: 사용자가 제공받는 리소스와 기능의 범위에 따른 구분. 이 범위에 따라 관리 책임과 제어 권한이 정해짐. NIST 분류 <span class="pg">p.4</span></li>
+<li><strong>소프트웨어 실행 스택</strong>: Hardware(CPU·Memory·Storage·Network) → Operating System → Library/Runtime → Framework → Software(Application) <span class="pg">p.5</span></li>
+<li><strong>SaaS</strong>: 완성된 애플리케이션을 네트워크로 제공. 설치·환경 설정 없이 웹 브라우저로 접근하며 세부 구성·인프라 제어는 제한됨 <span class="pg">p.7</span></li>
+<li><strong>SaaS의 CSP 담당 업무</strong>: 서버 증설, 운영체제 패치, 데이터베이스 유지보수, 보안 업데이트 <span class="pg">p.7</span></li>
+<li><strong>SaaS 유형</strong>: ERP(전사 업무 데이터 통합 관리), CRM(고객 정보·영업·마케팅·지원 통합 관리), SCM(수요예측~조달·생산·물류·유통까지 공급망 최적화) <span class="pg">p.7</span></li>
+<li><strong>PaaS</strong>: 애플리케이션 개발·배포·실행에 필요한 플랫폼(OS·런타임·미들웨어·라이브러리·개발도구)을 제공. 사용자는 직접 개발한 애플리케이션과 데이터를 관리 <span class="pg">p.9</span></li>
+<li><strong>관리형 데이터베이스</strong>: 데이터베이스 기능을 관리형 플랫폼으로 제공하고 CSP가 공통 DB 운영을 담당함. PaaS의 주요 사례 <span class="pg">p.10</span></li>
+<li><strong>IaaS</strong>: 사용자가 요구한 리소스를 가상화해 제공. 사용자가 가상 서버 사양·저장용량·네트워크 구성을 고르고, CSP는 물리 인프라와 가상화 계층을 관리 <span class="pg">p.11</span></li>
+<li><strong>IaaS의 특징</strong>: 기본 서비스 모델 중 사용자 제어권이 가장 넓음. 특정 OS·네트워크 구조·레거시 시스템 운영에 적합하지만 보안 패치·백업·장애 대응 역량이 필요 <span class="pg">p.11</span></li>
+<li><strong>FaaS(Function as a Service)</strong>: 특정 이벤트나 요청이 생기면 등록된 개별 함수(이벤트 처리 코드)를 실행. 리소스 할당·회수는 CSP가 자동으로 하며, 요청이 없으면 리소스를 상시 점유하지 않음. 서버리스 컴퓨팅 기술의 기반 <span class="pg">p.12</span></li>
+<li><strong>주요 FaaS</strong>: AWS 람다(Lambda), MS Azure 함수 앱(Functions), Google 클라우드 펑션(Cloud Functions) <span class="pg">p.13</span></li>
+<li><strong>CaaS(Container as a Service)</strong>: 컨테이너화된 애플리케이션의 배포·관리·확장 환경을 제공. 컨테이너 실행 기반과 오케스트레이션 기능을 서비스로 이용 <span class="pg">p.14</span></li>
+<li><strong>컨테이너</strong>: 애플리케이션과 그 구동에 필요한 리소스(라이브러리, 바이너리 등)를 묶은 패키지. 개발 환경과 운영 환경의 차이로 생기는 오류에 대응함 <span class="pg">p.14</span></li>
+<li><strong>대표 CaaS</strong>: MS Azure의 AKS(Azure Kubernetes Service), AWS의 ECS(Elastic Container Service) <span class="pg">p.14</span></li>
+<li><strong>복합 클라우드 서비스 모델</strong>: 여러 기본 서비스 모델과 기술을 결합해 하나의 서비스로 제공. 사용자는 기반 기술을 따로 의식하지 않고 통합 기능을 이용 <span class="pg">p.16</span></li>
+<li><strong>VDI(Virtual Desktop Infrastructure)</strong>: 데스크톱 OS·애플리케이션·데이터를 중앙 서버에서 실행·관리하며 원격으로 제공. 일관된 업무 환경과 중앙 보안 관리를 지원 <span class="pg">p.16</span></li>
+<li><strong>CDN(Contents Delivery Network)</strong>: 콘텐츠를 지리적으로 분산된 서버에 두고 사용자와 가까운 지점에서 전송. 전송 지연과 원본 서버 부하를 줄임 <span class="pg">p.16</span></li>
+<li><strong>클라우드 배포 모델</strong>: 리소스의 소유 주체, 서비스 접근 범위, 리소스 공유 수준에 따른 구분. NIST 분류 <span class="pg">p.18</span></li>
+<li><strong>프라이빗 클라우드(Private Cloud)</strong>: 단일 기업·조직 전용 클라우드. 조직 내부나 외부 전문 사업자 시설에 구축할 수 있고, 온프레미스에 자동화·리소스 풀링·셀프서비스를 적용함 <span class="pg">p.19</span></li>
+<li><strong>퍼블릭 클라우드</strong>: CSP가 인프라를 소유·운영하며 다수 사용자에게 제공. 규모의 경제로 비용 효율을 얻으며, 데이터 민감도와 규제·보안 요구는 반드시 검토해야 함 <span class="pg">p.19</span></li>
+<li><strong>하이브리드 클라우드</strong>: 퍼블릭과 프라이빗 클라우드 또는 온프레미스를 결합. 확장성이 중요한 업무는 퍼블릭에, 강한 통제가 필요한 업무는 프라이빗에 배치 <span class="pg">p.20</span></li>
+<li><strong>멀티클라우드</strong>: 둘 이상의 CSP가 제공하는 퍼블릭 클라우드를 이용. 특정 CSP 종속을 완화하고 서비스 선택 범위를 넓히지만 통합 관리가 복잡해짐 <span class="pg">p.21</span></li>
+<li><strong>커뮤니티 클라우드</strong>: 공통 정책·보안·규제·업무 목적을 공유하는 여러 조직만 공동으로 이용 <span class="pg">p.22</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>① 서비스 모델별 관리 영역 (p.6)</strong> — 계층은 위에서부터 애플리케이션 / 데이터 / 런타임 / 미들웨어 / OS / 가상화 / 서버 / 스토리지 / 네트워킹</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>① 서비스 모델별 관리 영역 <span class="pg">p.6</span></strong> — 계층은 위에서부터 애플리케이션 / 데이터 / 런타임 / 미들웨어 / OS / 가상화 / 서버 / 스토리지 / 네트워킹</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1222,13 +1540,16 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tr>
 </tbody>
 </table></div>
-<p><strong>② 실행 구조 비교 (p.15)</strong> — 아래에서 위로</p>
+<p><strong>② 실행 구조 비교 <span class="pg">p.15</span></strong> — 아래에서 위로</p>
 <ul>
 <li>가상 머신(IaaS): 실제 하드웨어 → 호스트 OS → 하이퍼바이저 컨트롤러 → [가상 하드웨어 → 게스트 OS → 앱]</li>
 <li>컨테이너(CaaS): 실제 하드웨어 → 호스트 OS → 하이퍼바이저 컨트롤러 → [BINS/LIBS → 앱] (게스트 OS 없음)</li>
 <li>서버리스(FaaS): 실제 하드웨어 → 호스트 OS → 서버리스 런타임 → 함수 여러 개</li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1353,7 +1674,10 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>서비스 모델은 "제공받는 리소스·기능 범위"로, 배포 모델은 "소유 주체·접근 범위·공유 수준"으로 나눔 (모두 NIST 분류)</li>
 <li>사용자 제어권 크기는 IaaS &gt; PaaS &gt; SaaS. IaaS가 기본 모델 중 가장 넓음</li>
@@ -1364,59 +1688,74 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>하이브리드(퍼블릭 + 프라이빗/온프레미스)와 멀티(둘 이상 CSP의 퍼블릭, 종속 완화·관리 복잡성 증가)를 구분</li>
 <li>커뮤니티 클라우드는 공통 정책·보안·규제·업무 목적을 공유하는 여러 조직만 공동 이용</li>
 </ul>
-<hr />
-<h2>07강 서버 가상화 (가상화 기술의 이해, 서버 가상화 기술, 쇼핑몰 사이트 생성)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s11"><h2><span class="no">07강</span>서버 가상화<small>가상화 기술의 이해, 서버 가상화 기술, 쇼핑몰 사이트 생성</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>가상화 기술의 이해</li>
 <li>서버 가상화 기술</li>
 <li>[실습] 쇼핑몰 사이트 생성</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>가상화</strong>: 물리적 리소스를 논리적 리소스로 바꾸는 기술. 하나를 여러 개로 <strong>분할</strong>하거나 여러 개를 하나의 논리적 풀로 <strong>통합</strong>한다. 클라우드의 탄력성과 멀티테넌시를 가능하게 한다 (p.5)</li>
-<li><strong>에뮬레이션</strong>: 다른 하드웨어 구조를 소프트웨어로 모방하는 것. 가상화와는 구분한다 (p.5)</li>
-<li><strong>가상화 계층(가상화 소프트웨어)</strong>: 물리 리소스를 추상화하고 배분하는 플랫폼. CPU·메모리·스토리지·네트워크를 정책에 따라 할당하고, 각 VM의 하드웨어 접근을 중재한다 (p.6)</li>
-<li><strong>가상 머신(VM, Virtual Machine)</strong>: 독립된 컴퓨터처럼 동작하는 논리적 실행 환경. 물리 서버 하나에서 서로 다른 OS를 실행할 수 있다 (p.6)</li>
-<li><strong>VM 구조</strong>: VM마다 독립된 소프트웨어 실행 스택을 가진다. 하이퍼바이저가 하드웨어 접근을 중재하고, VM은 실제 하드웨어를 직접 소유하지 않는다 (p.7)</li>
-<li><strong>파티셔닝</strong>: 물리 장비 하나를 여러 실행 환경으로 나누고 리소스를 분배한다 (p.8)</li>
-<li><strong>캡슐화</strong>: H/W 제어에 필요한 복잡한 기능을 감춘다. VM·컨테이너를 이미지·설정 정보로 관리해 복제·배포·백업·복구를 지원한다 (p.8)</li>
-<li><strong>격리</strong>: 한 실행 환경의 장애·보안 문제가 다른 환경으로 번지지 않게 분리한다 (p.8)</li>
-<li><strong>H/W 독립화</strong>: 특정 물리 서버에 묶이지 않고 다른 서버로 옮기거나 리소스 배치를 조정한다 (p.8)</li>
-<li><strong>서버 가상화</strong>: 1960년대부터 연구됐다. 물리 서버의 리소스를 여러 독립된 실행 환경으로 구성하며, 신속한 프로비저닝과 탄력적 확장의 기반 기술이다 (p.10)</li>
-<li><strong>호스트 가상화 방식</strong>: H/W 위의 호스트 OS에 가상화 S/W를 설치하고, 그 위에서 게스트 OS를 구동한다 (p.11)</li>
-<li><strong>호스트 OS / 게스트 OS</strong>: 호스트 OS는 실제 하드웨어를 직접 관리하고, 게스트 OS는 VM에 소프트웨어 실행 환경을 제공한다 (p.11)</li>
-<li><strong>하이퍼바이저 가상화 방식</strong>: 호스트 OS 없이 H/W 위에 하이퍼바이저를 설치해 물리 리소스를 직접 관리한다. IDC와 클라우드 인프라에 적합하다 (p.13)</li>
-<li><strong>전가상화(full-virtualization)</strong>: H/W 전체를 가상화해 게스트 OS를 수정하지 않고 실행한다. Intel VT-x·AMD-V를 활용하며, 병목현상으로 성능이 떨어진다 (p.14)</li>
-<li><strong>반가상화(para-virtualization)</strong>: 게스트 OS나 장치 드라이버가 하이퍼바이저와 협력하고, <strong>하이퍼콜</strong>로 하드웨어 제어 요청을 직접 전달한다 (p.15)</li>
-<li><strong>컨테이너</strong>: 애플리케이션 동작에 필요한 라이브러리와 종속 리소스를 하나의 패키지로 묶은, 호스트 OS 위의 논리적 구역. OS 수준에서 가상화한다 (p.16)</li>
-<li><strong>도커(Docker)</strong>: 이미지 빌드·배포·실행·네트워크·스토리지와 관리 도구를 갖춘 대표 오픈소스 컨테이너 엔진. 리눅스 컨테이너 기반이며 이미지 생성·배포에 특화돼 있다 (p.17)</li>
-<li><strong>Kubernetes</strong>: 컨테이너화된 애플리케이션의 배포·확장·관리를 자동화하는 오픈소스 컨테이너 오케스트레이션 플랫폼 (p.18)</li>
-<li><strong>dockershim</strong>: kubelet과 도커 사이에 추가된 전용 연결 계층 (p.18)</li>
-<li><strong>CRI / OCI</strong>: CRI는 Kubernetes와 컨테이너 런타임 사이의 표준 인터페이스이고, OCI는 이미지 형식과 컨테이너 실행 방식의 표준이다 (p.19)</li>
+<li><strong>가상화</strong>: 물리적 리소스를 논리적 리소스로 바꾸는 기술. 하나를 여러 개로 <strong>분할</strong>하거나 여러 개를 하나의 논리적 풀로 <strong>통합</strong>한다. 클라우드의 탄력성과 멀티테넌시를 가능하게 한다 <span class="pg">p.5</span></li>
+<li><strong>에뮬레이션</strong>: 다른 하드웨어 구조를 소프트웨어로 모방하는 것. 가상화와는 구분한다 <span class="pg">p.5</span></li>
+<li><strong>가상화 계층(가상화 소프트웨어)</strong>: 물리 리소스를 추상화하고 배분하는 플랫폼. CPU·메모리·스토리지·네트워크를 정책에 따라 할당하고, 각 VM의 하드웨어 접근을 중재한다 <span class="pg">p.6</span></li>
+<li><strong>가상 머신(VM, Virtual Machine)</strong>: 독립된 컴퓨터처럼 동작하는 논리적 실행 환경. 물리 서버 하나에서 서로 다른 OS를 실행할 수 있다 <span class="pg">p.6</span></li>
+<li><strong>VM 구조</strong>: VM마다 독립된 소프트웨어 실행 스택을 가진다. 하이퍼바이저가 하드웨어 접근을 중재하고, VM은 실제 하드웨어를 직접 소유하지 않는다 <span class="pg">p.7</span></li>
+<li><strong>파티셔닝</strong>: 물리 장비 하나를 여러 실행 환경으로 나누고 리소스를 분배한다 <span class="pg">p.8</span></li>
+<li><strong>캡슐화</strong>: H/W 제어에 필요한 복잡한 기능을 감춘다. VM·컨테이너를 이미지·설정 정보로 관리해 복제·배포·백업·복구를 지원한다 <span class="pg">p.8</span></li>
+<li><strong>격리</strong>: 한 실행 환경의 장애·보안 문제가 다른 환경으로 번지지 않게 분리한다 <span class="pg">p.8</span></li>
+<li><strong>H/W 독립화</strong>: 특정 물리 서버에 묶이지 않고 다른 서버로 옮기거나 리소스 배치를 조정한다 <span class="pg">p.8</span></li>
+<li><strong>서버 가상화</strong>: 1960년대부터 연구됐다. 물리 서버의 리소스를 여러 독립된 실행 환경으로 구성하며, 신속한 프로비저닝과 탄력적 확장의 기반 기술이다 <span class="pg">p.10</span></li>
+<li><strong>호스트 가상화 방식</strong>: H/W 위의 호스트 OS에 가상화 S/W를 설치하고, 그 위에서 게스트 OS를 구동한다 <span class="pg">p.11</span></li>
+<li><strong>호스트 OS / 게스트 OS</strong>: 호스트 OS는 실제 하드웨어를 직접 관리하고, 게스트 OS는 VM에 소프트웨어 실행 환경을 제공한다 <span class="pg">p.11</span></li>
+<li><strong>하이퍼바이저 가상화 방식</strong>: 호스트 OS 없이 H/W 위에 하이퍼바이저를 설치해 물리 리소스를 직접 관리한다. IDC와 클라우드 인프라에 적합하다 <span class="pg">p.13</span></li>
+<li><strong>전가상화(full-virtualization)</strong>: H/W 전체를 가상화해 게스트 OS를 수정하지 않고 실행한다. Intel VT-x·AMD-V를 활용하며, 병목현상으로 성능이 떨어진다 <span class="pg">p.14</span></li>
+<li><strong>반가상화(para-virtualization)</strong>: 게스트 OS나 장치 드라이버가 하이퍼바이저와 협력하고, <strong>하이퍼콜</strong>로 하드웨어 제어 요청을 직접 전달한다 <span class="pg">p.15</span></li>
+<li><strong>컨테이너</strong>: 애플리케이션 동작에 필요한 라이브러리와 종속 리소스를 하나의 패키지로 묶은, 호스트 OS 위의 논리적 구역. OS 수준에서 가상화한다 <span class="pg">p.16</span></li>
+<li><strong>도커(Docker)</strong>: 이미지 빌드·배포·실행·네트워크·스토리지와 관리 도구를 갖춘 대표 오픈소스 컨테이너 엔진. 리눅스 컨테이너 기반이며 이미지 생성·배포에 특화돼 있다 <span class="pg">p.17</span></li>
+<li><strong>Kubernetes</strong>: 컨테이너화된 애플리케이션의 배포·확장·관리를 자동화하는 오픈소스 컨테이너 오케스트레이션 플랫폼 <span class="pg">p.18</span></li>
+<li><strong>dockershim</strong>: kubelet과 도커 사이에 추가된 전용 연결 계층 <span class="pg">p.18</span></li>
+<li><strong>CRI / OCI</strong>: CRI는 Kubernetes와 컨테이너 런타임 사이의 표준 인터페이스이고, OCI는 이미지 형식과 컨테이너 실행 방식의 표준이다 <span class="pg">p.19</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>클라우드 기술 계층 (아래에서 위로)</strong> (p.4)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>클라우드 기술 계층 (아래에서 위로)</strong> <span class="pg">p.4</span></p>
 <ol>
 <li>물리 자원 (CPU/GPU/Accelerators, Memory, Storage, Network, Facility)</li>
 <li>인프라 가상화 (Hypervisor, Containers, Resource Abstraction, Isolation/Multi-tenancy, Elastic Allocation)</li>
 <li>네트워크/스토리지 (SDN/NFV, Load Balancing, Block·File·Object Storage 등)</li>
 <li>클라우드 네이티브 런타임 (Kubernetes, Container Runtime, CI/CD, Serverless 등)</li>
 </ol>
-<p><strong>방식별 실행 구조</strong></p>
+<p class="sub"><strong>방식별 실행 구조</strong></p>
 <ul>
-<li>호스트 가상화: H/W → 호스트 OS → 가상화 S/W → 게스트 OS → 애플리케이션 (p.11)</li>
-<li>하이퍼바이저 가상화: H/W → 하이퍼바이저 → 게스트 OS (호스트 OS 없음) (p.13)</li>
-<li>컨테이너: H/W → 호스트 OS(커널 공유) → 컨테이너 (게스트 OS 없음) (p.16)</li>
+<li>호스트 가상화: H/W → 호스트 OS → 가상화 S/W → 게스트 OS → 애플리케이션 <span class="pg">p.11</span></li>
+<li>하이퍼바이저 가상화: H/W → 하이퍼바이저 → 게스트 OS (호스트 OS 없음) <span class="pg">p.13</span></li>
+<li>컨테이너: H/W → 호스트 OS(커널 공유) → 컨테이너 (게스트 OS 없음) <span class="pg">p.16</span></li>
 </ul>
-<p><strong>kubelet에서 컨테이너까지 가는 경로 4가지</strong> (p.19)</p>
+<p><strong>kubelet에서 컨테이너까지 가는 경로 4가지</strong> <span class="pg">p.19</span></p>
 <ol>
 <li>kubelet → Dockershim → Docker Engine → containerd → Containerd-shim → OCI runtime → container</li>
 <li>kubelet → CRI-Containerd → containerd → Containerd-shim → OCI runtime → container</li>
 <li>kubelet → containerd(CRI Plugin 포함) → Containerd-shim → OCI runtime → container</li>
 <li>kubelet → CRI-O → OCI runtime → container</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1521,7 +1860,10 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>가상화 4특성 구분: 파티셔닝·캡슐화·격리·H/W 독립화. 특히 "이미지·설정 정보로 복제·백업·복구"는 캡슐화다</li>
 <li>가상화는 물리 리소스를 분할하거나 통합하는 기술이며, 에뮬레이션과는 구분된다. 탄력성과 멀티테넌시의 기반이다</li>
@@ -1532,58 +1874,73 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>Kubernetes의 기능은 자동 스케줄링·자가 치유·오토스케일링·로드 밸런싱이다. dockershim은 kubelet과 도커 사이의 연결 계층이다</li>
 <li>CRI는 Kubernetes와 런타임 사이의 인터페이스, OCI는 이미지 형식과 실행 방식의 표준이다</li>
 </ul>
-<hr />
-<h2>08강 네트워크 가상화 (네트워크 가상화의 이해, 네트워크 가상화 기술, Blob Storage 생성)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s12"><h2><span class="no">08강</span>네트워크 가상화<small>네트워크 가상화의 이해, 네트워크 가상화 기술, Blob Storage 생성</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>네트워크 가상화의 이해</li>
 <li>네트워크 가상화 기술</li>
 <li>[실습] Blob Storage 생성</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>물리적 네트워크 구성의 한계</strong>: 네트워크를 나누려면 케이블, NIC, 스위치, 라우터 등 물리적 구성을 바꿔야 하고, 규모가 커질수록 설정·관리가 복잡해짐 (p.5)</li>
-<li><strong>네트워크 가상화</strong>: 하나의 물리적 네트워크를 목적과 보안 정책에 따라 여러 논리적 네트워크로 분할하는 기술. 물리적 장비 구성에 고정되지 않는 유연한 네트워크 환경 제공 (p.5)</li>
-<li><strong>장점① 네트워크 리소스 보안 향상</strong>: 물리적 위치는 그대로 두고 네트워크를 논리적으로 분리해 다른 영역으로의 접근을 제한 (p.6)</li>
-<li><strong>장점② 비용절감</strong>: 네트워크 분할용 스위치·라우터 등 장비를 따로 추가하는 비용을 줄임 (p.6)</li>
-<li><strong>장점③ 네트워크 설정 작업의 편의성</strong>: 소프트웨어 설정만으로 네트워크를 빠르게 구성하고 변경·관리 (p.6)</li>
-<li><strong>네트워크 가상화 기술의 종류</strong>: VLAN, VPN, NFV, SDN (p.6)</li>
-<li><strong>멀티테넌시 환경의 문제</strong>: 여러 조직의 VM이 하나의 물리적 네트워크를 공유하면 패킷 노출·IP 주소 충돌이 생길 수 있고, 조직별 네트워크 보안 정책 적용이 불가 (p.7)</li>
-<li><strong>논리 네트워크 구성</strong>: 하나의 물리적 네트워크 위에 사용자·조직별 논리 네트워크를 구성. 같은 IDC를 공유하면서도 사용자별로 독립된 네트워크 환경 제공 (p.7)</li>
-<li><strong>VLAN(Virtual LAN)</strong>: 하나의 물리적 LAN을 여러 개의 논리적 LAN으로 분할. 패킷에 논리적 네트워크를 식별하는 고유번호 태그를 부여 (p.9)</li>
-<li><strong>VLAN의 한계</strong>: 분할 구조를 바꾸면 태그와 장비 설정을 전부 재구성해야 하고, 설정 변경 중 데이터 전송이 일시적으로 중단될 수 있음 (p.10)</li>
-<li><strong>사설 네트워크</strong>: 특정 조직이 소유·독점 사용하는 사설 IP 기반 네트워크. 거점 간 전용회선·전용 장비 구축에 비용이 많이 듦 (p.11)</li>
-<li><strong>공용 네트워크</strong>: 공인 IP 기반으로 불특정 다수에게 서비스하는 네트워크. 대표 예는 인터넷 (p.11)</li>
-<li><strong>VPN(Virtual Private Network)</strong>: 공용 네트워크에 가상의 전용선을 구성해 사설 네트워크와 비슷한 효과를 내는 기술. 전용망 구축 비용을 줄이면서 데이터 보안성 확보 (p.11)</li>
-<li><strong>IPsec 터널(Network-to-Network)</strong>: 본점과 지점의 IPsec 게이트웨이 사이에 공용 네트워크를 거쳐 만드는 암호화 터널 (p.12)</li>
-<li><strong>NFV(Network Functions Virtualization)</strong>: 전용 네트워크 장비의 기능을 소프트웨어로 구현해 물리 또는 가상 서버에서 실행하는 기술 (p.13)</li>
-<li><strong>NFV로 가상화되는 기능</strong>: 라우터, 게이트웨이, 스위치, 방화벽 / 로드 밸런서, DPI, IDS, IPS 등 네트워크·보안 기능 (p.13)</li>
-<li><strong>NFV의 장점</strong>: 신규 기능 적용 시 전용 하드웨어 추가 구축 최소화, 트래픽 증가에 따른 탄력적 확장, 유지보수 비용 절감·신속 업그레이드, 클라우드 서비스 형태로 제공 가능 (p.13)</li>
-<li><strong>SDN(Software-Defined Networking)</strong>: 데이터 플레인과 컨트롤 플레인을 분리하고, 컨트롤 플레인을 논리적으로 집중해 소프트웨어로 정의·관리하는 기술 (p.14)</li>
-<li><strong>데이터 플레인 / 컨트롤 플레인</strong>: 데이터 플레인은 패킷을 목적지로 전송하고, 컨트롤 플레인은 패킷의 전송 경로와 네트워크 정책을 결정 (p.14)</li>
-<li><strong>SDN의 특징</strong>: 여러 장비의 전송 경로·정책을 중앙에서 한꺼번에 바꾸며, 서비스 요청·트래픽 변화에 맞춰 데이터 흐름을 빠르게 변경 (p.14)</li>
+<li><strong>물리적 네트워크 구성의 한계</strong>: 네트워크를 나누려면 케이블, NIC, 스위치, 라우터 등 물리적 구성을 바꿔야 하고, 규모가 커질수록 설정·관리가 복잡해짐 <span class="pg">p.5</span></li>
+<li><strong>네트워크 가상화</strong>: 하나의 물리적 네트워크를 목적과 보안 정책에 따라 여러 논리적 네트워크로 분할하는 기술. 물리적 장비 구성에 고정되지 않는 유연한 네트워크 환경 제공 <span class="pg">p.5</span></li>
+<li><strong>장점① 네트워크 리소스 보안 향상</strong>: 물리적 위치는 그대로 두고 네트워크를 논리적으로 분리해 다른 영역으로의 접근을 제한 <span class="pg">p.6</span></li>
+<li><strong>장점② 비용절감</strong>: 네트워크 분할용 스위치·라우터 등 장비를 따로 추가하는 비용을 줄임 <span class="pg">p.6</span></li>
+<li><strong>장점③ 네트워크 설정 작업의 편의성</strong>: 소프트웨어 설정만으로 네트워크를 빠르게 구성하고 변경·관리 <span class="pg">p.6</span></li>
+<li><strong>네트워크 가상화 기술의 종류</strong>: VLAN, VPN, NFV, SDN <span class="pg">p.6</span></li>
+<li><strong>멀티테넌시 환경의 문제</strong>: 여러 조직의 VM이 하나의 물리적 네트워크를 공유하면 패킷 노출·IP 주소 충돌이 생길 수 있고, 조직별 네트워크 보안 정책 적용이 불가 <span class="pg">p.7</span></li>
+<li><strong>논리 네트워크 구성</strong>: 하나의 물리적 네트워크 위에 사용자·조직별 논리 네트워크를 구성. 같은 IDC를 공유하면서도 사용자별로 독립된 네트워크 환경 제공 <span class="pg">p.7</span></li>
+<li><strong>VLAN(Virtual LAN)</strong>: 하나의 물리적 LAN을 여러 개의 논리적 LAN으로 분할. 패킷에 논리적 네트워크를 식별하는 고유번호 태그를 부여 <span class="pg">p.9</span></li>
+<li><strong>VLAN의 한계</strong>: 분할 구조를 바꾸면 태그와 장비 설정을 전부 재구성해야 하고, 설정 변경 중 데이터 전송이 일시적으로 중단될 수 있음 <span class="pg">p.10</span></li>
+<li><strong>사설 네트워크</strong>: 특정 조직이 소유·독점 사용하는 사설 IP 기반 네트워크. 거점 간 전용회선·전용 장비 구축에 비용이 많이 듦 <span class="pg">p.11</span></li>
+<li><strong>공용 네트워크</strong>: 공인 IP 기반으로 불특정 다수에게 서비스하는 네트워크. 대표 예는 인터넷 <span class="pg">p.11</span></li>
+<li><strong>VPN(Virtual Private Network)</strong>: 공용 네트워크에 가상의 전용선을 구성해 사설 네트워크와 비슷한 효과를 내는 기술. 전용망 구축 비용을 줄이면서 데이터 보안성 확보 <span class="pg">p.11</span></li>
+<li><strong>IPsec 터널(Network-to-Network)</strong>: 본점과 지점의 IPsec 게이트웨이 사이에 공용 네트워크를 거쳐 만드는 암호화 터널 <span class="pg">p.12</span></li>
+<li><strong>NFV(Network Functions Virtualization)</strong>: 전용 네트워크 장비의 기능을 소프트웨어로 구현해 물리 또는 가상 서버에서 실행하는 기술 <span class="pg">p.13</span></li>
+<li><strong>NFV로 가상화되는 기능</strong>: 라우터, 게이트웨이, 스위치, 방화벽 / 로드 밸런서, DPI, IDS, IPS 등 네트워크·보안 기능 <span class="pg">p.13</span></li>
+<li><strong>NFV의 장점</strong>: 신규 기능 적용 시 전용 하드웨어 추가 구축 최소화, 트래픽 증가에 따른 탄력적 확장, 유지보수 비용 절감·신속 업그레이드, 클라우드 서비스 형태로 제공 가능 <span class="pg">p.13</span></li>
+<li><strong>SDN(Software-Defined Networking)</strong>: 데이터 플레인과 컨트롤 플레인을 분리하고, 컨트롤 플레인을 논리적으로 집중해 소프트웨어로 정의·관리하는 기술 <span class="pg">p.14</span></li>
+<li><strong>데이터 플레인 / 컨트롤 플레인</strong>: 데이터 플레인은 패킷을 목적지로 전송하고, 컨트롤 플레인은 패킷의 전송 경로와 네트워크 정책을 결정 <span class="pg">p.14</span></li>
+<li><strong>SDN의 특징</strong>: 여러 장비의 전송 경로·정책을 중앙에서 한꺼번에 바꾸며, 서비스 요청·트래픽 변화에 맞춰 데이터 흐름을 빠르게 변경 <span class="pg">p.14</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>VLAN 포트 동작 순서 (p.9~10)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>VLAN 포트 동작 순서 <span class="pg">p.9~10</span></strong></p>
 <ol>
 <li>스위치 또는 라우터의 포트에 VLAN 태그 정보를 설정</li>
 <li>호스트에서 포트로 나가는 패킷에 태그를 부여</li>
 <li>스위치가 태그를 확인하고 해당 그룹에 속한 호스트로 패킷 전달</li>
 <li>스위치에서 호스트로 전달할 때는 태그 정보를 제거</li>
 </ol>
-<p><strong>VPN IPsec 터널 구성과 패킷 구조 (p.12)</strong></p>
+<p class="sub"><strong>VPN IPsec 터널 구성과 패킷 구조 <span class="pg">p.12</span></strong></p>
 <ul>
 <li>구성: 본점 — IPsec 게이트웨이 1 — 공용 네트워크 — IPsec 게이트웨이 2 — 지점</li>
 <li>원본 패킷 <code>[IP 헤더 | 데이터]</code> → 터널 헤더 추가 → <code>[새로운 IP 헤더 | IPsec | IP 헤더 | 데이터]</code></li>
 <li>암호화 구간: IPsec 뒤의 원본 <code>[IP 헤더 | 데이터]</code></li>
 </ul>
-<p><strong>SDN 제어 흐름 (p.14)</strong></p>
+<p class="sub"><strong>SDN 제어 흐름 <span class="pg">p.14</span></strong></p>
 <ol>
 <li>데이터 플레인과 컨트롤 플레인을 분리</li>
 <li>컨트롤 플레인을 논리적으로 집중하고 소프트웨어로 정의·관리</li>
 <li>여러 네트워크 장비의 전송 경로·정책을 중앙에서 일괄 변경</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1651,7 +2008,10 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>네트워크 가상화 정의: 하나의 물리적 네트워크를 목적과 보안 정책에 따라 여러 논리적 네트워크로 분할</li>
 <li>장점 3가지: 보안 향상, 비용절감, 설정 작업의 편의성 (장비를 추가하는 것은 장점이 아님)</li>
@@ -1662,94 +2022,234 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>SDN: 데이터 플레인·컨트롤 플레인 분리, 컨트롤 플레인 중앙 집중, VLAN·NFV와 다른 점</li>
 <li>멀티테넌시 문제(패킷 노출, IP 주소 충돌, 조직별 보안 정책 적용 불가)와 논리 네트워크 구성으로 해결</li>
 </ol>
-<hr />
-<h2>09강 스토리지 가상화 (스토리지 기술과 가상화, 클라우드 서비스 무정지 기술, Blob Storage 파일 관리)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s13"><h2><span class="no">09강</span>스토리지 가상화<small>스토리지 기술과 가상화, 클라우드 서비스 무정지 기술, Blob Storage 파일 관리</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>스토리지 기술과 가상화</li>
 <li>클라우드 서비스 무정지 기술</li>
 <li>[실습] Blob Storage 파일관리</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>스토리지 시스템의 요구사항</strong>: 대용량·고속 데이터 처리, 효율적 데이터 관리(공유·분배(할당)·보안 강화), 확장성·사용성·유연성, 데이터 특성에 따른 다양한 접근 형식 (p.4)</li>
-<li><strong>스토리지 논리적 접근 단위</strong>: 비/반정형 데이터가 늘어나면서 형태별로 관리하도록 나눈 파일·블록·데이터 세트·오브젝트 단위 (p.5)</li>
-<li><strong>스토리지 다중화 및 확장 기술</strong>: 여러 디스크와 저장장치를 논리적으로 결합해 저장용량·성능·신뢰성을 높이는 방식(RAID·NAS·SAN) (p.6)</li>
-<li><strong>RAID (Redundant Arrays of Independent Disks)</strong>: 다수의 디스크를 병렬로 구동해 시스템의 신뢰성과 성능을 함께 높이는 기법 (p.7)</li>
-<li><strong>스트라이핑</strong>: RAID에서 데이터 입출력 성능을 높이는 기능(RAID 0) (p.7, p.8)</li>
-<li><strong>미러링</strong>: 쓰기 연산 때 분산된 모든 물리 디스크에 기록(RAID 1) (p.7, p.8)</li>
-<li><strong>패리티</strong>: 손실된 데이터를 복구하려고 데이터에서 계산해 저장하는 추가 정보 (p.7)</li>
-<li><strong>해밍코드</strong>: 데이터 비트에 패리티 비트 여러 개를 붙여 오류 위치를 찾아내고 고치는 오류 정정 방식 (p.7)</li>
-<li><strong>NAS (Network Attached Storage)</strong>: 저장장치를 네트워크에 연결해 여러 서버가 파일 단위로 접근 (p.9)</li>
-<li><strong>SAN (Storage Area Network)</strong>: 서버와 저장장치를 파이버채널 등 고속 연결 방식으로 묶은 전용 스토리지 네트워크 (p.10)</li>
-<li><strong>스토리지 가상화 기술</strong>: 물리 스토리지와 서버 사이에 SW/HW 기반 가상화 계층을 두어 실제 저장장치의 위치·파티션·구성 방식을 감추고 논리적 볼륨을 제공 (p.11)</li>
-<li><strong>디스크 컨트롤러 가상화</strong>: 스토리지 서브 시스템 또는 컨트롤러를 파티션으로 나눠 컨트롤러가 여러 개 있는 것처럼 가상화 (p.12)</li>
-<li><strong>네트워크 기반 스토리지 블록 가상화</strong>: 서로 다른 스토리지 컨트롤러의 유휴 디스크 공간을 모아 하나의 큰 디스크 풀로 제공 (p.12)</li>
-<li><strong>소프트웨어 정의 스토리지</strong>: 하드웨어와 스토리지 소프트웨어를 분리해 종속성을 없애고 필요에 따라 가변적으로 확장하는 아키텍처 (p.12)</li>
-<li><strong>SPOF (단일 장애점)</strong>: 구성 요소 하나의 장애가 전체 시스템 중단으로 이어지는 지점. 무정지 기술은 이를 줄이거나 없앰 (p.14)</li>
-<li><strong>장애 방지 시스템 (Fault Tolerance System)</strong>: 일부 부품·경로에 장애가 나도 정상 또는 부분적으로 기능을 계속 수행. 전원·네트워크 인터페이스·저장장치 경로를 중복 구성 (p.15)</li>
-<li><strong>장애 조치 시스템 (Failover System)</strong>: 현재 자원으로 서비스를 유지할 수 없을 때 예비 자원이나 다른 노드로 서비스를 전환 (p.15)</li>
-<li><strong>헬스 체크 (health check)</strong>: 서버에 요청을 보내 응답을 확인하거나 포트·주요 프로세스 상태를 검사해 정상 서비스 가능 여부를 판단. 대표 기법은 하트비트 모니터링 (p.16)</li>
-<li><strong>클라우드 모니터</strong>: VM·NW 장비·저장장치·프로세스·로그 상태를 감시하다가 사전 정의된 장애 이벤트가 생기면 자동 복구를 시작하거나 관리자에게 통지 (p.17)</li>
+<li><strong>스토리지 시스템의 요구사항</strong>: 대용량·고속 데이터 처리, 효율적 데이터 관리(공유·분배(할당)·보안 강화), 확장성·사용성·유연성, 데이터 특성에 따른 다양한 접근 형식 <span class="pg">p.4</span></li>
+<li><strong>스토리지 논리적 접근 단위</strong>: 비/반정형 데이터가 늘어나면서 형태별로 관리하도록 나눈 파일·블록·데이터 세트·오브젝트 단위 <span class="pg">p.5</span></li>
+<li><strong>스토리지 다중화 및 확장 기술</strong>: 여러 디스크와 저장장치를 논리적으로 결합해 저장용량·성능·신뢰성을 높이는 방식(RAID·NAS·SAN) <span class="pg">p.6</span></li>
+<li><strong>RAID (Redundant Arrays of Independent Disks)</strong>: 다수의 디스크를 병렬로 구동해 시스템의 신뢰성과 성능을 함께 높이는 기법 <span class="pg">p.7</span></li>
+<li><strong>스트라이핑</strong>: RAID에서 데이터 입출력 성능을 높이는 기능(RAID 0) <span class="pg">p.7, p.8</span></li>
+<li><strong>미러링</strong>: 쓰기 연산 때 분산된 모든 물리 디스크에 기록(RAID 1) <span class="pg">p.7, p.8</span></li>
+<li><strong>패리티</strong>: 손실된 데이터를 복구하려고 데이터에서 계산해 저장하는 추가 정보 <span class="pg">p.7</span></li>
+<li><strong>해밍코드</strong>: 데이터 비트에 패리티 비트 여러 개를 붙여 오류 위치를 찾아내고 고치는 오류 정정 방식 <span class="pg">p.7</span></li>
+<li><strong>NAS (Network Attached Storage)</strong>: 저장장치를 네트워크에 연결해 여러 서버가 파일 단위로 접근 <span class="pg">p.9</span></li>
+<li><strong>SAN (Storage Area Network)</strong>: 서버와 저장장치를 파이버채널 등 고속 연결 방식으로 묶은 전용 스토리지 네트워크 <span class="pg">p.10</span></li>
+<li><strong>스토리지 가상화 기술</strong>: 물리 스토리지와 서버 사이에 SW/HW 기반 가상화 계층을 두어 실제 저장장치의 위치·파티션·구성 방식을 감추고 논리적 볼륨을 제공 <span class="pg">p.11</span></li>
+<li><strong>디스크 컨트롤러 가상화</strong>: 스토리지 서브 시스템 또는 컨트롤러를 파티션으로 나눠 컨트롤러가 여러 개 있는 것처럼 가상화 <span class="pg">p.12</span></li>
+<li><strong>네트워크 기반 스토리지 블록 가상화</strong>: 서로 다른 스토리지 컨트롤러의 유휴 디스크 공간을 모아 하나의 큰 디스크 풀로 제공 <span class="pg">p.12</span></li>
+<li><strong>소프트웨어 정의 스토리지</strong>: 하드웨어와 스토리지 소프트웨어를 분리해 종속성을 없애고 필요에 따라 가변적으로 확장하는 아키텍처 <span class="pg">p.12</span></li>
+<li><strong>SPOF (단일 장애점)</strong>: 구성 요소 하나의 장애가 전체 시스템 중단으로 이어지는 지점. 무정지 기술은 이를 줄이거나 없앰 <span class="pg">p.14</span></li>
+<li><strong>장애 방지 시스템 (Fault Tolerance System)</strong>: 일부 부품·경로에 장애가 나도 정상 또는 부분적으로 기능을 계속 수행. 전원·네트워크 인터페이스·저장장치 경로를 중복 구성 <span class="pg">p.15</span></li>
+<li><strong>장애 조치 시스템 (Failover System)</strong>: 현재 자원으로 서비스를 유지할 수 없을 때 예비 자원이나 다른 노드로 서비스를 전환 <span class="pg">p.15</span></li>
+<li><strong>헬스 체크 (health check)</strong>: 서버에 요청을 보내 응답을 확인하거나 포트·주요 프로세스 상태를 검사해 정상 서비스 가능 여부를 판단. 대표 기법은 하트비트 모니터링 <span class="pg">p.16</span></li>
+<li><strong>클라우드 모니터</strong>: VM·NW 장비·저장장치·프로세스·로그 상태를 감시하다가 사전 정의된 장애 이벤트가 생기면 자동 복구를 시작하거나 관리자에게 통지 <span class="pg">p.17</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>RAID 디스크 배치 (p.8)</strong>
-| 수준 | 디스크 | 배치 |
-|---|---|---|
-| RAID 0 (스트라이핑) | 2개 | 디스크1 = A1, A3, A5, A7 / 디스크2 = A2, A4, A6, A8 |
-| RAID 1 (미러링) | 2개 | 디스크1·디스크2 모두 A1, A2, A3, A4 (동일) |
-| RAID 0+1 | 4개 | 디스크1 = A1, A3 / 디스크2 = A2, A4 / 디스크3·4는 디스크1·2와 같은 내용 |</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>RAID 디스크 배치 <span class="pg">p.8</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>수준</th>
+<th>디스크</th>
+<th>배치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAID 0 (스트라이핑)</td>
+<td>2개</td>
+<td>디스크1 = A1, A3, A5, A7 / 디스크2 = A2, A4, A6, A8</td>
+</tr>
+<tr>
+<td>RAID 1 (미러링)</td>
+<td>2개</td>
+<td>디스크1·디스크2 모두 A1, A2, A3, A4 (동일)</td>
+</tr>
+<tr>
+<td>RAID 0+1</td>
+<td>4개</td>
+<td>디스크1 = A1, A3 / 디스크2 = A2, A4 / 디스크3·4는 디스크1·2와 같은 내용</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li>RAID 수준은 0 / 1 / 0+1 / 2 / 3 / 4 / 5이며, 수준마다 성능·신뢰성·저장공간 효율이 다름 (p.7)</li>
+<li>RAID 수준은 0 / 1 / 0+1 / 2 / 3 / 4 / 5이며, 수준마다 성능·신뢰성·저장공간 효율이 다름 <span class="pg">p.7</span></li>
 </ul>
-<p><strong>장애 조치 시스템이 자동으로 수행하는 일 (p.15)</strong>: 장애 감지 → 대체 자원 선택 → 서비스 재개</p>
+<p class="lbl"><strong>장애 조치 시스템이 자동으로 수행하는 일 <span class="pg">p.15</span></strong>: 장애 감지 → 대체 자원 선택 → 서비스 재개</p>
 <ul>
 <li>활용 기술: 공유 스토리지, 리소스 복제, 서버 가상화, 마이그레이션, 리소스 클러스터</li>
 </ul>
-<p><strong>클라우드 서비스 자동 장애 조치 흐름 (p.17)</strong></p>
+<p class="sub"><strong>클라우드 서비스 자동 장애 조치 흐름 <span class="pg">p.17</span></strong></p>
 <ol>
 <li>클라우드 모니터가 장애를 감지하고 복구 여부를 판단</li>
 <li>리소스 클러스터에서 서비스를 실행할 대체 물리 서버를 선택</li>
 <li>공유 스토리지나 복제 데이터로 대체 서버에서 VM과 서비스를 재시작</li>
 <li>네트워크 연결과 트래픽 경로를 갱신하고 처리 결과를 기록·보고</li>
 </ol>
-<p>※ [실습] Blob Storage 파일관리: 강의록에는 실습 제목만 있고 절차는 실려 있지 않음 (p.18)</p>
-<h3>비교·구분 포인트</h3>
-<p><strong>스토리지 논리적 접근 단위 (p.5)</strong>
-| 단위 | 저장 방식 | 적합한 용도 |
-|---|---|---|
-| 파일 | 파일과 폴더 구조 | SMB·NFS 등을 이용한 공유 |
-| 블록 | 고정된 크기의 블록 단위로 접근 | 데이터베이스, 가상 서버의 디스크 |
-| 데이터 세트 | 테이블과 레코드 등의 구조 | DBMS의 질의·검색·갱신 |
-| 오브젝트 | 데이터 + 메타데이터 + 고유 ID | 대용량 콘텐츠, 백업, 장기 보관 |</p>
-<p><strong>NAS와 SAN (p.6, p.9, p.10)</strong>
-| 구분 | NAS | SAN |
-|---|---|---|
-| 접근 단위 | 파일 단위 공유 | 고속 블록 단위 접근 |
-| 연결 | 일반 이더넷 → 설치·유지보수가 비교적 쉬움 | 파이버채널 등 전용 스토리지 네트워크 |
-| 장점 | 여러 서버가 공유하는 파일의 일관성·무결성 유지에 유리 | 고성능 I/O, 확장성·유연성·가용성이 뛰어남. 대규모 DB·트랜잭션 처리·가상 서버 환경에 적합 |
-| 한계 | 네트워크와 파일 서버를 거쳐서 아주 낮은 지연 시간·높은 트랜잭션 성능이 필요한 업무에는 맞지 않음 | 파일 단위 공유를 직접 제공하지 않음 → 여러 서버가 공유하려면 볼륨 관리나 클러스터 파일 시스템 필요 |</p>
-<p><strong>RAID 신뢰성 기법 (p.7)</strong>
-| 기법 | 핵심 |
-|---|---|
-| 미러링 | 쓰기 때 모든 물리 디스크에 같은 내용을 기록 |
-| 패리티 | 손실 데이터 복구용으로 계산해 둔 추가 정보 |
-| 해밍코드 | 패리티 비트 여러 개로 오류 위치를 찾아 수정(오류 정정) |</p>
+<p class="note">※ [실습] Blob Storage 파일관리: 강의록에는 실습 제목만 있고 절차는 실려 있지 않음 <span class="pg">p.18</span></p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<p class="sub"><strong>스토리지 논리적 접근 단위 <span class="pg">p.5</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>단위</th>
+<th>저장 방식</th>
+<th>적합한 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>파일</td>
+<td>파일과 폴더 구조</td>
+<td>SMB·NFS 등을 이용한 공유</td>
+</tr>
+<tr>
+<td>블록</td>
+<td>고정된 크기의 블록 단위로 접근</td>
+<td>데이터베이스, 가상 서버의 디스크</td>
+</tr>
+<tr>
+<td>데이터 세트</td>
+<td>테이블과 레코드 등의 구조</td>
+<td>DBMS의 질의·검색·갱신</td>
+</tr>
+<tr>
+<td>오브젝트</td>
+<td>데이터 + 메타데이터 + 고유 ID</td>
+<td>대용량 콘텐츠, 백업, 장기 보관</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>NAS와 SAN <span class="pg">p.6, p.9, p.10</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>NAS</th>
+<th>SAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>접근 단위</td>
+<td>파일 단위 공유</td>
+<td>고속 블록 단위 접근</td>
+</tr>
+<tr>
+<td>연결</td>
+<td>일반 이더넷 → 설치·유지보수가 비교적 쉬움</td>
+<td>파이버채널 등 전용 스토리지 네트워크</td>
+</tr>
+<tr>
+<td>장점</td>
+<td>여러 서버가 공유하는 파일의 일관성·무결성 유지에 유리</td>
+<td>고성능 I/O, 확장성·유연성·가용성이 뛰어남. 대규모 DB·트랜잭션 처리·가상 서버 환경에 적합</td>
+</tr>
+<tr>
+<td>한계</td>
+<td>네트워크와 파일 서버를 거쳐서 아주 낮은 지연 시간·높은 트랜잭션 성능이 필요한 업무에는 맞지 않음</td>
+<td>파일 단위 공유를 직접 제공하지 않음 → 여러 서버가 공유하려면 볼륨 관리나 클러스터 파일 시스템 필요</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>RAID 신뢰성 기법 <span class="pg">p.7</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>기법</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>미러링</td>
+<td>쓰기 때 모든 물리 디스크에 같은 내용을 기록</td>
+</tr>
+<tr>
+<td>패리티</td>
+<td>손실 데이터 복구용으로 계산해 둔 추가 정보</td>
+</tr>
+<tr>
+<td>해밍코드</td>
+<td>패리티 비트 여러 개로 오류 위치를 찾아 수정(오류 정정)</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
 <li>성능 향상은 스트라이핑, 신뢰성 향상은 미러링·패리티·해밍코드</li>
 </ul>
-<p><strong>장애 방지와 장애 조치 (p.15)</strong>
-| 구분 | 장애 방지 시스템 (Fault Tolerance) | 장애 조치 시스템 (Failover) |
-|---|---|---|
-| 개념 | 장애가 나도 정상 또는 부분적으로 기능을 계속 수행 | 서비스를 유지할 수 없으면 예비 자원·다른 노드로 전환 |
-| 수단 | 전원·NW 인터페이스·저장장치 경로를 중복 구성 | 장애 감지·대체 자원 선택·서비스 재개를 자동 수행 |</p>
-<p><strong>스토리지 가상화 기술 3가지 (p.12)</strong>
-| 기술 | 핵심 |
-|---|---|
-| 디스크 컨트롤러 가상화 | 컨트롤러 하나를 파티션으로 나눠 여러 개처럼 보이게 함 |
-| 네트워크 기반 스토리지 블록 가상화 | 여러 컨트롤러의 유휴 공간을 모아 큰 디스크 풀 하나로 제공 |
-| 소프트웨어 정의 스토리지 | HW와 스토리지 SW를 분리해 HW 종속성을 없앰 |</p>
-<h3>시험 포인트</h3>
+<p class="sub"><strong>장애 방지와 장애 조치 <span class="pg">p.15</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>장애 방지 시스템 (Fault Tolerance)</th>
+<th>장애 조치 시스템 (Failover)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>개념</td>
+<td>장애가 나도 정상 또는 부분적으로 기능을 계속 수행</td>
+<td>서비스를 유지할 수 없으면 예비 자원·다른 노드로 전환</td>
+</tr>
+<tr>
+<td>수단</td>
+<td>전원·NW 인터페이스·저장장치 경로를 중복 구성</td>
+<td>장애 감지·대체 자원 선택·서비스 재개를 자동 수행</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>스토리지 가상화 기술 3가지 <span class="pg">p.12</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>기술</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>디스크 컨트롤러 가상화</td>
+<td>컨트롤러 하나를 파티션으로 나눠 여러 개처럼 보이게 함</td>
+</tr>
+<tr>
+<td>네트워크 기반 스토리지 블록 가상화</td>
+<td>여러 컨트롤러의 유휴 공간을 모아 큰 디스크 풀 하나로 제공</td>
+</tr>
+<tr>
+<td>소프트웨어 정의 스토리지</td>
+<td>HW와 스토리지 SW를 분리해 HW 종속성을 없앰</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>접근 단위 4가지와 용도 짝짓기: 파일=SMB·NFS 공유, 블록=DB·가상 서버 디스크, 데이터 세트=DBMS, 오브젝트=고유 ID+메타데이터, 백업·장기 보관</li>
 <li>RAID: 스트라이핑은 성능, 미러링·패리티·해밍코드는 신뢰성. RAID 0=스트라이핑, RAID 1=미러링</li>
@@ -1760,122 +2260,227 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>SPOF=단일 장애점, 헬스 체크의 대표 기법=하트비트 모니터링</li>
 <li>자동 장애 조치 순서: 장애 감지·판단 → 대체 물리 서버 선택 → 공유 스토리지·복제 데이터로 VM 재시작 → 네트워크 경로 갱신·기록·보고</li>
 </ul>
-<hr />
-<h2>10강 클라우드 아키텍처 1 (클라우드 아키텍처의 이해, 리소스 풀링과 로드 밸런싱, 부하 분산 장치 만들기)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s14"><h2><span class="no">10강</span>클라우드 아키텍처 1<small>클라우드 아키텍처의 이해, 리소스 풀링과 로드 밸런싱, 부하 분산 장치 만들기</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>클라우드 아키텍처의 이해</li>
 <li>리소스 풀링과 로드 밸런싱</li>
 <li>[실습] 부하분산장치 만들기</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>클라우드 아키텍처(cloud architecture)</strong>: 클라우드 기반 서비스가 달성하려는 목적을 만족시키기 위한 시스템 설계 방식. 사용자 증가나 리소스 장애가 생겨도 서비스 가용성을 유지·향상하고, 표준화와 기술 최적화로 안정성을 높임 (p.4)</li>
-<li><strong>클라우드 아키텍팅(cloud architecting)</strong>: 서비스 대상·요구사항·리스크를 분석해 리소스의 배치와 구성 방안을 설계하는 과정. 비즈니스 전략에 맞춘 초기 설계 + 리스크 관리에 기반한 지속적 개선 (p.4)</li>
-<li><strong>서비스 오케스트레이션</strong>: 복잡한 리소스와 워크플로를 자동으로 배치·관리·조정하는 기술. 사람이 작업마다 직접 개입하지 않아도 일관되게 수행되게 함 (p.5)</li>
-<li><strong>클라우드 서비스 관리</strong>: 경영 지원(리소스 과금, 감사 정책), 프로비저닝/구성(리소스 생성·배치, 변경, 모니터링, SLA 관리), 이식성/상호 운영성 (p.5)</li>
-<li><strong>이식성 / 상호 운영성</strong>: 이식성 = 다른 시스템으로 데이터·소프트웨어 이전, 상호 운영성 = 2개 이상의 시스템 간 원활한 정보교환 (p.5)</li>
-<li><strong>고가용성(HA: High Availability)</strong>: 서버·네트워크·프로그램 등의 시스템이 오랜 기간 지속적으로 정상 운영될 수 있는 특성 (p.6)</li>
-<li><strong>멀티테넌시 환경</strong>: 리소스가 특정 서비스에 영구 고정되지 않고, 수요 변화에 따라 여러 사용자·서비스 사이에서 동적으로 할당됨 (p.8)</li>
-<li><strong>리소스 풀(resource pool)</strong>: 서버·스토리지 등의 리소스를 미리 추상화해 모은 집합. 사용자가 요청하면 바로 쓸 수 있게 준비된 리소스 그룹 (p.8)</li>
-<li><strong>리소스 풀링(resource pooling)</strong>: 리소스 풀에서 필요한 리소스를 할당·사용하고 사용 후 반환. 요구량에 따라 동적 배치해 신속한 확장과 탄력성 지원 (p.8)</li>
-<li><strong>계층적 구성</strong>: 가까운 위치의 리소스를 먼저 써서 응답 지연을 줄이고, 작업이 끝나면 추가 리소스를 자동 회수해 유휴 자원 낭비를 최소화 (p.9)</li>
-<li><strong>그룹 풀(group pool)</strong>: 리소스 유형별로 구성된 여러 리소스 풀을 상위에서 하나의 큰 풀로 묶은 구조. 계층적으로 통제해 대규모 클라우드 환경을 관리 (p.11)</li>
-<li><strong>리소스 풀 모니터링</strong>: 사용량 모니터링, 과금 정보 생성, 가용성 확인 (p.12)</li>
-<li><strong>Pay as you go</strong>: 사용한 리소스의 시간과 양을 기준으로 비용을 산출해 지불하는 방식. 과금 정보 생성이 그 근거를 제공 (p.12)</li>
-<li><strong>로드 밸런싱(load balancing)</strong>: 사용 가능한 서버가 여러 대일 때 사용자 요청을 여러 서버로 분산하는 기술 (p.13)</li>
-<li><strong>스케일링(scaling)</strong>: 사용량 요구에 따라 시스템 처리 능력을 탄력적으로 늘리거나 줄이는 것(리소스 풀에서 할당 또는 반환) (p.13~14)</li>
-<li><strong>로드 밸런서의 위치·역할</strong>: 클라이언트와 백엔드 서버 사이에 위치해 서버 부하 상태를 고려하여 요청을 처리할 적절한 서버를 선택 (p.15)</li>
-<li><strong>소프트웨어 로드 밸런싱 방식</strong>: 별도의 전용 네트워크 장비 없이 서버에 소프트웨어 방식으로 로드 밸런싱 기능을 구성 (p.16)</li>
+<li><strong>클라우드 아키텍처(cloud architecture)</strong>: 클라우드 기반 서비스가 달성하려는 목적을 만족시키기 위한 시스템 설계 방식. 사용자 증가나 리소스 장애가 생겨도 서비스 가용성을 유지·향상하고, 표준화와 기술 최적화로 안정성을 높임 <span class="pg">p.4</span></li>
+<li><strong>클라우드 아키텍팅(cloud architecting)</strong>: 서비스 대상·요구사항·리스크를 분석해 리소스의 배치와 구성 방안을 설계하는 과정. 비즈니스 전략에 맞춘 초기 설계 + 리스크 관리에 기반한 지속적 개선 <span class="pg">p.4</span></li>
+<li><strong>서비스 오케스트레이션</strong>: 복잡한 리소스와 워크플로를 자동으로 배치·관리·조정하는 기술. 사람이 작업마다 직접 개입하지 않아도 일관되게 수행되게 함 <span class="pg">p.5</span></li>
+<li><strong>클라우드 서비스 관리</strong>: 경영 지원(리소스 과금, 감사 정책), 프로비저닝/구성(리소스 생성·배치, 변경, 모니터링, SLA 관리), 이식성/상호 운영성 <span class="pg">p.5</span></li>
+<li><strong>이식성 / 상호 운영성</strong>: 이식성 = 다른 시스템으로 데이터·소프트웨어 이전, 상호 운영성 = 2개 이상의 시스템 간 원활한 정보교환 <span class="pg">p.5</span></li>
+<li><strong>고가용성(HA: High Availability)</strong>: 서버·네트워크·프로그램 등의 시스템이 오랜 기간 지속적으로 정상 운영될 수 있는 특성 <span class="pg">p.6</span></li>
+<li><strong>멀티테넌시 환경</strong>: 리소스가 특정 서비스에 영구 고정되지 않고, 수요 변화에 따라 여러 사용자·서비스 사이에서 동적으로 할당됨 <span class="pg">p.8</span></li>
+<li><strong>리소스 풀(resource pool)</strong>: 서버·스토리지 등의 리소스를 미리 추상화해 모은 집합. 사용자가 요청하면 바로 쓸 수 있게 준비된 리소스 그룹 <span class="pg">p.8</span></li>
+<li><strong>리소스 풀링(resource pooling)</strong>: 리소스 풀에서 필요한 리소스를 할당·사용하고 사용 후 반환. 요구량에 따라 동적 배치해 신속한 확장과 탄력성 지원 <span class="pg">p.8</span></li>
+<li><strong>계층적 구성</strong>: 가까운 위치의 리소스를 먼저 써서 응답 지연을 줄이고, 작업이 끝나면 추가 리소스를 자동 회수해 유휴 자원 낭비를 최소화 <span class="pg">p.9</span></li>
+<li><strong>그룹 풀(group pool)</strong>: 리소스 유형별로 구성된 여러 리소스 풀을 상위에서 하나의 큰 풀로 묶은 구조. 계층적으로 통제해 대규모 클라우드 환경을 관리 <span class="pg">p.11</span></li>
+<li><strong>리소스 풀 모니터링</strong>: 사용량 모니터링, 과금 정보 생성, 가용성 확인 <span class="pg">p.12</span></li>
+<li><strong>Pay as you go</strong>: 사용한 리소스의 시간과 양을 기준으로 비용을 산출해 지불하는 방식. 과금 정보 생성이 그 근거를 제공 <span class="pg">p.12</span></li>
+<li><strong>로드 밸런싱(load balancing)</strong>: 사용 가능한 서버가 여러 대일 때 사용자 요청을 여러 서버로 분산하는 기술 <span class="pg">p.13</span></li>
+<li><strong>스케일링(scaling)</strong>: 사용량 요구에 따라 시스템 처리 능력을 탄력적으로 늘리거나 줄이는 것(리소스 풀에서 할당 또는 반환) <span class="pg">p.13~14</span></li>
+<li><strong>로드 밸런서의 위치·역할</strong>: 클라이언트와 백엔드 서버 사이에 위치해 서버 부하 상태를 고려하여 요청을 처리할 적절한 서버를 선택 <span class="pg">p.15</span></li>
+<li><strong>소프트웨어 로드 밸런싱 방식</strong>: 별도의 전용 네트워크 장비 없이 서버에 소프트웨어 방식으로 로드 밸런싱 기능을 구성 <span class="pg">p.16</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>HA 확보 방안 (p.6)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>HA 확보 방안 <span class="pg">p.6</span></strong></p>
 <ol>
 <li>여러 지리적 위치에 서비스 배치</li>
 <li>다중 애플리케이션 서버와 부하 분산</li>
 <li>데이터베이스 혹은 스토리지의 이중화</li>
 <li>리소스 풀링, 로드 밸런싱, 클라우드 버스팅 등의 기법 사용</li>
 </ol>
-<p><strong>리소스 풀링 흐름 (p.8~9)</strong></p>
+<p class="sub"><strong>리소스 풀링 흐름 <span class="pg">p.8~9</span></strong></p>
 <ul>
 <li>리소스 풀에서 할당 → 사용 → 사용 후 해제, 다시 풀로 반환</li>
 <li>서비스 환경과 네트워크상 가까운 IDC 계층에 배치해 할당 준비 시간과 확장 지연을 최소화</li>
 </ul>
-<p><strong>리소스 풀 구조화 예 (p.10)</strong></p>
+<p class="sub"><strong>리소스 풀 구조화 예 <span class="pg">p.10</span></strong></p>
 <ul>
 <li>물리 리소스 → 가상화 → 국가 단위 유형별 리소스 풀(가상화 서버·CPU·메모리·네트워크 풀) → 도시 단위 리소스 풀(리소스풀 1 → 서울 유저 / 리소스풀 2 → 부산·제주 유저)</li>
 </ul>
-<p><strong>리소스 풀 모니터링 3가지 (p.12)</strong>
-| 항목 | 내용 |
-|---|---|
-| 사용량 모니터링 | 어떤 리소스가 언제, 어느 사용자에게 할당되었는지 기록. 사용 준비부터 종료까지 런타임 추적 |
-| 과금 정보 생성 | 사용 시간과 양 기준 비용 산출 → Pay as you go 과금 근거 |
-| 가용성 확인 | 풀의 잔여 리소스 확인. 필요한 시점에 신속하게 공급 |</p>
-<p><strong>소프트웨어 로드 밸런싱 구조 (p.16)</strong></p>
+<p class="sub"><strong>리소스 풀 모니터링 3가지 <span class="pg">p.12</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>사용량 모니터링</td>
+<td>어떤 리소스가 언제, 어느 사용자에게 할당되었는지 기록. 사용 준비부터 종료까지 런타임 추적</td>
+</tr>
+<tr>
+<td>과금 정보 생성</td>
+<td>사용 시간과 양 기준 비용 산출 → Pay as you go 과금 근거</td>
+</tr>
+<tr>
+<td>가용성 확인</td>
+<td>풀의 잔여 리소스 확인. 필요한 시점에 신속하게 공급</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>소프트웨어 로드 밸런싱 구조 <span class="pg">p.16</span></strong></p>
 <ul>
 <li>사용자 → 브로커 서버 → 워커 1(PHP) / 워커 2(HTML, CSS, JS) / 워커 3(JPG, GIF)</li>
 </ul>
-<h3>비교·구분 포인트</h3>
-<p><strong>수직 스케일링 vs 수평 스케일링 (p.14)</strong>
-| 구분 | 수직 스케일링 | 수평 스케일링 |
-|---|---|---|
-| 방법 | CPU, RAM 추가 등 하드웨어 사양 교체 | 한 장비에서 하던 일을 여러 장비에 나눠 처리 |
-| 용어 | 스케일 업 / 스케일 다운 | 스케일 아웃 / 스케일 인 |
-| 확장성 | 수직확장, 성능 확장에 한계 있음 | 수평확장, 지속적 확장 가능 |
-| 비용 | 성능 증가에 따른 비용 증가폭 큼 | 비교적 저렴한 서버 사용, 비용 부담 적음 |
-| 장애 | 한 대에 부하 집중, 장애 영향도 큼 | 읽기·쓰기 여러 서버에 분산, 전면 장애 가능성 적음 |</p>
-<p><strong>헷갈리는 개념 쌍</strong>
-| 개념 A | 개념 B | 구분 |
-|---|---|---|
-| 클라우드 아키텍처 | 클라우드 아키텍팅 | 설계 <strong>방식</strong> vs 요구사항·리스크를 분석해 배치·구성을 설계하는 <strong>과정</strong> |
-| 리소스 풀 | 리소스 풀링 | 추상화된 리소스의 <strong>집합</strong> vs 할당·사용·반환하는 <strong>과정</strong> |
-| 리소스 풀 | 그룹 풀 | 유형별 리소스 모음 vs 여러 리소스 풀을 상위에서 묶은 큰 풀 |
-| 이식성 | 상호 운영성 | 다른 시스템으로 데이터·SW <strong>이전</strong> vs 2개 이상 시스템 간 <strong>정보교환</strong> |
-| 로드 밸런싱 | 스케일링 | 요청을 여러 서버로 <strong>분산</strong> vs 처리 능력을 <strong>늘리거나 줄임</strong> |</p>
-<p><strong>그룹 풀의 이점 (p.11)</strong>: 유연한 계층적 구성 / 리소스 풀 간 분리와 풀 내부의 공유 / 액세스 제어와 관리 권한 위임 / 리소스를 개별 하드웨어에서 분리해 관리</p>
-<p><strong>리소스 풀의 특징 (p.9)</strong>: 구체적인 물리적 위치는 사용자에게 드러나지 않음 / 즉시 사용할 수 있게 추상화 / 필요할 때 할당, 사용 후 해제해 풀로 반환</p>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<p class="sub"><strong>수직 스케일링 vs 수평 스케일링 <span class="pg">p.14</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>수직 스케일링</th>
+<th>수평 스케일링</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>방법</td>
+<td>CPU, RAM 추가 등 하드웨어 사양 교체</td>
+<td>한 장비에서 하던 일을 여러 장비에 나눠 처리</td>
+</tr>
+<tr>
+<td>용어</td>
+<td>스케일 업 / 스케일 다운</td>
+<td>스케일 아웃 / 스케일 인</td>
+</tr>
+<tr>
+<td>확장성</td>
+<td>수직확장, 성능 확장에 한계 있음</td>
+<td>수평확장, 지속적 확장 가능</td>
+</tr>
+<tr>
+<td>비용</td>
+<td>성능 증가에 따른 비용 증가폭 큼</td>
+<td>비교적 저렴한 서버 사용, 비용 부담 적음</td>
+</tr>
+<tr>
+<td>장애</td>
+<td>한 대에 부하 집중, 장애 영향도 큼</td>
+<td>읽기·쓰기 여러 서버에 분산, 전면 장애 가능성 적음</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>헷갈리는 개념 쌍</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>개념 A</th>
+<th>개념 B</th>
+<th>구분</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>클라우드 아키텍처</td>
+<td>클라우드 아키텍팅</td>
+<td>설계 <strong>방식</strong> vs 요구사항·리스크를 분석해 배치·구성을 설계하는 <strong>과정</strong></td>
+</tr>
+<tr>
+<td>리소스 풀</td>
+<td>리소스 풀링</td>
+<td>추상화된 리소스의 <strong>집합</strong> vs 할당·사용·반환하는 <strong>과정</strong></td>
+</tr>
+<tr>
+<td>리소스 풀</td>
+<td>그룹 풀</td>
+<td>유형별 리소스 모음 vs 여러 리소스 풀을 상위에서 묶은 큰 풀</td>
+</tr>
+<tr>
+<td>이식성</td>
+<td>상호 운영성</td>
+<td>다른 시스템으로 데이터·SW <strong>이전</strong> vs 2개 이상 시스템 간 <strong>정보교환</strong></td>
+</tr>
+<tr>
+<td>로드 밸런싱</td>
+<td>스케일링</td>
+<td>요청을 여러 서버로 <strong>분산</strong> vs 처리 능력을 <strong>늘리거나 줄임</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="lbl"><strong>그룹 풀의 이점 <span class="pg">p.11</span></strong><ul><li>유연한 계층적 구성</li><li>리소스 풀 간 분리와 풀 내부의 공유</li><li>액세스 제어와 관리 권한 위임</li><li>리소스를 개별 하드웨어에서 분리해 관리</li></ul></div>
+<div class="lbl"><strong>리소스 풀의 특징 <span class="pg">p.9</span></strong><ul><li>구체적인 물리적 위치는 사용자에게 드러나지 않음</li><li>즉시 사용할 수 있게 추상화</li><li>필요할 때 할당, 사용 후 해제해 풀로 반환</li></ul></div>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
-<li>수직 스케일링(스케일 업/다운)과 수평 스케일링(스케일 아웃/인)의 확장성·비용·장애 비교 (p.14)</li>
-<li>고가용성(HA)의 정의와 HA 확보 방안 4가지(지리적 분산 배치, 다중 서버+부하 분산, DB·스토리지 이중화, 리소스 풀링·로드 밸런싱·클라우드 버스팅) (p.6)</li>
-<li>클라우드 아키텍처(설계 방식)와 클라우드 아키텍팅(설계 과정, 지속적 개선)의 구분 (p.4)</li>
-<li>리소스 풀의 정의와 특징: 추상화, 물리적 위치 비공개, 사용 후 반환, 계층적 구성 (p.8~9)</li>
-<li>그룹 풀의 정의와 이점(계층적 구성, 풀 간 분리·내부 공유, 액세스 제어·권한 위임) (p.11)</li>
-<li>리소스 풀 모니터링 3가지(사용량 모니터링, 과금 정보 생성, 가용성 확인)와 Pay as you go (p.12)</li>
-<li>로드 밸런서는 클라이언트와 백엔드 서버 사이에서 부하 상태를 고려해 서버를 선택하며, 처리량 증가·과부하 방지·가용성 향상 효과 (p.15)</li>
-<li>서비스 오케스트레이션: 리소스와 워크플로의 배치·관리·조정 자동화 (p.5)</li>
+<li>수직 스케일링(스케일 업/다운)과 수평 스케일링(스케일 아웃/인)의 확장성·비용·장애 비교 <span class="pg">p.14</span></li>
+<li>고가용성(HA)의 정의와 HA 확보 방안 4가지(지리적 분산 배치, 다중 서버+부하 분산, DB·스토리지 이중화, 리소스 풀링·로드 밸런싱·클라우드 버스팅) <span class="pg">p.6</span></li>
+<li>클라우드 아키텍처(설계 방식)와 클라우드 아키텍팅(설계 과정, 지속적 개선)의 구분 <span class="pg">p.4</span></li>
+<li>리소스 풀의 정의와 특징: 추상화, 물리적 위치 비공개, 사용 후 반환, 계층적 구성 <span class="pg">p.8~9</span></li>
+<li>그룹 풀의 정의와 이점(계층적 구성, 풀 간 분리·내부 공유, 액세스 제어·권한 위임) <span class="pg">p.11</span></li>
+<li>리소스 풀 모니터링 3가지(사용량 모니터링, 과금 정보 생성, 가용성 확인)와 Pay as you go <span class="pg">p.12</span></li>
+<li>로드 밸런서는 클라이언트와 백엔드 서버 사이에서 부하 상태를 고려해 서버를 선택하며, 처리량 증가·과부하 방지·가용성 향상 효과 <span class="pg">p.15</span></li>
+<li>서비스 오케스트레이션: 리소스와 워크플로의 배치·관리·조정 자동화 <span class="pg">p.5</span></li>
 </ol>
-<hr />
-<h2>11강 클라우드 아키텍처 2 (오토 스케일링, 클라우드 버스팅, 무중단 서비스 재배치, 키 자격 모음 만들기)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s15"><h2><span class="no">11강</span>클라우드 아키텍처 2<small>오토 스케일링, 클라우드 버스팅, 무중단 서비스 재배치, 키 자격 모음 만들기</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>오토 스케일링</li>
 <li>클라우드 버스팅</li>
 <li>무중단 서비스 재배치</li>
 <li>[실습] 키자격 모음 만들기</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>오토 스케일링(auto scaling)</strong>: 이용자의 증가·감소에 따라 서버를 자동 추가 또는 제거하는 기술. 로드 밸런싱을 이용해 수평 스케일링을 자동화한 형태 (p.4)</li>
-<li><strong>오토 스케일링의 기반 기술</strong>: 리소스 풀에서 서버 리소스를 할당하고 사용 후 반환함. 로드 밸런서가 새로 추가된 서버를 포함한 여러 서버에 요청을 분산하고, 일반적으로 최소 2대 이상의 서버로 구성 (p.4)</li>
-<li><strong>클라우드 사용량 모니터</strong>: 서버군과 관련 리소스의 사용량을 지속적으로 감시. 관리자가 임곗값과 임곗값 도달 시 수행할 작업을 설정 (p.5)</li>
-<li><strong>자동화된 확장 리스너</strong>: 사전에 정의한 조건이 충족되면 특정 대상에 이벤트를 전달하는 에이전트. 사용량 모니터나 서비스 관리자가 호출하며, 리소스 풀에서 리소스를 할당하고 반환함 (p.5)</li>
-<li><strong>자동화 정책</strong>: 관리자가 직접 개입하지 않아도 스크립트에 따라 확장·축소 작업을 수행 (p.5)</li>
-<li><strong>클라우드 버스팅(cloud bursting)</strong>: 프라이빗 클라우드가 처리 요구량을 감당하기 어려울 때 일부 워크로드를 퍼블릭 클라우드로 일시적으로 이관하는 확장 기술 (p.8)</li>
-<li><strong>버스트 아웃</strong>: 프라이빗 클라우드에서 퍼블릭 클라우드로 서비스 처리 범위를 확장해, 늘어난 작업부하를 퍼블릭 리소스로 처리 (p.10)</li>
-<li><strong>버스트 인</strong>: 사용이 끝난 퍼블릭 클라우드 리소스를 반환하고 다시 프라이빗 클라우드만으로 처리 (p.10)</li>
-<li><strong>24/365 정책</strong>: 포털·금융 서비스처럼 상시 이용하는 IT 서비스는 시스템 중단이 없는 환경을 요구함 (p.12)</li>
-<li><strong>무중단 서비스 재배치</strong>: 다중화와 페일오버로 유지보수나 시스템 이관 중 생기는 다운 타임을 최소화 (p.12, p.18)</li>
-<li><strong>다중화</strong>: 장애가 나도 서비스가 중단되지 않도록 예비 리소스를 구성. 다중화 대상은 서버, 스토리지, 네트워크 장치 (p.13)</li>
-<li><strong>페일오버(failover)</strong>: 장애 시 운영 중인 리소스에서 예비 리소스로 서비스를 전환 (p.13)</li>
-<li><strong>SPOF(단일 장애점)</strong>: 페일오버로 이것을 제거해 서비스 연속성을 확보함 (p.13)</li>
-<li><strong>액티브-액티브(active-active)</strong>: 다중화된 리소스를 모두 동시에 운영. 가용성이 가장 높지만 구축·유지보수 비용도 가장 큼 (p.14)</li>
-<li><strong>액티브-스탠바이(active-standby)</strong>: 한 리소스가 서비스를 제공하고 나머지는 대기. 대기 장비의 준비 상태에 따라 핫·웜·콜드로 구분 (p.14)</li>
-<li><strong>가상 디스크 이관</strong>: 디스크의 위치와 구성(로컬·비공유 디스크인지 원격 공유 디스크인지)에 따라 전체 재배치 시간이 달라짐 (p.16)</li>
-<li><strong>스토리지 이관의 의미</strong>: VM 재배치의 마지막 단계는 디스크 데이터를 옮기거나 연결을 전환하면 끝남 (p.16)</li>
+<li><strong>오토 스케일링(auto scaling)</strong>: 이용자의 증가·감소에 따라 서버를 자동 추가 또는 제거하는 기술. 로드 밸런싱을 이용해 수평 스케일링을 자동화한 형태 <span class="pg">p.4</span></li>
+<li><strong>오토 스케일링의 기반 기술</strong>: 리소스 풀에서 서버 리소스를 할당하고 사용 후 반환함. 로드 밸런서가 새로 추가된 서버를 포함한 여러 서버에 요청을 분산하고, 일반적으로 최소 2대 이상의 서버로 구성 <span class="pg">p.4</span></li>
+<li><strong>클라우드 사용량 모니터</strong>: 서버군과 관련 리소스의 사용량을 지속적으로 감시. 관리자가 임곗값과 임곗값 도달 시 수행할 작업을 설정 <span class="pg">p.5</span></li>
+<li><strong>자동화된 확장 리스너</strong>: 사전에 정의한 조건이 충족되면 특정 대상에 이벤트를 전달하는 에이전트. 사용량 모니터나 서비스 관리자가 호출하며, 리소스 풀에서 리소스를 할당하고 반환함 <span class="pg">p.5</span></li>
+<li><strong>자동화 정책</strong>: 관리자가 직접 개입하지 않아도 스크립트에 따라 확장·축소 작업을 수행 <span class="pg">p.5</span></li>
+<li><strong>클라우드 버스팅(cloud bursting)</strong>: 프라이빗 클라우드가 처리 요구량을 감당하기 어려울 때 일부 워크로드를 퍼블릭 클라우드로 일시적으로 이관하는 확장 기술 <span class="pg">p.8</span></li>
+<li><strong>버스트 아웃</strong>: 프라이빗 클라우드에서 퍼블릭 클라우드로 서비스 처리 범위를 확장해, 늘어난 작업부하를 퍼블릭 리소스로 처리 <span class="pg">p.10</span></li>
+<li><strong>버스트 인</strong>: 사용이 끝난 퍼블릭 클라우드 리소스를 반환하고 다시 프라이빗 클라우드만으로 처리 <span class="pg">p.10</span></li>
+<li><strong>24/365 정책</strong>: 포털·금융 서비스처럼 상시 이용하는 IT 서비스는 시스템 중단이 없는 환경을 요구함 <span class="pg">p.12</span></li>
+<li><strong>무중단 서비스 재배치</strong>: 다중화와 페일오버로 유지보수나 시스템 이관 중 생기는 다운 타임을 최소화 <span class="pg">p.12, p.18</span></li>
+<li><strong>다중화</strong>: 장애가 나도 서비스가 중단되지 않도록 예비 리소스를 구성. 다중화 대상은 서버, 스토리지, 네트워크 장치 <span class="pg">p.13</span></li>
+<li><strong>페일오버(failover)</strong>: 장애 시 운영 중인 리소스에서 예비 리소스로 서비스를 전환 <span class="pg">p.13</span></li>
+<li><strong>SPOF(단일 장애점)</strong>: 페일오버로 이것을 제거해 서비스 연속성을 확보함 <span class="pg">p.13</span></li>
+<li><strong>액티브-액티브(active-active)</strong>: 다중화된 리소스를 모두 동시에 운영. 가용성이 가장 높지만 구축·유지보수 비용도 가장 큼 <span class="pg">p.14</span></li>
+<li><strong>액티브-스탠바이(active-standby)</strong>: 한 리소스가 서비스를 제공하고 나머지는 대기. 대기 장비의 준비 상태에 따라 핫·웜·콜드로 구분 <span class="pg">p.14</span></li>
+<li><strong>가상 디스크 이관</strong>: 디스크의 위치와 구성(로컬·비공유 디스크인지 원격 공유 디스크인지)에 따라 전체 재배치 시간이 달라짐 <span class="pg">p.16</span></li>
+<li><strong>스토리지 이관의 의미</strong>: VM 재배치의 마지막 단계는 디스크 데이터를 옮기거나 연결을 전환하면 끝남 <span class="pg">p.16</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. 자동화된 확장 리스너 동작 예시: CPU 사용률 기준 (p.6)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1. 자동화된 확장 리스너 동작 예시: CPU 사용률 기준 <span class="pg">p.6</span></strong></p>
 <ul>
 <li>확장(CPU 사용률 90% 초과)<ol>
 <li>설정된 상한 임곗값을 넘으면 확장 이벤트 발생</li>
@@ -1889,18 +2494,21 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </ol>
 </li>
 </ul>
-<p><strong>2. 클라우드 버스팅 흐름 (p.10)</strong></p>
+<p class="sub"><strong>2. 클라우드 버스팅 흐름 <span class="pg">p.10</span></strong></p>
 <ul>
 <li>버스트 아웃(퍼블릭으로 확장) → 버스트 인(퍼블릭 리소스 반환)</li>
 <li>프라이빗 클라우드가 최대 처리량에 도달하기 <strong>전에</strong> 복제와 전환 작업을 시작</li>
 </ul>
-<p><strong>3. 클라우드 환경에서의 무중단 서비스 재배치 (p.15, p.16, p.18)</strong></p>
+<p class="sub"><strong>3. 클라우드 환경에서의 무중단 서비스 재배치 <span class="pg">p.15, p.16, p.18</span></strong></p>
 <ol>
 <li>재배치 준비: 가상화 인프라 관리자가 기존 서버를 감시하고 새로운 VM 생성</li>
 <li>VM 이관: 실행 상태와 OS·애플리케이션 환경을 옮기고, 디스크·로드 밸런서 등의 연결을 신규 VM으로 전환</li>
 <li>서비스 재개: 마지막 단계에서 디스크 데이터를 옮기거나 연결을 전환하면 완료</li>
 </ol>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2068,9 +2676,12 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tbody>
 </table></div>
 <ul>
-<li>불가피한 시스템 중단 3가지 (p.12): ① 사용자 요청이 서버의 처리 가능 용량을 초과할 때 ② 소프트웨어 유지보수·업데이트로 다운 타임이 필요할 때 ③ 신규 물리 서버나 다른 실행 환경으로 서비스를 영구 이관할 때</li>
+<li>불가피한 시스템 중단 3가지 <span class="pg">p.12</span>: ① 사용자 요청이 서버의 처리 가능 용량을 초과할 때 ② 소프트웨어 유지보수·업데이트로 다운 타임이 필요할 때 ③ 신규 물리 서버나 다른 실행 환경으로 서비스를 영구 이관할 때</li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>오토 스케일링은 로드 밸런싱을 이용해 <strong>수평 스케일링을 자동화</strong>한 것이며, 보통 최소 2대 이상의 서버로 구성한다.</li>
 <li>오토 스케일링 구성요소 3가지(사용량 모니터·확장 리스너·자동화 정책)는 역할로 구분한다. 확장 리스너는 이벤트를 전달하는 <strong>에이전트</strong>다.</li>
@@ -2081,50 +2692,62 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>액티브-액티브는 가용성과 비용이 모두 최대다. 스탠바이는 핫(즉시 전환), 웜(일부 준비 필요), 콜드(정지, 기동·동기화 필요)로 나뉜다.</li>
 <li>무중단 재배치는 <strong>재배치 준비 → VM 이관 → 서비스 재개</strong> 순서다. 원격 공유 디스크는 연결만 전환하므로 이관 시간이 짧다.</li>
 </ol>
-<hr />
-<h2>12강 클라우드 컴퓨팅의 미래 (엣지 컴퓨팅, 포그 컴퓨팅, 오토 스케일링 실습)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s16"><h2><span class="no">12강</span>클라우드 컴퓨팅의 미래<small>엣지 컴퓨팅, 포그 컴퓨팅, 오토 스케일링 실습</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>엣지 컴퓨팅</li>
 <li>포그 컴퓨팅</li>
 <li>[실습] 오토 스케일링</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>데이터 생성 규모</strong>: 2029년 전 세계 데이터 생성량 약 527ZB 전망, 매년 30%씩 성장. 센서·카메라·모바일 단말·산업 장비·차량 같은 엔드포인트의 실시간 처리가 크게 늘어남 (p.4)</li>
-<li><strong>엣지 컴퓨팅 등장 배경</strong>: 중앙 집중 처리의 한계(모든 데이터를 중앙 IDC로 보내면 네트워크 부하와 처리 지연 증가)와 데이터 처리 위치의 변화(엔드포인트 처리 비중 증가) (p.5)</li>
-<li><strong>엣지 컴퓨팅</strong>: 데이터가 생성되는 지점과 가까운 위치에서 데이터를 우선 처리하는 분산형 컴퓨팅 방식 (p.6)</li>
-<li><strong>엣지 구성</strong>: 프론트 엔드·니어 엔드·파 엔드. 계층별 연산·저장 능력에 따라 작업을 나눠 맡음 (p.6, p.21)</li>
-<li><strong>엣지의 위치</strong>: 클라우드를 대체하지 않고 클라우드의 한계를 보완하는 계층. 응답 시간과 중앙 전송 데이터 양을 줄임 (p.7)</li>
-<li><strong>구글 스태디아</strong>: 2019년 출시된 클라우드 게임 서비스. 엣지 노드 7500개 이상으로 다운로드·설치 없이 4k 화질 60프레임 제공 (p.8)</li>
-<li><strong>AWS Wavelength / Google Cloud CDN</strong>: 기능과 콘텐츠를 사용자 가까운 거점에 두는 현재의 엣지 활용 방식 (p.9)</li>
-<li><strong>자율 주행 자동차</strong>: 차량·도로 인프라·관제 시스템 사이에 밀리초 단위 판단과 통신이 필요함. 클라우드로 보내면 서버 부하와 개인정보 집중 위험이 생김 (p.10)</li>
-<li><strong>공격면의 확대</strong>: 엣지 디바이스·노드·통신 경로가 흩어져 있어 중앙 클라우드보다 공격 지점이 많고, 공장·항만 장비는 물리적으로 노출됨 (p.11)</li>
-<li><strong>엣지 주요 공격 유형</strong>: 물리적 공격·계정/권한 탈취, 데이터 유출·악성코드·랜섬웨어·DDoS, 미인증 장치·사이드 채널·장치 간 네트워크 공격 (p.11)</li>
-<li><strong>SASE(Secure Access Service Edge)</strong>: 2019년 가트너가 클라우드 환경용으로 내놓은 네트워크 보안 기술. Network as a Service와 Network Security as a Service가 합쳐진 형태 (p.12)</li>
-<li><strong>CASB(Cloud Access Security Broker)</strong>: 현황을 확인하고 데이터 보호·위협 탐지·규정 준수 정책을 적용 (p.13)</li>
-<li><strong>SWG(Secure Web Gateway)</strong>: 트래픽을 검사해 악성 사이트·멀웨어·피싱을 차단 (p.13)</li>
-<li><strong>ZTNA(Zero Trust Network Access)</strong>: 신원·보안 상태·접속 맥락을 확인한 뒤 최소 권한으로 접근 허용 (p.13)</li>
-<li><strong>SD-WAN</strong>: 회선을 S/W로 통합 관리하고 APP 특성에 맞는 경로를 선택 (p.13)</li>
-<li><strong>FWaaS(Firewall as a Service)</strong>: IPS, DNS 보안 등 차세대 방화벽 기능을 클라우드로 제공 (p.13)</li>
-<li><strong>포그 컴퓨팅</strong>: 엣지와 중앙 클라우드 사이에 분산된 컴퓨팅·저장·제어 기능을 두는 아키텍처. 중간 계층에서 엣지 노드와 상위 클라우드를 연결·조정. 처음에는 Cisco가 클라우드 컴퓨팅의 대안으로 제안 (p.15)</li>
-<li><strong>포그의 현재 위상</strong>: 독립된 단일 기술이라기보다 엣지 컴퓨팅과 분산 클라우드에 포함되는 설계 영역으로 쓰임 (p.15)</li>
-<li><strong>포그 구성</strong>: 디바이스·엣지·포그·클라우드 계층 (p.16)</li>
-<li><strong>포그의 구조와 역할</strong>: 단순 중계 계층이 아님. MEC 플랫폼·가상화 인프라·애플리케이션으로 현장 가까이에서 서비스를 실행하고, 데이터 집계·캐시·필터링·정책 적용·지역 협업을 수행 (p.17, p.21)</li>
+<li><strong>데이터 생성 규모</strong>: 2029년 전 세계 데이터 생성량 약 527ZB 전망, 매년 30%씩 성장. 센서·카메라·모바일 단말·산업 장비·차량 같은 엔드포인트의 실시간 처리가 크게 늘어남 <span class="pg">p.4</span></li>
+<li><strong>엣지 컴퓨팅 등장 배경</strong>: 중앙 집중 처리의 한계(모든 데이터를 중앙 IDC로 보내면 네트워크 부하와 처리 지연 증가)와 데이터 처리 위치의 변화(엔드포인트 처리 비중 증가) <span class="pg">p.5</span></li>
+<li><strong>엣지 컴퓨팅</strong>: 데이터가 생성되는 지점과 가까운 위치에서 데이터를 우선 처리하는 분산형 컴퓨팅 방식 <span class="pg">p.6</span></li>
+<li><strong>엣지 구성</strong>: 프론트 엔드·니어 엔드·파 엔드. 계층별 연산·저장 능력에 따라 작업을 나눠 맡음 <span class="pg">p.6, p.21</span></li>
+<li><strong>엣지의 위치</strong>: 클라우드를 대체하지 않고 클라우드의 한계를 보완하는 계층. 응답 시간과 중앙 전송 데이터 양을 줄임 <span class="pg">p.7</span></li>
+<li><strong>구글 스태디아</strong>: 2019년 출시된 클라우드 게임 서비스. 엣지 노드 7500개 이상으로 다운로드·설치 없이 4k 화질 60프레임 제공 <span class="pg">p.8</span></li>
+<li><strong>AWS Wavelength / Google Cloud CDN</strong>: 기능과 콘텐츠를 사용자 가까운 거점에 두는 현재의 엣지 활용 방식 <span class="pg">p.9</span></li>
+<li><strong>자율 주행 자동차</strong>: 차량·도로 인프라·관제 시스템 사이에 밀리초 단위 판단과 통신이 필요함. 클라우드로 보내면 서버 부하와 개인정보 집중 위험이 생김 <span class="pg">p.10</span></li>
+<li><strong>공격면의 확대</strong>: 엣지 디바이스·노드·통신 경로가 흩어져 있어 중앙 클라우드보다 공격 지점이 많고, 공장·항만 장비는 물리적으로 노출됨 <span class="pg">p.11</span></li>
+<li><strong>엣지 주요 공격 유형</strong>: 물리적 공격·계정/권한 탈취, 데이터 유출·악성코드·랜섬웨어·DDoS, 미인증 장치·사이드 채널·장치 간 네트워크 공격 <span class="pg">p.11</span></li>
+<li><strong>SASE(Secure Access Service Edge)</strong>: 2019년 가트너가 클라우드 환경용으로 내놓은 네트워크 보안 기술. Network as a Service와 Network Security as a Service가 합쳐진 형태 <span class="pg">p.12</span></li>
+<li><strong>CASB(Cloud Access Security Broker)</strong>: 현황을 확인하고 데이터 보호·위협 탐지·규정 준수 정책을 적용 <span class="pg">p.13</span></li>
+<li><strong>SWG(Secure Web Gateway)</strong>: 트래픽을 검사해 악성 사이트·멀웨어·피싱을 차단 <span class="pg">p.13</span></li>
+<li><strong>ZTNA(Zero Trust Network Access)</strong>: 신원·보안 상태·접속 맥락을 확인한 뒤 최소 권한으로 접근 허용 <span class="pg">p.13</span></li>
+<li><strong>SD-WAN</strong>: 회선을 S/W로 통합 관리하고 APP 특성에 맞는 경로를 선택 <span class="pg">p.13</span></li>
+<li><strong>FWaaS(Firewall as a Service)</strong>: IPS, DNS 보안 등 차세대 방화벽 기능을 클라우드로 제공 <span class="pg">p.13</span></li>
+<li><strong>포그 컴퓨팅</strong>: 엣지와 중앙 클라우드 사이에 분산된 컴퓨팅·저장·제어 기능을 두는 아키텍처. 중간 계층에서 엣지 노드와 상위 클라우드를 연결·조정. 처음에는 Cisco가 클라우드 컴퓨팅의 대안으로 제안 <span class="pg">p.15</span></li>
+<li><strong>포그의 현재 위상</strong>: 독립된 단일 기술이라기보다 엣지 컴퓨팅과 분산 클라우드에 포함되는 설계 영역으로 쓰임 <span class="pg">p.15</span></li>
+<li><strong>포그 구성</strong>: 디바이스·엣지·포그·클라우드 계층 <span class="pg">p.16</span></li>
+<li><strong>포그의 구조와 역할</strong>: 단순 중계 계층이 아님. MEC 플랫폼·가상화 인프라·애플리케이션으로 현장 가까이에서 서비스를 실행하고, 데이터 집계·캐시·필터링·정책 적용·지역 협업을 수행 <span class="pg">p.17, p.21</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>포그 계층의 데이터 처리 흐름 (p.16)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>포그 계층의 데이터 처리 흐름 <span class="pg">p.16</span></strong></p>
 <ol>
 <li>디바이스(IoT 센서·구동기)에서 데이터 생성</li>
 <li>디바이스 → 엣지 → 포그 → 클라우드 순으로 계층이 놓임</li>
 <li>고성능 컴퓨팅 리소스가 필요하면 점차 상위 계층으로 데이터를 보냄</li>
 </ol>
-<p><strong>엣지 보안의 원칙 (p.11)</strong></p>
+<p class="sub"><strong>엣지 보안의 원칙 <span class="pg">p.11</span></strong></p>
 <ol>
 <li>리소스·저장소·응용·운영 절차를 일관된 정책으로 보호</li>
 <li>인증·권한·암호화·패치·로그 관리·백업을 지속적으로 수행</li>
 </ol>
-<p><strong>포그 컴퓨팅의 보안 통제 (p.19)</strong></p>
+<p class="sub"><strong>포그 컴퓨팅의 보안 통제 <span class="pg">p.19</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2147,8 +2770,11 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tr>
 </tbody>
 </table></div>
-<p><strong>[실습] 오토 스케일링 (p.20)</strong>: 강의록에는 실습 제목만 있고 절차는 실려 있지 않음</p>
-<h3>비교·구분 포인트</h3>
+<p class="lbl"><strong>[실습] 오토 스케일링 <span class="pg">p.20</span></strong>: 강의록에는 실습 제목만 있고 절차는 실려 있지 않음</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2159,17 +2785,17 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </thead>
 <tbody>
 <tr>
-<td>엣지 vs 클라우드 (p.7)</td>
+<td>엣지 vs 클라우드 <span class="pg">p.7</span></td>
 <td>엣지: 짧은 지연이 필요한 현장 작업 우선 처리(시간에 민감한 제어, 현장 영상 분석, 로컬 추론)</td>
 <td>클라우드: 장기 저장, 전역 통합 분석, 대규모 모델 학습</td>
 </tr>
 <tr>
-<td>게임에서의 분담 (p.9)</td>
+<td>게임에서의 분담 <span class="pg">p.9</span></td>
 <td>엣지: 세션 유지, 실시간 상태 공유, 일부 AI 추론, 지역별 트래픽 처리</td>
 <td>클라우드: 전역 게임 상태와 장기 데이터 관리</td>
 </tr>
 <tr>
-<td>게임·자율주행 요구 (p.8, p.21)</td>
+<td>게임·자율주행 요구 <span class="pg">p.8, p.21</span></td>
 <td>덜 중요: 평균 처리량</td>
 <td>중요: 순간적인 반응성과 지리적 근접성</td>
 </tr>
@@ -2179,38 +2805,41 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <td>5ms: 최대 10cm만 이동</td>
 </tr>
 <tr>
-<td>엣지 vs 포그 (p.6, p.15)</td>
+<td>엣지 vs 포그 <span class="pg">p.6, p.15</span></td>
 <td>엣지: 데이터가 생성되는 지점 가까이에서 우선 처리</td>
 <td>포그: 엣지와 중앙 클라우드 사이 중간 계층에서 연결·조정</td>
 </tr>
 <tr>
-<td>포그 정의: NIST vs IEEE 1934 (p.15)</td>
+<td>포그 정의: NIST vs IEEE 1934 <span class="pg">p.15</span></td>
 <td>NIST: 네트워크 내부에 응용·관리·데이터 분석 기능을 분산하는 분산·연합형 계산 모델</td>
 <td>IEEE 1934: 클라우드에서 사물에 이르는 연속체에 컴퓨팅·저장·제어·네트워킹 기능을 두는 구조</td>
 </tr>
 <tr>
-<td>포그 장점 vs 단점 (p.18)</td>
+<td>포그 장점 vs 단점 <span class="pg">p.18</span></td>
 <td>장점: 지연 감소와 실시간성 향상, 네트워크 부하 감소(백홀 트래픽·대역폭 비용 절감), 지역 자율성, 데이터 지역성</td>
 <td>단점: 운영 복잡성 증가, 상호운용성의 어려움, 워크로드 선택의 필요성</td>
 </tr>
 <tr>
-<td>SASE의 두 축 (p.12)</td>
+<td>SASE의 두 축 <span class="pg">p.12</span></td>
 <td>Network as a Service(Connect it): SD-WAN, CDN, WAN Optimization 등</td>
 <td>Network Security as a Service(Secure it): CASB, Cloud SWG, ZTNA/VPN, FWaaS, DNS, RBI 등</td>
 </tr>
 <tr>
-<td>CASB vs SWG (p.13)</td>
+<td>CASB vs SWG <span class="pg">p.13</span></td>
 <td>CASB: 현황 확인, 데이터 보호·위협 탐지·규정 준수 정책 적용</td>
 <td>SWG: 트래픽 검사로 악성 사이트·멀웨어·피싱 차단</td>
 </tr>
 <tr>
-<td>ZTNA vs FWaaS (p.13)</td>
+<td>ZTNA vs FWaaS <span class="pg">p.13</span></td>
 <td>ZTNA: 신원·보안 상태·접속 맥락 확인 후 최소 권한 접근</td>
 <td>FWaaS: IPS·DNS 보안 등 차세대 방화벽 기능을 클라우드로 제공</td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>엣지 컴퓨팅 정의: 데이터가 생성되는 지점 가까이에서 우선 처리하는 분산형 컴퓨팅. 응답 시간과 중앙 전송 데이터 양을 줄임</li>
 <li>엣지는 클라우드를 대체하지 않고 보완하는 계층(엣지는 짧은 지연 작업, 클라우드는 장기 저장·전역 분석·대규모 모델 학습)</li>
@@ -2221,38 +2850,53 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>포그 장점(지연 감소, 네트워크 부하 감소, 지역 자율성, 데이터 지역성)과 단점(운영 복잡성, 상호운용성, 워크로드 선택) 구분</li>
 <li>포그 보안 통제: 장치 인증·상호 인증, 최소 권한·제로 트러스트, 네트워크 세분화·암호화·로그 관리·AI 모델 보호</li>
 </ol>
-<hr />
-<h2>13강 클라우드 서비스 트렌드 (글로벌 CSP, 국내 CSP, 부하 테스트)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s17"><h2><span class="no">13강</span>클라우드 서비스 트렌드<small>글로벌 CSP, 국내 CSP, 부하 테스트</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>글로벌 CSP</li>
 <li>국내 CSP</li>
 <li>[실습] 부하테스트</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>2024년 세계 IaaS 시장: 1,718억 달러, 전년보다 22.5% 성장. AWS 37.7%, Microsoft 23.9%, Google 9.0%, TOP5(Big3+Alibaba·Huawei) 합계 82.1% (출처: 가트너) (p.4)</li>
-<li>2025년 클라우드 인프라 서비스 시장: 4,190억 달러(IaaS+PaaS+호스티드 프라이빗 포함). AWS 28%, MS 21%, Google 14% → Big3 약 63% (출처: 시너지) (p.4)</li>
-<li>시장 성장동력: 생성형 AI가 핵심 동인. 2025 4Q 20% 성장, 9개 분기 연속 성장률 상승, AI 수요와 클라우드 마이그레이션·현대화가 함께 늘어남 (p.5)</li>
-<li>소버린 클라우드(주권형 클라우드): 데이터 주권·규제 대응용 클라우드. 2026년 세계 IaaS 지출 35.6% 증가 전망, 정부가 최대 수요처 (p.6)</li>
-<li>워크로드 이동 전망: 기존 워크로드의 20%가 글로벌 CSP에서 로컬 사업자로 옮겨 갈 전망 (p.6)</li>
-<li>AWS: 2006년 시작한 선도 사업자. 39개 리전·123개 가용영역, EC2·S3·RDS, 자체 실리콘 Graviton·Trainium, Outposts (p.7)</li>
-<li>MS Azure: Office 365 등 SaaS와 IaaS·PaaS 함께 제공. 60개 이상 리전, Foundry, Azure Arc, 100개 이상 컴플라이언스 인증 (p.8)</li>
-<li>Google Cloud: 검색·Gmail·YouTube 운영 경험 기반. Compute Engine·App Engine·Cloud Storage, Vertex AI, TPU (p.9)</li>
-<li>네오클라우드: 신흥 GPU 특화 사업자. CoreWeave가 분기 15억 달러 이상으로 TOP10 진입 (p.10)</li>
-<li>OCI / IBM Cloud: OCI는 분산형·멀티클라우드에 DB·기업 업무 중심, IBM은 Satellite 기반 분산 하이브리드에 금융 특화 (p.10)</li>
-<li>국내 민간 시장: 글로벌 CSP 편중이 세계 평균보다 강함. 이용률은 AWS 60.2%, Azure 24.0%, 네이버 20.5%, 구글 19.9% 순(복수응답) (p.12)</li>
-<li>CSAP: 클라우드컴퓨팅법에 근거한 공공 부문 보안인증. 공공 사업 참여에 필수 (p.13)</li>
-<li>CSAP 등급제(2023년 1월 도입): 상(안보·외교 등 중요 국가시스템) / 중(비공개 업무자료 포함) / 하(개인정보 없는 공개 데이터, 논리적 망분리 허용) (p.13)</li>
-<li>N2SF: 국가 망 보안체계. 수립되면 CSAP 상·중등급 기준이 영향을 받을 것으로 예상 (p.13)</li>
-<li>네이버클라우드: 국내 유일 AI 풀스택 지향. 데이터센터 각 세종 + 클라우드·GPU + 하이퍼클로바X (p.14)</li>
-<li>KT클라우드: 데이터센터·네트워크 자산 기반 인프라 사업자. 서울·경북 멀티 리전 공공 클라우드, 액체냉각(D2C) 상용화 (p.15)</li>
-<li>NHN클라우드: 오픈스택 기반 클라우드 네이티브. 공공·금융·게임 버티컬, AI 풀스택 브랜드 팩토리X (p.16)</li>
-<li>국가AI컴퓨팅센터: 국내 CSP 연합으로 AI 인프라 구축. 첨단 GPU 확보와 국산 NPU 활성화를 병행 (p.17)</li>
+<li>2024년 세계 IaaS 시장: 1,718억 달러, 전년보다 22.5% 성장. AWS 37.7%, Microsoft 23.9%, Google 9.0%, TOP5(Big3+Alibaba·Huawei) 합계 82.1% (출처: 가트너) <span class="pg">p.4</span></li>
+<li>2025년 클라우드 인프라 서비스 시장: 4,190억 달러(IaaS+PaaS+호스티드 프라이빗 포함). AWS 28%, MS 21%, Google 14% → Big3 약 63% (출처: 시너지) <span class="pg">p.4</span></li>
+<li>시장 성장동력: 생성형 AI가 핵심 동인. 2025 4Q 20% 성장, 9개 분기 연속 성장률 상승, AI 수요와 클라우드 마이그레이션·현대화가 함께 늘어남 <span class="pg">p.5</span></li>
+<li>소버린 클라우드(주권형 클라우드): 데이터 주권·규제 대응용 클라우드. 2026년 세계 IaaS 지출 35.6% 증가 전망, 정부가 최대 수요처 <span class="pg">p.6</span></li>
+<li>워크로드 이동 전망: 기존 워크로드의 20%가 글로벌 CSP에서 로컬 사업자로 옮겨 갈 전망 <span class="pg">p.6</span></li>
+<li>AWS: 2006년 시작한 선도 사업자. 39개 리전·123개 가용영역, EC2·S3·RDS, 자체 실리콘 Graviton·Trainium, Outposts <span class="pg">p.7</span></li>
+<li>MS Azure: Office 365 등 SaaS와 IaaS·PaaS 함께 제공. 60개 이상 리전, Foundry, Azure Arc, 100개 이상 컴플라이언스 인증 <span class="pg">p.8</span></li>
+<li>Google Cloud: 검색·Gmail·YouTube 운영 경험 기반. Compute Engine·App Engine·Cloud Storage, Vertex AI, TPU <span class="pg">p.9</span></li>
+<li>네오클라우드: 신흥 GPU 특화 사업자. CoreWeave가 분기 15억 달러 이상으로 TOP10 진입 <span class="pg">p.10</span></li>
+<li>OCI / IBM Cloud: OCI는 분산형·멀티클라우드에 DB·기업 업무 중심, IBM은 Satellite 기반 분산 하이브리드에 금융 특화 <span class="pg">p.10</span></li>
+<li>국내 민간 시장: 글로벌 CSP 편중이 세계 평균보다 강함. 이용률은 AWS 60.2%, Azure 24.0%, 네이버 20.5%, 구글 19.9% 순(복수응답) <span class="pg">p.12</span></li>
+<li>CSAP: 클라우드컴퓨팅법에 근거한 공공 부문 보안인증. 공공 사업 참여에 필수 <span class="pg">p.13</span></li>
+<li>CSAP 등급제(2023년 1월 도입): 상(안보·외교 등 중요 국가시스템) / 중(비공개 업무자료 포함) / 하(개인정보 없는 공개 데이터, 논리적 망분리 허용) <span class="pg">p.13</span></li>
+<li>N2SF: 국가 망 보안체계. 수립되면 CSAP 상·중등급 기준이 영향을 받을 것으로 예상 <span class="pg">p.13</span></li>
+<li>네이버클라우드: 국내 유일 AI 풀스택 지향. 데이터센터 각 세종 + 클라우드·GPU + 하이퍼클로바X <span class="pg">p.14</span></li>
+<li>KT클라우드: 데이터센터·네트워크 자산 기반 인프라 사업자. 서울·경북 멀티 리전 공공 클라우드, 액체냉각(D2C) 상용화 <span class="pg">p.15</span></li>
+<li>NHN클라우드: 오픈스택 기반 클라우드 네이티브. 공공·금융·게임 버티컬, AI 풀스택 브랜드 팩토리X <span class="pg">p.16</span></li>
+<li>국가AI컴퓨팅센터: 국내 CSP 연합으로 AI 인프라 구축. 첨단 GPU 확보와 국산 NPU 활성화를 병행 <span class="pg">p.17</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
 <p>해당 없음 (3장 [실습] 부하테스트는 강의록에 제목만 있고 절차·코드 내용이 없음, p.18)</p>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2405,7 +3049,10 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>경쟁 축이 VM 수량·리전·단가에서 생성형 AI, 자체 AI 가속기, 소버린 클라우드, 산업 특화 솔루션으로 옮겨 감</li>
 <li>사업자별 강점: AWS 서비스 범위·레퍼런스 / Azure 업무 환경 결합·하이브리드 관리 / Google 데이터·AI 플랫폼·맞춤형 실리콘</li>
@@ -2416,7 +3063,11 @@ CONTENT(TV Shows·Movies·Original Content) → NETFLIX STACK(AWS: Storage on S3
 <li>국내 CSP 특징 구분: 네이버(AI 풀스택·하이퍼클로바X), KT(데이터센터·네트워크·D2C 액체냉각), NHN(오픈스택·팩토리X)</li>
 <li>오늘날 CSP는 가상 서버 제공자를 넘어 AI·데이터·보안·산업 솔루션을 통합 제공하는 플랫폼 사업자</li>
 </ul>
-<hr />
+
+</section>
+</section>
+</section>
+<a class="totop" href="#toc">↑ 목차</a>
 </main>
 </body>
 </html>

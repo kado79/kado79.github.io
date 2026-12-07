@@ -10,43 +10,103 @@ let u = null; try { u = JSON.parse(localStorage.getItem('knou-user')); } catch (
 if (!(u && u.id && u.name)) location.replace('../?next=' + encodeURIComponent(location.pathname));
 </script>
 <style>
-:root { --bg:#f6f7f9; --card:#fff; --text:#1a202c; --muted:#5a6475; --line:#dde2ea; --accent:#2b6cb0; --code:#eef1f5; }
+:root { --bg:#f3f5f8; --card:#fff; --text:#1f2733; --muted:#677285; --line:#e1e5eb; --accent:#2b6cb0; --onacc:#fff;
+        --code:#eef1f5; --th:#eaf0f7; --zebra:#f8fafc;
+        --goal:#5b6b82; --key:#2b6cb0; --proc:#2c7a7b; --cmp:#6b46c1; --exam:#c05621; --skip:#8a95a6; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14171c; --card:#1d2128; --text:#e6e9ee; --muted:#9aa3b2; --line:#2e3440; --accent:#63a4ff; --code:#262b34; }
+  :root { --bg:#121519; --card:#1b1f26; --text:#e4e8ee; --muted:#939dad; --line:#2c323c; --accent:#6aa8ff; --onacc:#0d1b2e;
+          --code:#262c35; --th:#242b36; --zebra:#1f242b;
+          --goal:#9fb0c6; --key:#6aa8ff; --proc:#4fd1c5; --cmp:#b794f4; --exam:#f6ad55; --skip:#7c8798; }
 }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
-       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }
-main { max-width:820px; margin:0 auto; padding:20px 16px 60px; }
-nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--text); font-size:16px; line-height:1.75; word-break:keep-all;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }   /* keep-all: 한글 낱말 중간에서 줄을 바꾸지 않는다 */
+main { max-width:860px; margin:0 auto; padding:16px 14px 90px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
 nav a { font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
         color:var(--accent); background:var(--card); }
-nav a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+nav a.on { background:var(--accent); border-color:var(--accent); color:var(--onacc); }
 h1 { font-size:22px; line-height:1.4; margin:22px 0 10px; }
-h2 { font-size:19px; line-height:1.4; margin:32px 0 10px; padding-left:10px; border-left:4px solid var(--accent); }
-h3 { font-size:16px; margin:22px 0 6px; }
+h1.title { font-size:24px; margin:14px 0 4px; }
+.lead { color:var(--muted); font-size:14px; }
+.lead p { margin:0 0 4px; }
 p, li { overflow-wrap:anywhere; }
-ul, ol { padding-left:22px; }
-hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+ul, ol { padding-left:22px; margin:6px 0 10px; }
+li { margin:4px 0; }
+li::marker { color:var(--muted); }
 img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8px; background:#fff; }
-.tbl { overflow-x:auto; margin:10px 0 14px; }
-table { border-collapse:collapse; min-width:100%; font-size:14px; background:var(--card); }
-th, td { border:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
-th { background:var(--code); }
+/* 목차 */
+.toc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px 10px; margin:14px 0 6px; scroll-margin-top:10px; }
+.toc b { display:block; font-size:13px; color:var(--muted); margin:4px 0 2px; }
+.toc ol { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:0 16px; }
+.toc li { margin:0; }
+.toc a { display:flex; gap:8px; padding:4px 6px; border-radius:6px; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.5; }
+.toc a:hover { background:var(--th); }
+.toc .n { flex:none; min-width:2.6em; color:var(--accent); font-weight:700; }
+/* 큰 묶음(과목 전체 개관·강별 요약)과 강마다 카드 */
+.part > h1 { font-size:20px; margin:34px 0 0; padding-bottom:6px; border-bottom:2px solid var(--line); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 22px 8px; margin:16px 0; scroll-margin-top:10px; }
+.card > h2 { font-size:19px; line-height:1.45; margin:0 0 10px; }
+.card > h2 .no { display:inline-block; margin-right:8px; padding:1px 10px; border-radius:10px; font-size:14px; vertical-align:2px;
+                 background:var(--accent); color:var(--onacc); }
+.card > h2 small { display:block; margin-top:4px; font-size:14px; font-weight:400; color:var(--muted); }
+/* 강 안의 소단원: 학습목표·핵심 개념·공식·비교·시험 포인트를 색 이름표로 나눈다 */
+.blk { --k:var(--accent); margin:12px 0 18px; }
+.blk > h3 { display:inline-block; margin:0 0 6px; padding:2px 12px; border-radius:999px; font-size:14px; line-height:1.6;
+            color:var(--k); background:var(--th); background:color-mix(in srgb, var(--k) 13%, transparent); }
+.blk.other > h3 { display:block; padding:0 0 0 10px; border-radius:0; border-left:3px solid var(--accent); background:none; color:var(--text); font-size:16px; }
+.blk.goal { --k:var(--goal); } .blk.key { --k:var(--key); } .blk.proc { --k:var(--proc); }
+.blk.cmp { --k:var(--cmp); } .blk.skip { --k:var(--skip); opacity:.8; }
+.blk.exam { --k:var(--exam); padding:12px 16px 4px; border-radius:12px;
+            background:var(--zebra); background:color-mix(in srgb, var(--exam) 7%, var(--card));
+            border:1px solid var(--line); border-color:color-mix(in srgb, var(--exam) 35%, var(--card)); }
+.blk.key li > strong:first-child, .lbl > strong { color:var(--k); }
+.sub { margin:16px 0 4px; }
+.sub-note { display:block; font-size:14px; color:var(--muted); }
+.lbl ul { margin-top:2px; }
+.note { font-size:14px; color:var(--muted); }
+.pg { margin-left:3px; padding:0 6px; border-radius:6px; font-size:12px; font-weight:400; white-space:nowrap; vertical-align:1px;
+      color:var(--muted); background:var(--code); }
+/* 표 */
+.tbl { overflow-x:auto; margin:8px 0 16px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.6; background:var(--card); }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:break-word; }
+th + th, td + td { border-left:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:0; }
+th { background:var(--th); }
+tbody tr:nth-child(even) td { background:var(--zebra); }
+td:first-child:not(:only-child) { font-weight:600; }
 code { font-family:Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
 pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 pre code { padding:0; background:none; }
+.totop { position:fixed; right:14px; bottom:14px; padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none;
+         color:var(--onacc); background:var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.25); }
+@media (max-width:600px) {
+  main { padding:12px 10px 90px; }
+  .card { padding:14px 14px 6px; border-radius:12px; }
+  .blk.exam { padding:10px 12px 2px; }
+}
 </style>
 </head>
 <body>
 <main>
 <nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html" class=on>요약집</a></nav>
-<h1>프로그래밍언어론 기말시험 대비 요약집</h1>
+<h1 class="title">프로그래밍언어론 기말시험 대비 요약집</h1>
+<div class="lead">
 <p>자료: 프로그래밍언어론 강의록. 쪽 번호(p.)는 각 강의록 PDF 의 쪽 번호.</p>
-<h1>과목 전체 개관</h1>
-<h2>1. 과목 전체 흐름</h2>
+</div>
+<div class="toc" id="toc"><b>과목 전체 개관</b><ol><li><a href="#s1">과목 전체 흐름</a></li><li><a href="#s2">강의별 한 줄 요약</a></li><li><a href="#s3">강을 넘나들며 헷갈리는 개념 비교</a></li><li><a href="#s4">시험 직전 암기 포인트 15</a></li></ol><b>강별 요약</b><ol><li><a href="#s5"><span class="n">01강</span>프로그래밍 언어 소개</a></li><li><a href="#s6"><span class="n">02강</span>프로그래밍 언어의 발전 및 동작 원리</a></li><li><a href="#s7"><span class="n">03강</span>프로그래밍 언어 패러다임</a></li><li><a href="#s8"><span class="n">04강</span>구문론과 의미론</a></li><li><a href="#s9"><span class="n">05강</span>구문 분석</a></li><li><a href="#s10"><span class="n">06강</span>프로그래밍 언어의 구현</a></li><li><a href="#s11"><span class="n">07강</span>변수와 바인딩</a></li><li><a href="#s12"><span class="n">08강</span>변수의 영역</a></li><li><a href="#s13"><span class="n">09강</span>타입</a></li><li><a href="#s14"><span class="n">10강</span>복합타입</a></li><li><a href="#s15"><span class="n">11강</span>수식</a></li><li><a href="#s16"><span class="n">12강</span>문장</a></li><li><a href="#s17"><span class="n">13강</span>서브프로그램 개요</a></li><li><a href="#s18"><span class="n">14강</span>서브프로그램 구현</a></li><li><a href="#s19"><span class="n">15강</span>객체지향과 다형성</a></li></ol></div>
+<section class="part"><h1>과목 전체 개관</h1>
+
+
+<section class="card" id="s1"><h2>1. 과목 전체 흐름</h2>
+
 <p>프로그래밍 언어의 정의·기능·구성 요소(01)와 언어의 역사·동작 원리·평가 기준(02), 패러다임(03)으로 큰 그림을 잡은 뒤, 프로그램의 형태와 의미를 기술하는 구문론·의미론(04), 문법에 맞는지 가리는 구문 분석(05), 인터프리터·컴파일러로 실행되게 만드는 언어 구현(06)을 다룬다. 이어서 언어의 구성 요소를 하나씩 깊이 들어가 변수와 바인딩(07)·영역(08), 단순타입(09)·복합타입(10), 수식(11)·문장(12), 서브프로그램의 인수 전달(13)과 활성레코드 기반 구현(14)을 거쳐 추상 자료형·객체·다형성(15)으로 마무리한다. 강 전체를 꿰는 축은 "언제 결정되는가(정적 vs 동적)"와 "효율성·신뢰성·가독성·작성력 사이의 절충"이다.</p>
-<h2>2. 강의별 한 줄 요약</h2>
+
+</section>
+<section class="card" id="s2"><h2>2. 강의별 한 줄 요약</h2>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -133,8 +193,13 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h2>3. 강을 넘나들며 헷갈리는 개념 비교</h2>
-<h3>① 정적 vs 동적 (04·07·08·14강)</h3>
+
+</section>
+<section class="card" id="s3"><h2>3. 강을 넘나들며 헷갈리는 개념 비교</h2>
+
+
+<section class="blk other"><h3>① 정적 vs 동적 (04·07·08·14강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -171,7 +236,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>② 언어 구현의 짝 개념 (02·05·06강)</h3>
+
+</section>
+<section class="blk other"><h3>② 언어 구현의 짝 개념 (02·05·06강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -208,7 +276,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>③ 타입 강도와 타입 변환 (01·09·11·12강)</h3>
+
+</section>
+<section class="blk other"><h3>③ 타입 강도와 타입 변환 (01·09·11·12강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -231,7 +302,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>④ 결합 방향과 우선순위 (05·11·12강)</h3>
+
+</section>
+<section class="blk other"><h3>④ 결합 방향과 우선순위 (05·11·12강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -263,7 +337,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>⑤ 서브프로그램 계열 용어 (01·13·14강)</h3>
+
+</section>
+<section class="blk other"><h3>⑤ 서브프로그램 계열 용어 (01·13·14강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -290,7 +367,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>⑥ 매개변수 전달 방식과 별칭 (10·13강)</h3>
+
+</section>
+<section class="blk other"><h3>⑥ 매개변수 전달 방식과 별칭 (10·13강)</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -327,7 +407,11 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h2>4. 시험 직전 암기 포인트 15</h2>
+
+</section>
+</section>
+<section class="card" id="s4"><h2>4. 시험 직전 암기 포인트 15</h2>
+
 <ol>
 <li>프로그래밍 언어 = 컴퓨터가 수행할 수 있고 사람이 읽을 수 있는 형태로 계산을 나타내는 표기 체계. 구성 요소 6가지는 데이터·연산·명령어·서브프로그램·타입·모듈.</li>
 <li>'최초' 짝: 함수형 LISP, 논리 Prolog, 객체지향 등장 Simula, GUI·마우스 Smalltalk. 개발자: Fortran-배커스, LISP-매카시, Cobol-호퍼, C-리치, Java-고슬링, Python-반 로섬.</li>
@@ -345,63 +429,80 @@ pre code { padding:0; background:none; }
 <li>정적 체인 참조는 (체인변위, 지역변위), 디스플레이 참조는 (디스플레이 변위 = 선언된 서브프로그램의 정적 깊이, 지역변위). 정적 깊이 p면 디스플레이 항목 p+1개.</li>
 <li>다형성 3종: 경험적(중복정의)·매개변수적(template·제너릭)·서브타입=순수(IS-A 상속). 다이아몬드 상속 문제는 C++ 가상 상속으로 해결.</li>
 </ol>
-<hr />
-<h1>강별 요약</h1>
-<h2>01강 프로그래밍 언어 소개 (프로그래밍 언어란 무엇인가, 프로그래밍 언어의 기능, 구성 요소, 학습 방법)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="part"><h1>강별 요약</h1>
+
+
+<section class="card" id="s5"><h2><span class="no">01강</span>프로그래밍 언어 소개<small>프로그래밍 언어란 무엇인가, 프로그래밍 언어의 기능, 구성 요소, 학습 방법</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>프로그래밍 언어란 무엇인가?</li>
 <li>프로그래밍 언어의 기능</li>
 <li>프로그래밍 언어의 구성 요소</li>
 <li>프로그래밍 언어의 학습 방법</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>언어</strong>: 의사전달 수단. 한 사람의 생각을 다른 사람에게 전달하는 데 사용하며, 자연어는 말·글 두 형태로 존재 (p.4)</li>
-<li><strong>프로그램</strong>: 컴퓨터가 수행할 명령어를 순서대로 나열해 둔 것 (p.5)</li>
-<li><strong>프로그래밍 언어</strong>: 프로그램 작성에 쓰는 언어. 주로 사람의 생각을 기계에 전달하지만 사람도 고려해야 함 (p.5)</li>
-<li><strong>프로그래밍 언어 정의</strong>: 컴퓨터가 수행할 수 있고 사람이 읽을 수 있는 형태로 계산을 나타내는 표기 체계 (p.6)</li>
-<li><strong>기본 기능</strong>: 작성력(프로그래머의 의도를 나타냄), 가독성(쉽게 해독할 수 있음), 실행 가능성(컴퓨터에서 실행될 수 있음) (p.12)</li>
-<li><strong>부가 기능</strong>: 추상화(대상을 간략하게 추려 나타냄), 모듈화(복잡한 대상을 나누어 구성함) (p.13)</li>
-<li><strong>특성</strong>: 기계적(엄밀한 규칙에 따라 정의되어 기계적으로 처리 가능), 구조적(자료구조·제어구조 같은 복잡한 구조를 나타냄), 가변적(시대의 필요에 따라 바뀜) (p.14)</li>
-<li><strong>고급언어</strong>: 기계 독립적으로 정의되고 실행될 수 있는 언어. C, Java, Python 등이며 추상화 수준에 따라 여러 스펙트럼으로 존재 (p.16)</li>
-<li><strong>저급언어</strong>: 기계에 종속적인 언어. 기계어, 어셈블리어 (p.16)</li>
-<li><strong>데이터</strong>: 자료를 프로그램이 처리할 수 있는 형태로 나타낸 것(수, 문자, 문자열, 멀티미디어 데이터 등). 이진 데이터와 텍스트 데이터로 나뉨 (p.19)</li>
-<li><strong>연산</strong>: 데이터를 처리하는 방법. 연산을 적용하면 새로운 데이터가 결과로 나옴 (p.20)</li>
-<li><strong>연산자 / 변수 / 대입 연산</strong>: 특별한 연산을 수행하는 함수 / 연산 결과를 저장하는 이름 / 변수에 값을 부여하는 연산 (p.20)</li>
-<li><strong>수식 / 문장</strong>: 값을 나타내는 표현 / 처리를 나타내는 표현 (p.21)</li>
-<li><strong>명령어</strong>: 특정 작업을 지시하는 단어(if, while 등) (p.22)</li>
-<li><strong>원시 연산 / 사용자 정의 연산 / 라이브러리</strong>: 언어가 기본 제공하는 연산 / 프로그래머가 추가로 정의한 연산 / 자주 쓸 만한 연산을 미리 정의해 둔 것 (p.23)</li>
-<li><strong>서브프로그램</strong>: 전체 프로그램을 이루는 작은 코드 블록에 이름을 붙인 것. 서브루틴이라고도 함 (p.24)</li>
-<li><strong>타입</strong>: 데이터 집합과 연산 집합을 합친 개념. 연산의 안전성을 보장하는 데 필요 (p.25)</li>
-<li><strong>타입 안전</strong>: 프로그램 안의 모든 연산과 함수가 타입 안전성을 만족하는 프로그램 (p.25)</li>
-<li><strong>모듈</strong>: 독립적인 프로그램 구성 단위. 서브프로그램도 모듈의 일종 (p.27)</li>
-<li><strong>구문론 / 의미론</strong>: 프로그래밍 언어의 두 측면. 작성한 프로그램(데이터, 연산) / 실행 시 프로세스(메모리, 수행 흐름) (p.29)</li>
+<li><strong>언어</strong>: 의사전달 수단. 한 사람의 생각을 다른 사람에게 전달하는 데 사용하며, 자연어는 말·글 두 형태로 존재 <span class="pg">p.4</span></li>
+<li><strong>프로그램</strong>: 컴퓨터가 수행할 명령어를 순서대로 나열해 둔 것 <span class="pg">p.5</span></li>
+<li><strong>프로그래밍 언어</strong>: 프로그램 작성에 쓰는 언어. 주로 사람의 생각을 기계에 전달하지만 사람도 고려해야 함 <span class="pg">p.5</span></li>
+<li><strong>프로그래밍 언어 정의</strong>: 컴퓨터가 수행할 수 있고 사람이 읽을 수 있는 형태로 계산을 나타내는 표기 체계 <span class="pg">p.6</span></li>
+<li><strong>기본 기능</strong>: 작성력(프로그래머의 의도를 나타냄), 가독성(쉽게 해독할 수 있음), 실행 가능성(컴퓨터에서 실행될 수 있음) <span class="pg">p.12</span></li>
+<li><strong>부가 기능</strong>: 추상화(대상을 간략하게 추려 나타냄), 모듈화(복잡한 대상을 나누어 구성함) <span class="pg">p.13</span></li>
+<li><strong>특성</strong>: 기계적(엄밀한 규칙에 따라 정의되어 기계적으로 처리 가능), 구조적(자료구조·제어구조 같은 복잡한 구조를 나타냄), 가변적(시대의 필요에 따라 바뀜) <span class="pg">p.14</span></li>
+<li><strong>고급언어</strong>: 기계 독립적으로 정의되고 실행될 수 있는 언어. C, Java, Python 등이며 추상화 수준에 따라 여러 스펙트럼으로 존재 <span class="pg">p.16</span></li>
+<li><strong>저급언어</strong>: 기계에 종속적인 언어. 기계어, 어셈블리어 <span class="pg">p.16</span></li>
+<li><strong>데이터</strong>: 자료를 프로그램이 처리할 수 있는 형태로 나타낸 것(수, 문자, 문자열, 멀티미디어 데이터 등). 이진 데이터와 텍스트 데이터로 나뉨 <span class="pg">p.19</span></li>
+<li><strong>연산</strong>: 데이터를 처리하는 방법. 연산을 적용하면 새로운 데이터가 결과로 나옴 <span class="pg">p.20</span></li>
+<li><strong>연산자 / 변수 / 대입 연산</strong>: 특별한 연산을 수행하는 함수 / 연산 결과를 저장하는 이름 / 변수에 값을 부여하는 연산 <span class="pg">p.20</span></li>
+<li><strong>수식 / 문장</strong>: 값을 나타내는 표현 / 처리를 나타내는 표현 <span class="pg">p.21</span></li>
+<li><strong>명령어</strong>: 특정 작업을 지시하는 단어(if, while 등) <span class="pg">p.22</span></li>
+<li><strong>원시 연산 / 사용자 정의 연산 / 라이브러리</strong>: 언어가 기본 제공하는 연산 / 프로그래머가 추가로 정의한 연산 / 자주 쓸 만한 연산을 미리 정의해 둔 것 <span class="pg">p.23</span></li>
+<li><strong>서브프로그램</strong>: 전체 프로그램을 이루는 작은 코드 블록에 이름을 붙인 것. 서브루틴이라고도 함 <span class="pg">p.24</span></li>
+<li><strong>타입</strong>: 데이터 집합과 연산 집합을 합친 개념. 연산의 안전성을 보장하는 데 필요 <span class="pg">p.25</span></li>
+<li><strong>타입 안전</strong>: 프로그램 안의 모든 연산과 함수가 타입 안전성을 만족하는 프로그램 <span class="pg">p.25</span></li>
+<li><strong>모듈</strong>: 독립적인 프로그램 구성 단위. 서브프로그램도 모듈의 일종 <span class="pg">p.27</span></li>
+<li><strong>구문론 / 의미론</strong>: 프로그래밍 언어의 두 측면. 작성한 프로그램(데이터, 연산) / 실행 시 프로세스(메모리, 수행 흐름) <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
 <ul>
-<li><strong>타입 안전성 조건</strong> (p.25): 함수 f 의 타입이 <code>f(x): A → B</code> 이면 <strong>모든 a ∈ A 에 대해 f(a) ∈ B</strong> 여야 한다.</li>
-<li><strong>프로그래밍 언어 스펙트럼</strong> (p.15):<ol>
+<li><strong>타입 안전성 조건</strong> <span class="pg">p.25</span>: 함수 f 의 타입이 <code>f(x): A → B</code> 이면 <strong>모든 a ∈ A 에 대해 f(a) ∈ B</strong> 여야 한다.</li>
+<li><strong>프로그래밍 언어 스펙트럼</strong> <span class="pg">p.15</span>:<ol>
 <li>프로그래머가 <strong>요구사항</strong>을, 컴퓨터 구조가 <strong>제약사항</strong>을 프로그래밍 언어에 준다.</li>
 <li>추상화 수준(낮음 → 높음): 어셈블리어 → C → Python</li>
 </ol>
 </li>
-<li><strong>예시 코드</strong> (p.7, p.12): <code>if (a &gt; 0) printf("positive\n");</code></li>
-<li><strong>학습 방법</strong> (p.30): 좋은 프로그램을 많이 읽기 → 많이 작성해 보기 → 직접 실행해 보며 많이 생각하기</li>
-<li><strong>학습 요령 3가지</strong> (p.32):<ol>
+<li><strong>예시 코드</strong> <span class="pg">p.7, p.12</span>: <code>if (a &gt; 0) printf("positive\n");</code></li>
+<li><strong>학습 방법</strong> <span class="pg">p.30</span>: 좋은 프로그램을 많이 읽기 → 많이 작성해 보기 → 직접 실행해 보며 많이 생각하기</li>
+<li><strong>학습 요령 3가지</strong> <span class="pg">p.32</span>:<ol>
 <li>눈보다 손: 직접 타이핑하고 실행하며 체화</li>
 <li>그림으로 생각: 데이터 구조를 그림으로 그리고 변화 과정 따라가기</li>
 <li>점진적 변경: 처음부터 완벽하게 쓰려 하지 말고 조금씩 넓혀 나가기</li>
 </ol>
 </li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
 <th>구분</th>
 <th>자연어</th>
-<th>프로그래밍 언어 (p.7)</th>
+<th>프로그래밍 언어 <span class="pg">p.7</span></th>
 </tr>
 </thead>
 <tbody>
@@ -425,8 +526,8 @@ pre code { padding:0; background:none; }
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>기본 기능 (p.12)</th>
-<th>부가 기능 (p.13)</th>
+<th>기본 기능 <span class="pg">p.12</span></th>
+<th>부가 기능 <span class="pg">p.13</span></th>
 </tr>
 </thead>
 <tbody>
@@ -440,7 +541,7 @@ pre code { padding:0; background:none; }
 <thead>
 <tr>
 <th>고급언어</th>
-<th>저급언어 (p.16)</th>
+<th>저급언어 <span class="pg">p.16</span></th>
 </tr>
 </thead>
 <tbody>
@@ -463,23 +564,23 @@ pre code { padding:0; background:none; }
 </thead>
 <tbody>
 <tr>
-<td>함수 vs 프로시저 (p.24)</td>
+<td>함수 vs 프로시저 <span class="pg">p.24</span></td>
 <td>결과값을 반환함 vs 반환하지 않음</td>
 </tr>
 <tr>
-<td>이진 데이터 vs 텍스트 데이터 (p.19)</td>
+<td>이진 데이터 vs 텍스트 데이터 <span class="pg">p.19</span></td>
 <td>이진수의 나열(임의의 비정형 데이터 모두 포함) vs 문자열을 나타냄</td>
 </tr>
 <tr>
-<td>수식 vs 문장 (p.21)</td>
+<td>수식 vs 문장 <span class="pg">p.21</span></td>
 <td>값을 나타내는 표현 vs 처리를 나타내는 표현</td>
 </tr>
 <tr>
-<td>원시 연산 vs 사용자 정의 연산 (p.23)</td>
+<td>원시 연산 vs 사용자 정의 연산 <span class="pg">p.23</span></td>
 <td>언어가 기본 제공 vs 프로그래머가 추가 정의</td>
 </tr>
 <tr>
-<td>구문론 vs 의미론 (p.29)</td>
+<td>구문론 vs 의미론 <span class="pg">p.29</span></td>
 <td>작성한 프로그램(데이터, 연산) vs 실행 시 프로세스(메모리, 수행 흐름)</td>
 </tr>
 </tbody>
@@ -487,7 +588,7 @@ pre code { padding:0; background:none; }
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>타입 안전성에 따른 분류 (p.26)</th>
+<th>타입 안전성에 따른 분류 <span class="pg">p.26</span></th>
 <th>정의</th>
 </tr>
 </thead>
@@ -509,7 +610,7 @@ pre code { padding:0; background:none; }
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>언어 선택 (p.31)</th>
+<th>언어 선택 <span class="pg">p.31</span></th>
 <th>기준</th>
 </tr>
 </thead>
@@ -525,66 +626,81 @@ pre code { padding:0; background:none; }
 </tbody>
 </table></div>
 <ul>
-<li><strong>모듈의 특징</strong> (p.27): 내부와 외부를 구별 / 독자적인 이름 공간을 차지하고 관리 / 변수·함수·타입 등 언어가 제공하는 거의 모든 것을 포함하는 단위</li>
-<li><strong>배워야 하는 이유</strong>: 비트겐슈타인 "내 언어의 한계가 내 세상의 한계이다"(사고 능력 확장, 현명한 언어 선택) (p.9) / 스티브 잡스 "프로그래밍은 생각하는 방법을 가르쳐 준다"(체계적으로 생각하는 법, 변화를 표현하는 법) (p.10)</li>
-<li><strong>프로그래밍 언어론을 배우는 이유</strong> (p.33): 새 언어를 쉽게 익히고, 지금 쓰는 언어를 더 잘 이해하고, 현명한 언어 설계자가 되기 위해(궁극적으로 새 언어 설계)</li>
+<li><strong>모듈의 특징</strong> <span class="pg">p.27</span>: 내부와 외부를 구별 / 독자적인 이름 공간을 차지하고 관리 / 변수·함수·타입 등 언어가 제공하는 거의 모든 것을 포함하는 단위</li>
+<li><strong>배워야 하는 이유</strong>: 비트겐슈타인 "내 언어의 한계가 내 세상의 한계이다"(사고 능력 확장, 현명한 언어 선택) <span class="pg">p.9</span> / 스티브 잡스 "프로그래밍은 생각하는 방법을 가르쳐 준다"(체계적으로 생각하는 법, 변화를 표현하는 법) <span class="pg">p.10</span></li>
+<li><strong>프로그래밍 언어론을 배우는 이유</strong> <span class="pg">p.33</span>: 새 언어를 쉽게 익히고, 지금 쓰는 언어를 더 잘 이해하고, 현명한 언어 설계자가 되기 위해(궁극적으로 새 언어 설계)</li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
-<li>프로그래밍 언어의 정의: "컴퓨터가 수행할 수 있고 사람이 읽을 수 있는 형태로 계산을 나타내는 표기 체계" (p.6)</li>
-<li>기본 기능(작성력·가독성·실행 가능성)과 부가 기능(추상화·모듈화) 구분 (p.12~13)</li>
-<li>특성 기계적·구조적·가변적. 가변적의 예는 명령형 언어 Python 에 객체지향 개념을 탑재한 것 (p.14)</li>
-<li>고급언어(기계 독립적)와 저급언어(기계 종속적: 기계어·어셈블리어). 추상화 수준은 어셈블리어 &lt; C &lt; Python (p.15~16)</li>
-<li>구성 요소 6가지: 데이터, 연산, 명령어, 서브프로그램, 타입, 모듈 (p.18)</li>
-<li>서브프로그램(서브루틴)의 분류: 함수는 결과값을 반환, 프로시저는 반환하지 않음 (p.24)</li>
-<li>타입 = 데이터 집합 + 연산 집합. 타입 안전성 조건 f(a) ∈ B와 강타입·약타입·무타입 언어 구분 (p.25~26)</li>
-<li>자연어와 프로그래밍 언어 비교(내용: 모호·함축 vs 엄밀한 규칙·정확한 의도), 학습 요령 3가지(눈보다 손, 그림으로 생각, 점진적 변경) (p.7, p.32)</li>
+<li>프로그래밍 언어의 정의: "컴퓨터가 수행할 수 있고 사람이 읽을 수 있는 형태로 계산을 나타내는 표기 체계" <span class="pg">p.6</span></li>
+<li>기본 기능(작성력·가독성·실행 가능성)과 부가 기능(추상화·모듈화) 구분 <span class="pg">p.12~13</span></li>
+<li>특성 기계적·구조적·가변적. 가변적의 예는 명령형 언어 Python 에 객체지향 개념을 탑재한 것 <span class="pg">p.14</span></li>
+<li>고급언어(기계 독립적)와 저급언어(기계 종속적: 기계어·어셈블리어). 추상화 수준은 어셈블리어 &lt; C &lt; Python <span class="pg">p.15~16</span></li>
+<li>구성 요소 6가지: 데이터, 연산, 명령어, 서브프로그램, 타입, 모듈 <span class="pg">p.18</span></li>
+<li>서브프로그램(서브루틴)의 분류: 함수는 결과값을 반환, 프로시저는 반환하지 않음 <span class="pg">p.24</span></li>
+<li>타입 = 데이터 집합 + 연산 집합. 타입 안전성 조건 f(a) ∈ B와 강타입·약타입·무타입 언어 구분 <span class="pg">p.25~26</span></li>
+<li>자연어와 프로그래밍 언어 비교(내용: 모호·함축 vs 엄밀한 규칙·정확한 의도), 학습 요령 3가지(눈보다 손, 그림으로 생각, 점진적 변경) <span class="pg">p.7, p.32</span></li>
 </ol>
-<hr />
-<h2>02강 프로그래밍 언어의 발전 및 동작 원리 (프로그래밍 언어의 발전, 프로그램 동작 원리, 프로그래밍 언어의 평가 기준)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s6"><h2><span class="no">02강</span>프로그래밍 언어의 발전 및 동작 원리<small>프로그래밍 언어의 발전, 프로그램 동작 원리, 프로그래밍 언어의 평가 기준</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>프로그래밍 언어의 발전</li>
 <li>프로그램 동작 원리</li>
 <li>프로그래밍 언어의 평가 기준</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>튜링기계</strong>: 아이디어 시대, 계산 자동화를 위한 상상 속의 기계 설계 (p.4)</li>
-<li><strong>전자식 컴퓨터</strong>: 전자 신호를 통한 계산 기계 — 에니악, 콜로서스 (p.4)</li>
-<li><strong>프로그램 저장 방식의 컴퓨터</strong>: 프로그램과 처리기를 분리 — 에드박 (p.4)</li>
-<li><strong>일괄처리 운영체제</strong>: 관리자(operator)를 대신할 프로그램 등장 (p.5)</li>
-<li><strong>시분할 운영체제</strong>: 한 컴퓨터를 여러 사람이 동시에 사용 (p.5)</li>
-<li><strong>컴퓨터 구조</strong>: CPU·메모리(RAM)·저장장치(HDD)·외부저장장치 등이 BUS로 연결 (p.19)</li>
-<li><strong>BIOS / 부트로더</strong>: ROM의 BIOS가 하드웨어 점검 후 부트로더 수행, 부트로더가 운영체제를 메모리로 적재 (p.20)</li>
-<li><strong>인출-해석-실행 주기</strong>: CPU가 이를 반복하여 메모리에 적재된 프로그램의 명령어를 수행 (p.21)</li>
-<li><strong>기계어</strong>: CPU가 이해하고 수행하는 이진수 형태 명령어, 사람이 이해하기 매우 난해 (p.22)</li>
-<li><strong>어셈블리어</strong>: 기계어에 거의 일대일 대응하는 기호 언어, CPU에 종속적·이식성 거의 없음 (p.22)</li>
-<li><strong>고급 프로그래밍 언어</strong>: 사람에 가까운 표현, 특정 기계에 비종속, 기계어로 바꿔 소스·목적 프로그램의 간극을 메꿔야 함 (p.23)</li>
-<li><strong>인터프리터</strong>: 고수준의 명령을 해석하여 수행하는 프로그램, CPU의 인출-해석-실행 주기를 흉내 냄 (p.25)</li>
-<li><strong>컴파일러</strong>: 프로그램을 CPU가 수행할 수 있는 형태로 바꿔 실행, 해석 과정을 미리 모두 수행(효율적) (p.26)</li>
-<li><strong>하이브리드 구현</strong>: 중간 코드까지 컴파일한 후 인터프리터(가상기계, VM)로 해석 (p.27)</li>
-<li><strong>요구사항</strong>: 표현 풍부성(expressiveness)·유지보수성(maintainability)·실행 가능성(executability) (p.29)</li>
-<li><strong>설계 원칙</strong>: 규칙성(regularity)·추상화 지원(support of abstraction)·복잡도 제어(complexity control) (p.30)</li>
-<li><strong>직교성</strong>: 언어 기능이 서로 간섭하지 않고 자유롭게 조합될 수 있는가 (p.31)</li>
-<li><strong>평가 기준 사이의 절충</strong>: 평가 기준은 상충될 수 있어 적절한 지점에서 절충해야 함 (p.33, p.35)</li>
-<li><strong>언어 선택 기준</strong>: 커뮤니티가 활발·호의적 / 특정 응용 분야 존재 / 접해 보지 못한 패러다임 지원 (p.34)</li>
+<li><strong>튜링기계</strong>: 아이디어 시대, 계산 자동화를 위한 상상 속의 기계 설계 <span class="pg">p.4</span></li>
+<li><strong>전자식 컴퓨터</strong>: 전자 신호를 통한 계산 기계 — 에니악, 콜로서스 <span class="pg">p.4</span></li>
+<li><strong>프로그램 저장 방식의 컴퓨터</strong>: 프로그램과 처리기를 분리 — 에드박 <span class="pg">p.4</span></li>
+<li><strong>일괄처리 운영체제</strong>: 관리자(operator)를 대신할 프로그램 등장 <span class="pg">p.5</span></li>
+<li><strong>시분할 운영체제</strong>: 한 컴퓨터를 여러 사람이 동시에 사용 <span class="pg">p.5</span></li>
+<li><strong>컴퓨터 구조</strong>: CPU·메모리(RAM)·저장장치(HDD)·외부저장장치 등이 BUS로 연결 <span class="pg">p.19</span></li>
+<li><strong>BIOS / 부트로더</strong>: ROM의 BIOS가 하드웨어 점검 후 부트로더 수행, 부트로더가 운영체제를 메모리로 적재 <span class="pg">p.20</span></li>
+<li><strong>인출-해석-실행 주기</strong>: CPU가 이를 반복하여 메모리에 적재된 프로그램의 명령어를 수행 <span class="pg">p.21</span></li>
+<li><strong>기계어</strong>: CPU가 이해하고 수행하는 이진수 형태 명령어, 사람이 이해하기 매우 난해 <span class="pg">p.22</span></li>
+<li><strong>어셈블리어</strong>: 기계어에 거의 일대일 대응하는 기호 언어, CPU에 종속적·이식성 거의 없음 <span class="pg">p.22</span></li>
+<li><strong>고급 프로그래밍 언어</strong>: 사람에 가까운 표현, 특정 기계에 비종속, 기계어로 바꿔 소스·목적 프로그램의 간극을 메꿔야 함 <span class="pg">p.23</span></li>
+<li><strong>인터프리터</strong>: 고수준의 명령을 해석하여 수행하는 프로그램, CPU의 인출-해석-실행 주기를 흉내 냄 <span class="pg">p.25</span></li>
+<li><strong>컴파일러</strong>: 프로그램을 CPU가 수행할 수 있는 형태로 바꿔 실행, 해석 과정을 미리 모두 수행(효율적) <span class="pg">p.26</span></li>
+<li><strong>하이브리드 구현</strong>: 중간 코드까지 컴파일한 후 인터프리터(가상기계, VM)로 해석 <span class="pg">p.27</span></li>
+<li><strong>요구사항</strong>: 표현 풍부성(expressiveness)·유지보수성(maintainability)·실행 가능성(executability) <span class="pg">p.29</span></li>
+<li><strong>설계 원칙</strong>: 규칙성(regularity)·추상화 지원(support of abstraction)·복잡도 제어(complexity control) <span class="pg">p.30</span></li>
+<li><strong>직교성</strong>: 언어 기능이 서로 간섭하지 않고 자유롭게 조합될 수 있는가 <span class="pg">p.31</span></li>
+<li><strong>평가 기준 사이의 절충</strong>: 평가 기준은 상충될 수 있어 적절한 지점에서 절충해야 함 <span class="pg">p.33, p.35</span></li>
+<li><strong>언어 선택 기준</strong>: 커뮤니티가 활발·호의적 / 특정 응용 분야 존재 / 접해 보지 못한 패러다임 지원 <span class="pg">p.34</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>컴퓨터 동작 순서</strong> (p.20~21)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>컴퓨터 동작 순서</strong> <span class="pg">p.20~21</span></p>
 <ol>
 <li>전원을 켜면 ROM에 있는 BIOS가 하드웨어 점검</li>
 <li>BIOS가 저장장치의 특정 코드(부트로더) 수행</li>
 <li>부트로더가 운영체제를 메모리로 적재하여 수행</li>
 <li>CPU가 인출-해석-실행 주기를 반복하며 메모리의 명령어 수행</li>
 </ol>
-<p><strong>구현 방법별 흐름</strong> (p.18, p.25~27)</p>
+<p><strong>구현 방법별 흐름</strong> <span class="pg">p.18, p.25~27</span></p>
 <ul>
 <li>컴파일러: 소스 프로그램 → 컴파일러 → 목적 프로그램 → 컴퓨터 하드웨어에서 실행</li>
 <li>인터프리터: 소스 프로그램 → 인터프리터 → 수행 결과</li>
 <li>하이브리드: 소스 프로그램 → (컴파일) 중간 코드 → 가상기계(VM)가 해석</li>
 </ul>
-<p><strong>코드 보고 언어 맞히기</strong> (p.6~12)</p>
+<p><strong>코드 보고 언어 맞히기</strong> <span class="pg">p.6~12</span></p>
 <ul>
 <li><code>DO 20 I = 2, 10</code>, <code>FORMAT ("MIN IS" F7.2)</code> → Fortran</li>
 <li><code>begin m = a; found = 1 end;</code> → Algol</li>
@@ -592,8 +708,11 @@ pre code { padding:0; background:none; }
 <li><code>01 EMPLOYEE-RECORD.</code> … <code>PIC X(20).</code> → Cobol(레코드 타입)</li>
 <li><code>3 factorial + 5 factorial</code> → Smalltalk</li>
 </ul>
-<h3>비교·구분 포인트</h3>
-<p><strong>연대별 언어</strong> (p.6~17, p.35)</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
+<p><strong>연대별 언어</strong> <span class="pg">p.6~17, p.35</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -738,7 +857,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>구현 방법</strong> (p.25~27, p.35)</p>
+<p><strong>구현 방법</strong> <span class="pg">p.25~27, p.35</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -763,7 +882,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>설계 원칙 → 세부 요소</strong> (p.30)</p>
+<p><strong>설계 원칙 → 세부 요소</strong> <span class="pg">p.30</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -780,7 +899,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>평가 기준 정의와 요구사항 대응</strong> (p.31~32, O = 관련)</p>
+<p class="sub"><strong>평가 기준 정의와 요구사항 대응</strong><span class="sub-note">(p.31~32, O = 관련)</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -857,7 +976,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>평가 기준 사이의 절충</strong> (p.33)</p>
+<p><strong>평가 기준 사이의 절충</strong> <span class="pg">p.33</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -884,7 +1003,10 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>'최초' 구분: 최초의 함수형 LISP, 최초의 논리 언어 Prolog, 객체지향의 등장 Simula, 최초로 GUI·마우스 도입 Smalltalk</li>
 <li>개발자 짝: Fortran-존 배커스, LISP-존 매카시, Cobol-그레이스 호퍼, Pascal-니클라우스 버트, C-데니스 리치, C++-비얀 스트로스트룹, Perl-래리 월, Java-제임스 고슬링, Python-귀도 반 로섬</li>
@@ -895,36 +1017,48 @@ pre code { padding:0; background:none; }
 <li>평가 기준 절충 3쌍: 효율성↔신뢰성, 가독성↔작성력, 신뢰성↔유연성</li>
 <li>요구사항 대응표: 유지보수성은 9개 기준 모두 해당, 가독성은 유지보수성만, 신뢰성·효율성·이식성은 실행 가능성과도 연결</li>
 </ul>
-<hr />
-<h2>03강 프로그래밍 언어 패러다임 (프로그래밍 패러다임, 프로그래밍 언어 패러다임, 여러 패러다임의 프로그램 예, 프로그래밍 언어와 프로그래밍 패러다임)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s7"><h2><span class="no">03강</span>프로그래밍 언어 패러다임<small>프로그래밍 패러다임, 프로그래밍 언어 패러다임, 여러 패러다임의 프로그램 예, 프로그래밍 언어와 프로그래밍 패러다임</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>프로그래밍 패러다임</li>
 <li>프로그래밍 언어 패러다임</li>
 <li>여러 패러다임의 프로그램 예</li>
 <li>프로그래밍 언어와 프로그래밍 패러다임</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>패러다임: 한 시대의 견해나 사고를 규정하는 양식, 규범, 체계 등을 통칭하는 말 (p.4)</li>
-<li>패러다임 전환: 이전의 믿음과 체계가 흔들리고 새로운 체계로 대체되는 과정(토머스 쿤이 주목). 예: 천동설→지동설, 저축이 미덕→소비가 미덕 (p.4)</li>
-<li>프로그래밍 패러다임: 프로그램을 작성하는 전형적인 방식. 특정 언어에 종속적인 것이 아닌, 프로그래머가 추구하는 프로그램 작성 방식 (p.5)</li>
-<li>프로그래밍 언어 패러다임: 해당 프로그래밍 언어가 지원하는 프로그래밍 패러다임. 일반적으로 언어는 여러 패러다임을 지원 (p.10)</li>
-<li>프로그래밍 패러다임의 양립성: 새 패러다임이 등장하면 이전 패러다임이 더욱 공고히 완성됨. 다양한 패러다임은 서로 양립할 수 있음 (p.12)</li>
-<li>명령형 프로그래밍: 프로그램을 일련의 명령어 나열로 간주 (p.14)</li>
-<li>절차형 프로그래밍: 프로그램을 서브루틴이라는 절차의 집합으로 구성하는 방법. 장점은 재귀호출로 프로시저를 간단하게 정의 (p.16)</li>
-<li>구조화 프로그래밍: goto 없이 프로그램을 작성하는 방법. 블록과 서브루틴, 구조화된 제어문을 사용 (p.18)</li>
-<li>블록 구조 언어: 현재 우리가 사용하는 대부분의 언어 (p.18)</li>
-<li>객체지향 프로그래밍: 프로그램은 서로 통신할 수 있는 객체의 집합. 소프트웨어 재사용으로 빠른 개발을 지원 (p.20)</li>
-<li>객체(object): 상태를 유지하며 외부의 요청에 반응하는 데이터. 상태=필드(멤버변수), 반응=메소드(멤버함수) (p.20)</li>
-<li>함수형 프로그래밍: 프로그램 수행이란 원하는 값을 구하는 것이며, 원하는 값은 초깃값에 함수를 반복 적용해 구함 (p.22)</li>
-<li>함수형의 특징: 데이터는 값, 명령어는 함수로 취급. 명령어가 데이터를 바꿀 수 없고 대입문·반복문이 없음 (p.22)</li>
-<li>고계함수: 함수를 다루는 함수(함수 자체도 값으로 취급 가능) (p.22)</li>
-<li>논리 프로그래밍: 계산 절차를 문제의 조건을 명시하는 규칙으로 생각. 선언적 프로그래밍 패러다임의 한 종류 (p.7)</li>
-<li>논리 언어: 프로그램은 논리식 집합으로 구성되고, 논리식을 열거해 선언적 프로그래밍을 지원. 논리식은 명제나 술어로 나타내며 술어는 인수를 받을 수 있음 (p.24)</li>
+<li>패러다임: 한 시대의 견해나 사고를 규정하는 양식, 규범, 체계 등을 통칭하는 말 <span class="pg">p.4</span></li>
+<li>패러다임 전환: 이전의 믿음과 체계가 흔들리고 새로운 체계로 대체되는 과정(토머스 쿤이 주목). 예: 천동설→지동설, 저축이 미덕→소비가 미덕 <span class="pg">p.4</span></li>
+<li>프로그래밍 패러다임: 프로그램을 작성하는 전형적인 방식. 특정 언어에 종속적인 것이 아닌, 프로그래머가 추구하는 프로그램 작성 방식 <span class="pg">p.5</span></li>
+<li>프로그래밍 언어 패러다임: 해당 프로그래밍 언어가 지원하는 프로그래밍 패러다임. 일반적으로 언어는 여러 패러다임을 지원 <span class="pg">p.10</span></li>
+<li>프로그래밍 패러다임의 양립성: 새 패러다임이 등장하면 이전 패러다임이 더욱 공고히 완성됨. 다양한 패러다임은 서로 양립할 수 있음 <span class="pg">p.12</span></li>
+<li>명령형 프로그래밍: 프로그램을 일련의 명령어 나열로 간주 <span class="pg">p.14</span></li>
+<li>절차형 프로그래밍: 프로그램을 서브루틴이라는 절차의 집합으로 구성하는 방법. 장점은 재귀호출로 프로시저를 간단하게 정의 <span class="pg">p.16</span></li>
+<li>구조화 프로그래밍: goto 없이 프로그램을 작성하는 방법. 블록과 서브루틴, 구조화된 제어문을 사용 <span class="pg">p.18</span></li>
+<li>블록 구조 언어: 현재 우리가 사용하는 대부분의 언어 <span class="pg">p.18</span></li>
+<li>객체지향 프로그래밍: 프로그램은 서로 통신할 수 있는 객체의 집합. 소프트웨어 재사용으로 빠른 개발을 지원 <span class="pg">p.20</span></li>
+<li>객체(object): 상태를 유지하며 외부의 요청에 반응하는 데이터. 상태=필드(멤버변수), 반응=메소드(멤버함수) <span class="pg">p.20</span></li>
+<li>함수형 프로그래밍: 프로그램 수행이란 원하는 값을 구하는 것이며, 원하는 값은 초깃값에 함수를 반복 적용해 구함 <span class="pg">p.22</span></li>
+<li>함수형의 특징: 데이터는 값, 명령어는 함수로 취급. 명령어가 데이터를 바꿀 수 없고 대입문·반복문이 없음 <span class="pg">p.22</span></li>
+<li>고계함수: 함수를 다루는 함수(함수 자체도 값으로 취급 가능) <span class="pg">p.22</span></li>
+<li>논리 프로그래밍: 계산 절차를 문제의 조건을 명시하는 규칙으로 생각. 선언적 프로그래밍 패러다임의 한 종류 <span class="pg">p.7</span></li>
+<li>논리 언어: 프로그램은 논리식 집합으로 구성되고, 논리식을 열거해 선언적 프로그래밍을 지원. 논리식은 명제나 술어로 나타내며 술어는 인수를 받을 수 있음 <span class="pg">p.24</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>패러다임의 등장 순서와 계기 (p.6~7)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>패러다임의 등장 순서와 계기 <span class="pg">p.6~7</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -961,23 +1095,26 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>패러다임 변화의 배경 3가지 (p.8)</strong></p>
+<p class="sub"><strong>패러다임 변화의 배경 3가지 <span class="pg">p.8</span></strong></p>
 <ol>
 <li>응용 도메인의 변화: 요구사항의 변화, 계산 분야 → 다양한 응용 분야</li>
 <li>프로그램 구성 방식의 변화: 명령어 나열 → 존재하는 모듈의 조합</li>
 <li>계산 모델의 변화: 튜링기계 모델 → 새로운 방식의 계산 모델</li>
 </ol>
-<p><strong>같은 문제(GCD, 54와 96 → 6)를 패러다임별로 (p.15~26)</strong></p>
+<p class="sub"><strong>같은 문제(GCD, 54와 96 → 6)를 패러다임별로 <span class="pg">p.15~26</span></strong></p>
 <ul>
-<li>명령형, BASIC (p.15): 줄번호, <code>30 LET C = A - INT(A/B)*B</code>, <code>40 LET A = B : B = C</code>, <code>50 IF B &gt; 0 GOTO 30</code>으로 반복</li>
-<li>절차형, Algol (p.17): <code>PROC gcd = (INT a, b) INT:</code> 안에서 <code>IF b = 0 THEN a ELSE gcd(b, a MOD b) FI</code>로 재귀호출</li>
-<li>구조화, C (p.19): goto 없이 <code>do { c = a % b; a = b; b = c; } while (b &gt; 0);</code></li>
-<li>객체지향, Smalltalk (p.21): 블록 <code>igcd := [ :a :b ... ]</code>, <code>[ v &gt; 0 ] whileTrue: [...]</code>, <code>v := c rem: v</code>, 호출은 <code>(igcd value: 54 value: 96) printNl.</code></li>
-<li>함수형, Haskell (p.23): <code>igcd a 0 = abs a</code> / <code>igcd a b = igcd (abs b) (a `mod` (abs b))</code>, 대입·반복 없이 재귀</li>
-<li>논리, Prolog (p.26): <code>gcd(U, 0, U).</code> / <code>gcd(U, V, X) :- V &gt; 0, W is U mod V, gcd(V, W, X).</code>, 질의 <code>?- gcd(54, 96, GCD).</code> → <code>GCD = 6</code></li>
-<li>Prolog 사실·규칙 예 (p.25): <code>kitty(happy).</code> <code>safe(happy).</code> <code>pet(X) :- kitty(X), safe(X).</code> → <code>?- pet(X).</code> → <code>X = happy.</code></li>
+<li>명령형, BASIC <span class="pg">p.15</span>: 줄번호, <code>30 LET C = A - INT(A/B)*B</code>, <code>40 LET A = B : B = C</code>, <code>50 IF B &gt; 0 GOTO 30</code>으로 반복</li>
+<li>절차형, Algol <span class="pg">p.17</span>: <code>PROC gcd = (INT a, b) INT:</code> 안에서 <code>IF b = 0 THEN a ELSE gcd(b, a MOD b) FI</code>로 재귀호출</li>
+<li>구조화, C <span class="pg">p.19</span>: goto 없이 <code>do { c = a % b; a = b; b = c; } while (b &gt; 0);</code></li>
+<li>객체지향, Smalltalk <span class="pg">p.21</span>: 블록 <code>igcd := [ :a :b ... ]</code>, <code>[ v &gt; 0 ] whileTrue: [...]</code>, <code>v := c rem: v</code>, 호출은 <code>(igcd value: 54 value: 96) printNl.</code></li>
+<li>함수형, Haskell <span class="pg">p.23</span>: <code>igcd a 0 = abs a</code> / <code>igcd a b = igcd (abs b) (a `mod` (abs b))</code>, 대입·반복 없이 재귀</li>
+<li>논리, Prolog <span class="pg">p.26</span>: <code>gcd(U, 0, U).</code> / <code>gcd(U, V, X) :- V &gt; 0, W is U mod V, gcd(V, W, X).</code>, 질의 <code>?- gcd(54, 96, GCD).</code> → <code>GCD = 6</code></li>
+<li>Prolog 사실·규칙 예 <span class="pg">p.25</span>: <code>kitty(happy).</code> <code>safe(happy).</code> <code>pet(X) :- kitty(X), safe(X).</code> → <code>?- pet(X).</code> → <code>X = happy.</code></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -988,33 +1125,33 @@ pre code { padding:0; background:none; }
 </thead>
 <tbody>
 <tr>
-<td>프로그래밍 패러다임 vs 프로그래밍 언어 패러다임 (p.10)</td>
+<td>프로그래밍 패러다임 vs 프로그래밍 언어 패러다임 <span class="pg">p.10</span></td>
 <td>프로그램을 작성하는 방식이나 스타일</td>
 <td>해당 언어가 지원하는 패러다임</td>
 </tr>
 <tr>
-<td>명령형 vs 절차형 (p.14, 16)</td>
+<td>명령형 vs 절차형 <span class="pg">p.14, 16</span></td>
 <td>일련의 명령어 나열</td>
 <td>서브루틴(절차)의 집합, 재귀호출</td>
 </tr>
 <tr>
-<td>명령형 장점 vs 단점 (p.14)</td>
+<td>명령형 장점 vs 단점 <span class="pg">p.14</span></td>
 <td>프로그램을 쉽게 이해할 수 있음</td>
 <td>프로그램이 복잡하면 효과적으로 다루지 못함</td>
 </tr>
 <tr>
-<td>절차형 vs 구조화 (p.16, 18)</td>
+<td>절차형 vs 구조화 <span class="pg">p.16, 18</span></td>
 <td>서브루틴 집합으로 구성</td>
 <td>goto 없이 블록·서브루틴·구조화된 제어문 사용</td>
 </tr>
 <tr>
-<td>객체의 상태 vs 반응 (p.20)</td>
+<td>객체의 상태 vs 반응 <span class="pg">p.20</span></td>
 <td>필드(멤버변수), 외부에 숨김</td>
 <td>메소드(멤버함수), 외부에 공개</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>계산을 표현하는 방식 (p.28)</strong></p>
+<p class="sub"><strong>계산을 표현하는 방식 <span class="pg">p.28</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1037,7 +1174,7 @@ pre code { padding:0; background:none; }
 </tr>
 </tbody>
 </table></div>
-<p><strong>주요 언어의 프로그래밍 패러다임 (p.11)</strong></p>
+<p class="sub"><strong>주요 언어의 프로그래밍 패러다임 <span class="pg">p.11</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1144,57 +1281,72 @@ pre code { padding:0; background:none; }
 <li>논리 패러다임을 지원하는 언어는 표에서 Prolog 하나뿐</li>
 <li>Python: 명령형·절차형을 지원하고 함수형·객체지향을 포함 (주류 패러다임 변화를 언어가 수용, p.12)</li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>프로그래밍 패러다임 = 프로그램을 작성하는 전형적인 방식이며 특정 언어에 종속적이지 않음 (p.5, 29)</li>
-<li>변화 배경 3가지: 응용 도메인, 프로그램 구성 방식(명령어 나열→모듈의 조합), 계산 모델(튜링기계 모델→새로운 계산 모델) (p.8)</li>
-<li>등장 계기 짝짓기: 메모리 관리의 어려움→함수형, 같은 데이터에 여러 처리 절차→객체지향, 조건을 명시하는 규칙→논리(선언적) (p.6~7)</li>
-<li>하나의 언어가 한 패러다임만 지원하는 것은 아니며, 패러다임은 양립 가능하고 상호보완적으로 보는 것이 바람직함 (p.12, 29)</li>
-<li>대표 패러다임 5가지: 명령형, 절차형, 함수형, 논리, 객체지향 (p.29)</li>
-<li>구조화 프로그래밍 = goto 없이 블록·서브루틴·구조화된 제어문 사용. 대부분의 언어는 블록 구조 언어 (p.18)</li>
-<li>함수형 = 대입문·반복문 없음, 함수도 값, 함수를 다루는 함수는 고계함수 (p.22)</li>
-<li>계산 표현: 객체지향=객체 사이의 통신, 함수형=함수의 적용, 논리=논리식의 진위 증명 (p.28)</li>
+<li>프로그래밍 패러다임 = 프로그램을 작성하는 전형적인 방식이며 특정 언어에 종속적이지 않음 <span class="pg">p.5, 29</span></li>
+<li>변화 배경 3가지: 응용 도메인, 프로그램 구성 방식(명령어 나열→모듈의 조합), 계산 모델(튜링기계 모델→새로운 계산 모델) <span class="pg">p.8</span></li>
+<li>등장 계기 짝짓기: 메모리 관리의 어려움→함수형, 같은 데이터에 여러 처리 절차→객체지향, 조건을 명시하는 규칙→논리(선언적) <span class="pg">p.6~7</span></li>
+<li>하나의 언어가 한 패러다임만 지원하는 것은 아니며, 패러다임은 양립 가능하고 상호보완적으로 보는 것이 바람직함 <span class="pg">p.12, 29</span></li>
+<li>대표 패러다임 5가지: 명령형, 절차형, 함수형, 논리, 객체지향 <span class="pg">p.29</span></li>
+<li>구조화 프로그래밍 = goto 없이 블록·서브루틴·구조화된 제어문 사용. 대부분의 언어는 블록 구조 언어 <span class="pg">p.18</span></li>
+<li>함수형 = 대입문·반복문 없음, 함수도 값, 함수를 다루는 함수는 고계함수 <span class="pg">p.22</span></li>
+<li>계산 표현: 객체지향=객체 사이의 통신, 함수형=함수의 적용, 논리=논리식의 진위 증명 <span class="pg">p.28</span></li>
 </ul>
-<hr />
-<h2>04강 구문론과 의미론 (구문론과 의미론, 구문의 표현, 의미의 표현)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s8"><h2><span class="no">04강</span>구문론과 의미론<small>구문론과 의미론, 구문의 표현, 의미의 표현</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>구문론과 의미론</li>
 <li>구문의 표현</li>
 <li>의미의 표현</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>형식적 정의: 구문론과 의미론으로 언어의 명확한 구문·의미를 정의해 명확한 사용 체계 제공. 필요성: 컴퓨터는 프로그램 해석의 모호함 제거, 작성자는 프로그램의 동작 예측 가능 (p.6~7)</li>
-<li>구문론(syntax): 문장의 올바른 형태를 정의. 프로그램의 표면적인 구조를 정의하고, 작성 시 어떤 형태로 써야 하는지 기술 (p.4, p.10)</li>
-<li>의미론(semantics): 올바른 형태의 문장이 나타내는 의미를 정의. 프로그램의 내용적인 효과를 정의하고, 실행 시 어떤 일이 일어나는지 기술 (p.4, p.10)</li>
-<li>어휘(토큰): 문자(영어 알파벳·아라비아 숫자·특수기호 등)의 나열. 최소한의 의미를 갖는 단어 (p.8)</li>
-<li>구문: 프로그램을 작성하는 규칙. 토큰을 모아 프로그램을 구성 (p.8)</li>
-<li>문맥자유문법(CFG: Context-Free Grammar): 프로그래밍 언어에서 구문 표현에 일반적으로 쓰는 문법. 문맥에 영향을 받지 않는 문법 (p.12, p.35)</li>
-<li>비단말기호: 정의될 대상 (p.13)</li>
-<li>단말기호: 언어에서 직접 사용되는 표현 (p.13)</li>
-<li>생성규칙: 어떤 비단말기호를 어떻게 바꾸어 쓸 수 있는지 규정. 비단말기호 하나를 단말기호와 비단말기호의 조합으로 정의 (p.13)</li>
-<li>시작 비단말기호: 언어에 속한 모든 형태를 만들 수 있는 비단말기호 (p.13)</li>
-<li>BNF(Backus-Naur Form): Algol의 구문을 정의하려고 쓴 표현법 (p.16)</li>
-<li>EBNF(Extended Backus-Naur Form): BNF에 메타기호를 더해 규칙을 보다 간결하게 표현 (p.18)</li>
-<li>구문도표(syntax diagram): 초기 Pascal 사용자 설명서에 쓴 표현법. 순서도와 비슷하게 그림으로 구문 표현 (p.23)</li>
-<li>형식의미론: 자연어 표현은 명확성이 부족해서 의미를 엄밀히 표현하려고 개발된 다양한 기법 (p.28)</li>
-<li>동적의미론: 프로그램 수행 시 나타나게 될 의미를 표현하는 방법 (p.29)</li>
-<li>정적의미론: 프로그램 수행 전 의미가 맞는지 파악하는 방법. 주로 타입 검사에 활용 (p.29)</li>
-<li>속성문법: 정적의미론의 표현 방법. 각 비단말기호마다 타입 속성이 있다고 가정하고 그에 대한 규칙을 정의 (p.30)</li>
-<li>기능적의미론: 추상기계의 상태를 바꾸는 것으로 수행 의미 표현. 상태 = &lt;수행할 명령어, 메모리 상태&gt; (p.31)</li>
-<li>표기적의미론: 각 구문요소를 수학적 표기에 대응시켜 수행 의미 표현. 대응시키는 함수 = 의미함수 (p.32)</li>
-<li>공리적의미론: 프로그램의 효과로 수행 의미 표현. S 실행으로 사전조건 P를 사후조건 Q로 바꿈, {P} S {Q} (p.33)</li>
+<li>형식적 정의: 구문론과 의미론으로 언어의 명확한 구문·의미를 정의해 명확한 사용 체계 제공. 필요성: 컴퓨터는 프로그램 해석의 모호함 제거, 작성자는 프로그램의 동작 예측 가능 <span class="pg">p.6~7</span></li>
+<li>구문론(syntax): 문장의 올바른 형태를 정의. 프로그램의 표면적인 구조를 정의하고, 작성 시 어떤 형태로 써야 하는지 기술 <span class="pg">p.4, p.10</span></li>
+<li>의미론(semantics): 올바른 형태의 문장이 나타내는 의미를 정의. 프로그램의 내용적인 효과를 정의하고, 실행 시 어떤 일이 일어나는지 기술 <span class="pg">p.4, p.10</span></li>
+<li>어휘(토큰): 문자(영어 알파벳·아라비아 숫자·특수기호 등)의 나열. 최소한의 의미를 갖는 단어 <span class="pg">p.8</span></li>
+<li>구문: 프로그램을 작성하는 규칙. 토큰을 모아 프로그램을 구성 <span class="pg">p.8</span></li>
+<li>문맥자유문법(CFG: Context-Free Grammar): 프로그래밍 언어에서 구문 표현에 일반적으로 쓰는 문법. 문맥에 영향을 받지 않는 문법 <span class="pg">p.12, p.35</span></li>
+<li>비단말기호: 정의될 대상 <span class="pg">p.13</span></li>
+<li>단말기호: 언어에서 직접 사용되는 표현 <span class="pg">p.13</span></li>
+<li>생성규칙: 어떤 비단말기호를 어떻게 바꾸어 쓸 수 있는지 규정. 비단말기호 하나를 단말기호와 비단말기호의 조합으로 정의 <span class="pg">p.13</span></li>
+<li>시작 비단말기호: 언어에 속한 모든 형태를 만들 수 있는 비단말기호 <span class="pg">p.13</span></li>
+<li>BNF(Backus-Naur Form): Algol의 구문을 정의하려고 쓴 표현법 <span class="pg">p.16</span></li>
+<li>EBNF(Extended Backus-Naur Form): BNF에 메타기호를 더해 규칙을 보다 간결하게 표현 <span class="pg">p.18</span></li>
+<li>구문도표(syntax diagram): 초기 Pascal 사용자 설명서에 쓴 표현법. 순서도와 비슷하게 그림으로 구문 표현 <span class="pg">p.23</span></li>
+<li>형식의미론: 자연어 표현은 명확성이 부족해서 의미를 엄밀히 표현하려고 개발된 다양한 기법 <span class="pg">p.28</span></li>
+<li>동적의미론: 프로그램 수행 시 나타나게 될 의미를 표현하는 방법 <span class="pg">p.29</span></li>
+<li>정적의미론: 프로그램 수행 전 의미가 맞는지 파악하는 방법. 주로 타입 검사에 활용 <span class="pg">p.29</span></li>
+<li>속성문법: 정적의미론의 표현 방법. 각 비단말기호마다 타입 속성이 있다고 가정하고 그에 대한 규칙을 정의 <span class="pg">p.30</span></li>
+<li>기능적의미론: 추상기계의 상태를 바꾸는 것으로 수행 의미 표현. 상태 = &lt;수행할 명령어, 메모리 상태&gt; <span class="pg">p.31</span></li>
+<li>표기적의미론: 각 구문요소를 수학적 표기에 대응시켜 수행 의미 표현. 대응시키는 함수 = 의미함수 <span class="pg">p.32</span></li>
+<li>공리적의미론: 프로그램의 효과로 수행 의미 표현. S 실행으로 사전조건 P를 사후조건 Q로 바꿈, {P} S {Q} <span class="pg">p.33</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1) CFG 구성 G = (N, T, P, 시작 비단말기호)</strong> (p.13~14)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>1) CFG 구성 G = (N, T, P, 시작 비단말기호)</strong> <span class="pg">p.13~14</span></p>
 <pre><code>E → E + E      N = {E, D}         비단말기호 집합
 E → E * E      T = {+, *, 0, 1}   단말기호 집합
 E → D          P = 왼쪽 5개 규칙  생성규칙 집합
 D → 0          시작 비단말기호 E
 D → 1          ⇒ G = (N, T, P, E)
 </code></pre>
-<p><strong>2) BNF·EBNF 메타기호</strong> (p.16~18)</p>
+<p><strong>2) BNF·EBNF 메타기호</strong> <span class="pg">p.16~18</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1247,9 +1399,9 @@ D → 1          ⇒ G = (N, T, P, E)
 </tbody>
 </table></div>
 <ul>
-<li>BNF에서 비단말기호 = &lt; &gt;로 묶인 기호, 단말기호 = 비단말기호도 메타기호도 아닌 기호 (p.17)</li>
+<li>BNF에서 비단말기호 = &lt; &gt;로 묶인 기호, 단말기호 = 비단말기호도 메타기호도 아닌 기호 <span class="pg">p.17</span></li>
 </ul>
-<p><strong>3) EBNF → BNF 변환 예</strong> (p.19~22)</p>
+<p><strong>3) EBNF → BNF 변환 예</strong> <span class="pg">p.19~22</span></p>
 <pre><code>[ ]  EBNF: &lt;if문&gt; ::= if &lt;논리식&gt; then &lt;문장&gt; [ else &lt;문장&gt; ] ;
      BNF : &lt;if문&gt; ::= if &lt;논리식&gt; then &lt;문장&gt; else &lt;문장&gt;
                     | if &lt;논리식&gt; then &lt;문장&gt; ;
@@ -1261,9 +1413,9 @@ D → 1          ⇒ G = (N, T, P, E)
 ' '  &lt;BNF 규칙&gt; ::= &lt;왼쪽부분&gt; '::=' &lt;오른쪽부분&gt; ';' ;
 </code></pre>
 <ul>
-<li>BNF ↔ EBNF ↔ 구문도표 ↔ BNF: 세 표현법은 서로 변환 가능 (p.15)</li>
+<li>BNF ↔ EBNF ↔ 구문도표 ↔ BNF: 세 표현법은 서로 변환 가능 <span class="pg">p.15</span></li>
 </ul>
-<p><strong>4) 속성문법: 선언문 타입</strong> (p.30)</p>
+<p><strong>4) 속성문법: 선언문 타입</strong> <span class="pg">p.30</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1294,23 +1446,26 @@ D → 1          ⇒ G = (N, T, P, E)
 </tr>
 </tbody>
 </table></div>
-<p><strong>5) 기능적의미론: 상태 전이</strong> (p.31)</p>
+<p><strong>5) 기능적의미론: 상태 전이</strong> <span class="pg">p.31</span></p>
 <pre><code>  &lt; z=x; x=y; y=z; , [x→5, y→7, z→0] &gt;
 ⇒ &lt; x=y; y=z;      , [x→5, y→7, z→5] &gt;
 ⇒ &lt; y=z;           , [x→7, y→7, z→5] &gt;
 ⇒ &lt;                , [x→7, y→5, z→5] &gt;
 </code></pre>
-<p><strong>6) 표기적의미론: 의미함수 Bin</strong> (p.32)</p>
+<p><strong>6) 표기적의미론: 의미함수 Bin</strong> <span class="pg">p.32</span></p>
 <pre><code>&lt;B&gt; ::= 0 | 1 | &lt;B&gt; 0 | &lt;B&gt; 1 ;
 Bin[[ 0 ]] = 0          Bin[[ B 0 ]] = 2 * Bin[[ B ]]
 Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 </code></pre>
-<p><strong>7) 공리적의미론: 대입문 효과 공리</strong> (p.33)</p>
+<p><strong>7) 공리적의미론: 대입문 효과 공리</strong> <span class="pg">p.33</span></p>
 <ul>
 <li>공리: {Q[x→E]} x = E; {Q} (사후조건 Q 안의 x를 E로 바꾼 것이 사전조건)</li>
 <li>예: {P} a = b * 2; {a &lt; 10} → P ⇔ (a &lt; 10)[a→b*2] ⇔ b * 2 &lt; 10 ⇔ b &lt; 5 → {b &lt; 5} a = b * 2; {a &lt; 10}</li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1376,7 +1531,7 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>의미론의 효과·한계 (p.34)</th>
+<th>의미론의 효과·한계 <span class="pg">p.34</span></th>
 <th>내용</th>
 </tr>
 </thead>
@@ -1399,77 +1554,92 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
-<li>구문론 = 표면적 구조(형태), 의미론 = 내용적 효과(실행 시 일어나는 일). 의미론은 구문으로 표현하기 어려운 제약사항도 기술 (p.10, p.28)</li>
-<li>프로그래밍 언어의 구문은 문맥자유문법(CFG)으로 표현. 구성 4요소: 비단말기호 집합, 단말기호 집합, 생성규칙 집합, 시작 비단말기호 (p.12~14)</li>
-<li>CFG 표현법 3가지(BNF·EBNF·구문도표)는 서로 변환 가능. BNF는 Algol, 구문도표는 초기 Pascal (p.15~23)</li>
-<li>EBNF 메타기호: [ ] 생략 가능, { } 0번 이상 반복, ( ) 한정된 범위의 택일, ' ' 메타기호를 단말기호로 사용 (p.18~22)</li>
-<li>동적의미론(기능적·표기적·공리적) vs 정적의미론(속성문법, 타입 검사) 분류 (p.29)</li>
-<li>기능적 = 추상기계 상태 변화, 표기적 = 의미함수로 수학적 표기 대응, 공리적 = {P} S {Q} (p.31~33)</li>
-<li>대입문 효과 공리 {Q[x→E]} x = E; {Q}로 사전조건 구하기: {a &lt; 10} 이면 사전조건 b &lt; 5 (p.33)</li>
-<li>의미론의 효과(속성문법은 트리 생성·타입 검사·코드 생성)와 한계(언어 전체의 의미 표현은 너무 복잡) (p.34)</li>
+<li>구문론 = 표면적 구조(형태), 의미론 = 내용적 효과(실행 시 일어나는 일). 의미론은 구문으로 표현하기 어려운 제약사항도 기술 <span class="pg">p.10, p.28</span></li>
+<li>프로그래밍 언어의 구문은 문맥자유문법(CFG)으로 표현. 구성 4요소: 비단말기호 집합, 단말기호 집합, 생성규칙 집합, 시작 비단말기호 <span class="pg">p.12~14</span></li>
+<li>CFG 표현법 3가지(BNF·EBNF·구문도표)는 서로 변환 가능. BNF는 Algol, 구문도표는 초기 Pascal <span class="pg">p.15~23</span></li>
+<li>EBNF 메타기호: [ ] 생략 가능, { } 0번 이상 반복, ( ) 한정된 범위의 택일, ' ' 메타기호를 단말기호로 사용 <span class="pg">p.18~22</span></li>
+<li>동적의미론(기능적·표기적·공리적) vs 정적의미론(속성문법, 타입 검사) 분류 <span class="pg">p.29</span></li>
+<li>기능적 = 추상기계 상태 변화, 표기적 = 의미함수로 수학적 표기 대응, 공리적 = {P} S {Q} <span class="pg">p.31~33</span></li>
+<li>대입문 효과 공리 {Q[x→E]} x = E; {Q}로 사전조건 구하기: {a &lt; 10} 이면 사전조건 b &lt; 5 <span class="pg">p.33</span></li>
+<li>의미론의 효과(속성문법은 트리 생성·타입 검사·코드 생성)와 한계(언어 전체의 의미 표현은 너무 복잡) <span class="pg">p.34</span></li>
 </ul>
-<hr />
-<h2>05강 구문 분석 (어휘 분석, 파스 트리, 모호성)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s9"><h2><span class="no">05강</span>구문 분석<small>어휘 분석, 파스 트리, 모호성</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>어휘 분석</li>
 <li>파스 트리</li>
 <li>모호성</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>프로그램 분석: 크게 어휘 분석과 구문 분석으로 나뉨 (p.4, p.31)</li>
-<li>어휘 분석: 프로그램에서 사용되는 단어를 구별해 냄. 문자 → 어휘 (p.4~5)</li>
-<li>구문 분석: 어휘(토큰)가 구문 규칙(&lt;선언문&gt;, &lt;대입문&gt; 등)에 맞는지 분석. 어휘 → 구문 (p.4)</li>
-<li>토큰(token): 어휘 분석으로 얻는 결과이며 렉심의 집합. 예: 연산자, 구분자, 식별자, 예약어, 리터럴 (p.5)</li>
-<li>렉심(lexeme): 프로그램에 사용되는 단어 (p.5)</li>
-<li>식별자: 변수나 함수 등의 이름을 나타내는 토큰. 전통적으로 문자와 숫자로 구성되며 첫 글자는 문자 (p.6)</li>
-<li>예약어: 프로그래밍 언어 자체에 정의되어 포함된 토큰(if, for, int 등). 식별자와 구문 구조는 같지만 식별자로 쓸 수 없고 사용자가 재정의할 수 없음 (p.7)</li>
-<li>C 언어의 어휘 분석기: 예약어를 먼저 검사한 뒤 예약어를 토큰으로 반환 (p.7)</li>
-<li>유도(derivation): 구문 규칙을 이용해 주어진 프로그램을 만들어 내는 과정. 유도가 가능하면 문법적 오류가 없는 유효한 프로그램 (p.9)</li>
-<li>파스 트리(parse tree): 유도를 트리 형태로 나타낸 것 (p.11)</li>
-<li>파스 트리 구조: 루트 노드는 시작 비단말기호, 단말 노드는 단말기호. 단말 노드를 왼쪽부터 오른쪽으로 나열하면 주어진 프로그램이 됨 (p.11)</li>
-<li>파스 트리의 존재: 파스 트리가 있으면 구문에 부합하는 표현, 없으면 오류 있는 표현 (p.14)</li>
-<li>파스 트리가 여러 개인 경우: 구문론 관점에서는 구문에 부합하고, 의미론 관점에서는 서로 다른 의미로 해석될 수 있음 (p.17)</li>
-<li>모호한 문법: 동일한 표현에 대해 서로 다른 파스 트리가 만들어지는 문법 (p.20)</li>
-<li>모호한 문법의 문제점: 하나의 프로그램이 서로 다른 결과를 낼 수 있고, 프로그래머의 의도와 다르게 해석될 위험이 있음 (p.20)</li>
-<li>문법의 명확화: 의도하지 않은 의미로 해석되지 않도록 모호한 문법을 명확하게 바꿈. 새로운 비단말기호와 새로운 구문 규칙을 추가 (p.21)</li>
-<li>연산자 우선순위: +, -는 가장 낮음, *, /는 중간, ( )는 가장 높음. 해결법은 우선순위 계층화 (p.22)</li>
-<li>좌결합 연산자: 우선순위가 같은 연산자가 피연산자를 사이에 두고 연속될 때 왼쪽 연산자를 먼저 고려. 해결법은 결합 방향 강제 (p.25)</li>
-<li>짝잃은 else 문제(dangling else problem): 중첩된 if문에서 else문이 if문보다 적을 때, 각 else문을 어느 조건이 거짓일 때 수행할지 모호함 (p.27)</li>
-<li>짝잃은 else 해결: else문 앞의 if문 중 다른 else문과 짝이 되지 않은 가장 가까운 if문과 짝을 지음 (p.29)</li>
+<li>프로그램 분석: 크게 어휘 분석과 구문 분석으로 나뉨 <span class="pg">p.4, p.31</span></li>
+<li>어휘 분석: 프로그램에서 사용되는 단어를 구별해 냄. 문자 → 어휘 <span class="pg">p.4~5</span></li>
+<li>구문 분석: 어휘(토큰)가 구문 규칙(&lt;선언문&gt;, &lt;대입문&gt; 등)에 맞는지 분석. 어휘 → 구문 <span class="pg">p.4</span></li>
+<li>토큰(token): 어휘 분석으로 얻는 결과이며 렉심의 집합. 예: 연산자, 구분자, 식별자, 예약어, 리터럴 <span class="pg">p.5</span></li>
+<li>렉심(lexeme): 프로그램에 사용되는 단어 <span class="pg">p.5</span></li>
+<li>식별자: 변수나 함수 등의 이름을 나타내는 토큰. 전통적으로 문자와 숫자로 구성되며 첫 글자는 문자 <span class="pg">p.6</span></li>
+<li>예약어: 프로그래밍 언어 자체에 정의되어 포함된 토큰(if, for, int 등). 식별자와 구문 구조는 같지만 식별자로 쓸 수 없고 사용자가 재정의할 수 없음 <span class="pg">p.7</span></li>
+<li>C 언어의 어휘 분석기: 예약어를 먼저 검사한 뒤 예약어를 토큰으로 반환 <span class="pg">p.7</span></li>
+<li>유도(derivation): 구문 규칙을 이용해 주어진 프로그램을 만들어 내는 과정. 유도가 가능하면 문법적 오류가 없는 유효한 프로그램 <span class="pg">p.9</span></li>
+<li>파스 트리(parse tree): 유도를 트리 형태로 나타낸 것 <span class="pg">p.11</span></li>
+<li>파스 트리 구조: 루트 노드는 시작 비단말기호, 단말 노드는 단말기호. 단말 노드를 왼쪽부터 오른쪽으로 나열하면 주어진 프로그램이 됨 <span class="pg">p.11</span></li>
+<li>파스 트리의 존재: 파스 트리가 있으면 구문에 부합하는 표현, 없으면 오류 있는 표현 <span class="pg">p.14</span></li>
+<li>파스 트리가 여러 개인 경우: 구문론 관점에서는 구문에 부합하고, 의미론 관점에서는 서로 다른 의미로 해석될 수 있음 <span class="pg">p.17</span></li>
+<li>모호한 문법: 동일한 표현에 대해 서로 다른 파스 트리가 만들어지는 문법 <span class="pg">p.20</span></li>
+<li>모호한 문법의 문제점: 하나의 프로그램이 서로 다른 결과를 낼 수 있고, 프로그래머의 의도와 다르게 해석될 위험이 있음 <span class="pg">p.20</span></li>
+<li>문법의 명확화: 의도하지 않은 의미로 해석되지 않도록 모호한 문법을 명확하게 바꿈. 새로운 비단말기호와 새로운 구문 규칙을 추가 <span class="pg">p.21</span></li>
+<li>연산자 우선순위: +, -는 가장 낮음, *, /는 중간, ( )는 가장 높음. 해결법은 우선순위 계층화 <span class="pg">p.22</span></li>
+<li>좌결합 연산자: 우선순위가 같은 연산자가 피연산자를 사이에 두고 연속될 때 왼쪽 연산자를 먼저 고려. 해결법은 결합 방향 강제 <span class="pg">p.25</span></li>
+<li>짝잃은 else 문제(dangling else problem): 중첩된 if문에서 else문이 if문보다 적을 때, 각 else문을 어느 조건이 거짓일 때 수행할지 모호함 <span class="pg">p.27</span></li>
+<li>짝잃은 else 해결: else문 앞의 if문 중 다른 else문과 짝이 되지 않은 가장 가까운 if문과 짝을 지음 <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1) 프로그램 분석 흐름 (p.4)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1) 프로그램 분석 흐름 <span class="pg">p.4</span></strong></p>
 <ul>
 <li>문자(i, n, t, x, 1, 2, ;, = …) → [어휘 분석] → 어휘(int, x12, ;, =, 1, +, 5, if …) → [구문 분석] → 구문</li>
 </ul>
-<p><strong>2) 식별자 BNF (p.6)</strong></p>
+<p class="sub"><strong>2) 식별자 BNF <span class="pg">p.6</span></strong></p>
 <pre><code>&lt;identifier&gt; ::= &lt;letter&gt; | &lt;identifier&gt; &lt;letter&gt; | &lt;identifier&gt; &lt;digit&gt; ;
 </code></pre>
-<p><strong>3) 모호한 수식 문법 (p.9)</strong></p>
+<p class="sub"><strong>3) 모호한 수식 문법 <span class="pg">p.9</span></strong></p>
 <pre><code>&lt;exp&gt; ::= &lt;exp&gt; + &lt;exp&gt; | &lt;exp&gt; - &lt;exp&gt; | &lt;exp&gt; * &lt;exp&gt; | &lt;exp&gt; / &lt;exp&gt; | ( &lt;exp&gt; ) | &lt;digit&gt; ;
 </code></pre>
-<p><strong>4) 수식 1+5*2 유도 (p.10)</strong></p>
+<p class="sub"><strong>4) 수식 1+5*2 유도 <span class="pg">p.10</span></strong></p>
 <ul>
 <li>&lt;exp&gt; ⇒ &lt;exp&gt;+&lt;exp&gt; ⇒ &lt;exp&gt;+&lt;exp&gt;<em>&lt;exp&gt; ⇒ &lt;exp&gt;+&lt;exp&gt;</em>&lt;digit&gt; ⇒ &lt;exp&gt;+&lt;exp&gt;*2</li>
 <li>⇒ &lt;exp&gt;+&lt;digit&gt;<em>2 ⇒ &lt;exp&gt;+5</em>2 ⇒ &lt;digit&gt;+5<em>2 ⇒ 1+5</em>2</li>
 </ul>
-<p><strong>5) 수식 1+5* 유도 실패 (p.14~15)</strong></p>
+<p class="sub"><strong>5) 수식 1+5* 유도 실패 <span class="pg">p.14~15</span></strong></p>
 <ul>
 <li>… ⇒ 1+5<em>&lt;exp&gt; ⇒ 1+5</em>&lt;digit&gt; ⇒ (더 이상 1+5*를 만들 수 없음) → 파스 트리 없음 → 오류 있는 표현</li>
 </ul>
-<p><strong>6) 우선순위 계층화 (p.23)</strong></p>
+<p class="sub"><strong>6) 우선순위 계층화 <span class="pg">p.23</span></strong></p>
 <pre><code>&lt;exp&gt;    ::= &lt;exp&gt; + &lt;exp&gt; | &lt;exp&gt; - &lt;exp&gt; | &lt;term&gt; ;
 &lt;term&gt;   ::= &lt;term&gt; * &lt;term&gt; | &lt;term&gt; / &lt;term&gt; | &lt;factor&gt; ;
 &lt;factor&gt; ::= ( &lt;exp&gt; ) | &lt;digit&gt; ;
 </code></pre>
 <ul>
-<li>우선순위가 낮은 연산자일수록 루트 가까이에 옴. 이 문법은 결합 방향 때문에 여전히 모호함 (p.25)</li>
+<li>우선순위가 낮은 연산자일수록 루트 가까이에 옴. 이 문법은 결합 방향 때문에 여전히 모호함 <span class="pg">p.25</span></li>
 </ul>
-<p><strong>7) 결합 방향 강제 (좌결합, p.25~26)</strong></p>
+<p class="sub"><strong>7) 결합 방향 강제 (좌결합, p.25~26)</strong></p>
 <pre><code>&lt;exp&gt;    ::= &lt;exp&gt; + &lt;term&gt; | &lt;exp&gt; - &lt;term&gt; | &lt;term&gt; ;
 &lt;term&gt;   ::= &lt;term&gt; * &lt;factor&gt; | &lt;exp&gt; / &lt;factor&gt; | &lt;factor&gt; ;
 &lt;factor&gt; ::= ( &lt;exp&gt; ) | &lt;digit&gt; ;
@@ -1477,16 +1647,19 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 <ul>
 <li>5-3+2는 (5-3)+2 하나의 파스 트리만 나옴</li>
 </ul>
-<p><strong>8) 짝잃은 else 해결 문법 (p.29)</strong></p>
+<p class="sub"><strong>8) 짝잃은 else 해결 문법 <span class="pg">p.29</span></strong></p>
 <pre><code>&lt;if문&gt;  ::= if &lt;논리식&gt; then &lt;문장2&gt; else &lt;문장&gt; | if &lt;논리식&gt; then &lt;문장&gt; ;
 &lt;if문2&gt; ::= if &lt;논리식&gt; then &lt;문장2&gt; else &lt;문장2&gt; ;
 &lt;문장&gt;  ::= &lt;if문&gt; | &lt;문장2&gt; | ... ;
 &lt;문장2&gt; ::= &lt;if문2&gt; | &lt;대입문&gt; | ... ;
 </code></pre>
 <ul>
-<li>if x&gt;1 then if x&lt;5 then y=1 else y=2 → else는 안쪽 if(x&lt;5)와 짝 (p.30)</li>
+<li>if x&gt;1 then if x&lt;5 then y=1 else y=2 → else는 안쪽 if(x&lt;5)와 짝 <span class="pg">p.30</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1538,17 +1711,17 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 </thead>
 <tbody>
 <tr>
-<td>1+5*2 (p.19)</td>
+<td>1+5*2 <span class="pg">p.19</span></td>
 <td>1+(5*2) = 11</td>
 <td>(1+5)*2 = 12</td>
 </tr>
 <tr>
-<td>5-3+2 (p.24)</td>
+<td>5-3+2 <span class="pg">p.24</span></td>
 <td>5-(3+2) = 0</td>
 <td>(5-3)+2 = 4 (좌결합)</td>
 </tr>
 <tr>
-<td>if x&gt;1 then if x&lt;5 then y=1 else y=2 (p.28)</td>
+<td>if x&gt;1 then if x&lt;5 then y=1 else y=2 <span class="pg">p.28</span></td>
 <td>else가 바깥 if(x&gt;1)와 짝</td>
 <td>else가 안쪽 if(x&lt;5)와 짝 (규칙상 정답)</td>
 </tr>
@@ -1557,8 +1730,8 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>모호성 대표 예 (p.21)</th>
-<th>제거 방법 (p.31)</th>
+<th>모호성 대표 예 <span class="pg">p.21</span></th>
+<th>제거 방법 <span class="pg">p.31</span></th>
 </tr>
 </thead>
 <tbody>
@@ -1576,7 +1749,10 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>토큰은 렉심의 집합이고, 렉심은 프로그램에 사용되는 단어다</li>
 <li>예약어는 식별자와 구문 구조가 같지만 식별자로 쓸 수 없고 재정의할 수 없다. C 어휘 분석기는 예약어를 먼저 검사한다</li>
@@ -1587,67 +1763,104 @@ Bin[[ 1 ]] = 1          Bin[[ B 1 ]] = 2 * Bin[[ B ]] + 1
 <li>모호성 제거는 새로운 비단말기호와 새로운 구문 규칙을 추가해 문법을 명확화한다</li>
 <li>짝잃은 else는 다른 else와 짝이 되지 않은 가장 가까운 if문과 짝을 짓는다</li>
 </ul>
-<hr />
-<h2>06강 프로그래밍 언어의 구현 (프로그래밍 언어 정의와 구현, 프로그래밍 언어 구현 방법, 언어 구현 실제)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s10"><h2><span class="no">06강</span>프로그래밍 언어의 구현<small>프로그래밍 언어 정의와 구현, 프로그래밍 언어 구현 방법, 언어 구현 실제</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>프로그래밍 언어 정의와 구현</li>
 <li>프로그래밍 언어 구현 방법</li>
 <li>언어 구현 실제</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>프로그래밍 언어 정의</strong>: 구문규칙 + 의미규칙 (p.4)</li>
-<li><strong>구문규칙</strong>: 어떤 프로그램이 올바른 형태인지 규정하는 것. 정의 방법은 문맥자유문법·BNF·EBNF·구문도표 등이고, 주로 문맥자유문법과 EBNF를 사용 (p.4~5)</li>
-<li><strong>의미규칙</strong>: 올바른 형태의 프로그램을 실행했을 때 어떻게 실행되는 것이 올바른지 규정하는 것. 정의 방법은 기능적·표기적·공리적 의미론 등이고, 주로 자연어를 사용 (p.4~5)</li>
-<li><strong>프로그래밍 언어 L의 구현</strong>: ① L로 작성된 프로그램 P_L이 L의 구문규칙을 따르는지 검사하고 ② 올바르면 P_L을 입력으로 받아 L의 의미규칙에 따라 실행하는 프로그램 (p.7)</li>
-<li><strong>인터프리터(Int_L)</strong>: L의 명령어를 해석하는 프로그램. P_L을 해석하며 CPU와 비슷한 기능을 수행 (p.10)</li>
-<li><strong>컴파일러(Comp_L)</strong>: 고수준 언어 프로그램 P_L을 CPU가 수행할 수 있는 저수준 언어 프로그램 P_M으로 변환 (p.11)</li>
-<li><strong>추상기계</strong>: 언어의 계산모델과 하드웨어 사이에 두는 기계. 해당 언어의 프로그램을 추상기계가 이해하는 프로그램으로 바꿈 (p.15)</li>
-<li><strong>가상기계</strong>: 추상기계가 구체적인 구현물로 제시되어 코드를 독자적으로 수행할 수 있는 경우 (p.15)</li>
-<li><strong>분석단계(전단부)</strong>: 프로그램 구조를 파악하고 중간표현(중간코드)을 생성. 프로그래밍 언어에 종속적 (p.16)</li>
-<li><strong>생성단계(후단부)</strong>: 목적기계에 맞는 명령어와 효율적인 목적코드를 생성. 목적기계에 종속적 (p.16)</li>
-<li><strong>인터프리터 엔진</strong>: 중간표현을 순회하며 프로그램을 수행하는 부분. 문장 단위로 해석해서 수행 (p.17)</li>
-<li><strong>구문트리</strong>: 언어 구현 단계의 중심 자료구조. 분석단계 전 과정을 관통 (p.18)</li>
-<li><strong>심볼테이블(컴파일러 구현)</strong>: 프로그램에서 정의·선언한 식별자 정보(타입, 선언위치 등)를 저장 (p.18)</li>
-<li><strong>환경(인터프리터 구현)</strong>: 심볼테이블을 확장해 식별자의 값 정보까지 알 수 있는 테이블 (p.18)</li>
-<li><strong>실행환경</strong>: 언어를 구현할 때 쓰이지는 않지만 프로그램 실행 시 반드시 필요. 메모리 구조와 레지스터로 이루어짐 (p.19)</li>
-<li><strong>어휘분석기</strong>: 프로그램의 어휘(예약어, 리터럴, 연산자 등)를 구별하고, 필요하면 속성을 구해 구문분석기에 전달. 대부분 유한상태기계(FSM)로 구현 (p.21)</li>
-<li><strong>구문분석기</strong>: 어휘분석기의 결과인 토큰열로부터 구문트리를 구성 (p.23)</li>
-<li><strong>파스트리 / 추상구문트리(AST)</strong>: 파스트리는 문법기호 정보를 모두 포함하고, AST는 번역에 필요한 정보만 포함 (p.23)</li>
-<li><strong>순환하강 구문분석기</strong>: 구문트리를 순회하는 여러 프로시저로 이루어진 프로그램. 문법규칙을 그대로 코드로 옮긴 형태 (p.24)</li>
+<li><strong>프로그래밍 언어 정의</strong>: 구문규칙 + 의미규칙 <span class="pg">p.4</span></li>
+<li><strong>구문규칙</strong>: 어떤 프로그램이 올바른 형태인지 규정하는 것. 정의 방법은 문맥자유문법·BNF·EBNF·구문도표 등이고, 주로 문맥자유문법과 EBNF를 사용 <span class="pg">p.4~5</span></li>
+<li><strong>의미규칙</strong>: 올바른 형태의 프로그램을 실행했을 때 어떻게 실행되는 것이 올바른지 규정하는 것. 정의 방법은 기능적·표기적·공리적 의미론 등이고, 주로 자연어를 사용 <span class="pg">p.4~5</span></li>
+<li><strong>프로그래밍 언어 L의 구현</strong>: ① L로 작성된 프로그램 P_L이 L의 구문규칙을 따르는지 검사하고 ② 올바르면 P_L을 입력으로 받아 L의 의미규칙에 따라 실행하는 프로그램 <span class="pg">p.7</span></li>
+<li><strong>인터프리터(Int_L)</strong>: L의 명령어를 해석하는 프로그램. P_L을 해석하며 CPU와 비슷한 기능을 수행 <span class="pg">p.10</span></li>
+<li><strong>컴파일러(Comp_L)</strong>: 고수준 언어 프로그램 P_L을 CPU가 수행할 수 있는 저수준 언어 프로그램 P_M으로 변환 <span class="pg">p.11</span></li>
+<li><strong>추상기계</strong>: 언어의 계산모델과 하드웨어 사이에 두는 기계. 해당 언어의 프로그램을 추상기계가 이해하는 프로그램으로 바꿈 <span class="pg">p.15</span></li>
+<li><strong>가상기계</strong>: 추상기계가 구체적인 구현물로 제시되어 코드를 독자적으로 수행할 수 있는 경우 <span class="pg">p.15</span></li>
+<li><strong>분석단계(전단부)</strong>: 프로그램 구조를 파악하고 중간표현(중간코드)을 생성. 프로그래밍 언어에 종속적 <span class="pg">p.16</span></li>
+<li><strong>생성단계(후단부)</strong>: 목적기계에 맞는 명령어와 효율적인 목적코드를 생성. 목적기계에 종속적 <span class="pg">p.16</span></li>
+<li><strong>인터프리터 엔진</strong>: 중간표현을 순회하며 프로그램을 수행하는 부분. 문장 단위로 해석해서 수행 <span class="pg">p.17</span></li>
+<li><strong>구문트리</strong>: 언어 구현 단계의 중심 자료구조. 분석단계 전 과정을 관통 <span class="pg">p.18</span></li>
+<li><strong>심볼테이블(컴파일러 구현)</strong>: 프로그램에서 정의·선언한 식별자 정보(타입, 선언위치 등)를 저장 <span class="pg">p.18</span></li>
+<li><strong>환경(인터프리터 구현)</strong>: 심볼테이블을 확장해 식별자의 값 정보까지 알 수 있는 테이블 <span class="pg">p.18</span></li>
+<li><strong>실행환경</strong>: 언어를 구현할 때 쓰이지는 않지만 프로그램 실행 시 반드시 필요. 메모리 구조와 레지스터로 이루어짐 <span class="pg">p.19</span></li>
+<li><strong>어휘분석기</strong>: 프로그램의 어휘(예약어, 리터럴, 연산자 등)를 구별하고, 필요하면 속성을 구해 구문분석기에 전달. 대부분 유한상태기계(FSM)로 구현 <span class="pg">p.21</span></li>
+<li><strong>구문분석기</strong>: 어휘분석기의 결과인 토큰열로부터 구문트리를 구성 <span class="pg">p.23</span></li>
+<li><strong>파스트리 / 추상구문트리(AST)</strong>: 파스트리는 문법기호 정보를 모두 포함하고, AST는 번역에 필요한 정보만 포함 <span class="pg">p.23</span></li>
+<li><strong>순환하강 구문분석기</strong>: 구문트리를 순회하는 여러 프로시저로 이루어진 프로그램. 문법규칙을 그대로 코드로 옮긴 형태 <span class="pg">p.24</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>함수 모형</strong> (p.8~11)
-| 모형 | 식 | 의미 |
-|---|---|---|
-| CPU | M P_M in = out | M: 기계어, P_M: 기계어 프로그램 |
-| 언어 구현 | L P_L in = out | L: 프로그래밍 언어, P_L: L로 작성한 프로그램 |
-| 인터프리터 | Int_L P_L in = out | 인터프리터가 P_L을 직접 해석·실행 |
-| 컴파일러 | Comp_L P_L = P_M, 이어서 M P_M in = out | 먼저 변환한 뒤 CPU가 실행 |</p>
-<p><strong>구현 단계</strong> (p.16~17)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>함수 모형</strong> <span class="pg">p.8~11</span></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>모형</th>
+<th>식</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>M P_M in = out</td>
+<td>M: 기계어, P_M: 기계어 프로그램</td>
+</tr>
+<tr>
+<td>언어 구현</td>
+<td>L P_L in = out</td>
+<td>L: 프로그래밍 언어, P_L: L로 작성한 프로그램</td>
+</tr>
+<tr>
+<td>인터프리터</td>
+<td>Int_L P_L in = out</td>
+<td>인터프리터가 P_L을 직접 해석·실행</td>
+</tr>
+<tr>
+<td>컴파일러</td>
+<td>Comp_L P_L = P_M, 이어서 M P_M in = out</td>
+<td>먼저 변환한 뒤 CPU가 실행</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>구현 단계</strong> <span class="pg">p.16~17</span></p>
 <ul>
 <li>컴파일러: 원시 프로그램 → [분석단계(전단부)] → 중간표현 → [생성단계(후단부)] → 목적코드</li>
 <li>인터프리터: 분석단계는 그대로 거침 → 중간표현을 목적코드로 바꾸지 않고 순회하며 실행</li>
 </ul>
-<p><strong>프로그래밍 언어 정의 예: 로봇 제어 언어</strong> (p.6)</p>
+<p><strong>프로그래밍 언어 정의 예: 로봇 제어 언어</strong> <span class="pg">p.6</span></p>
 <ul>
 <li>구문: <code>&lt;program&gt; ::= { forward | left | right } ;</code></li>
 <li>의미: forward는 향하고 있는 방향으로 단위 길이만큼 이동, left는 90도 좌회전, right는 90도 우회전</li>
 </ul>
-<p><strong>어휘분석기 FSM 예</strong> (p.22)</p>
+<p><strong>어휘분석기 FSM 예</strong> <span class="pg">p.22</span></p>
 <ul>
 <li>시작 상태에서 letter → (letter/digit 반복) → 그 외 문자를 만나면 ID</li>
 <li>digit → (digit 반복) → 그 외 문자를 만나면 LIT_INT. digit 다음에 e, +, digit가 오면 LIT_DBL</li>
 <li><code>+</code> → OP_PLUS, <code>=</code> → OP_ASSIGN</li>
 <li>예시 입력은 <code>x=2+34</code>와 <code>x=2e+34</code>. 앞은 2와 34가 각각 LIT_INT, 뒤는 2e+34 전체가 LIT_DBL</li>
 </ul>
-<p><strong>순환하강 구문분석기 작성법</strong> (p.24)</p>
+<p><strong>순환하강 구문분석기 작성법</strong> <span class="pg">p.24</span></p>
 <ol>
 <li>비단말기호의 문법규칙마다 프로시저를 하나씩 만들고, 프로시저가 규칙의 우변을 그대로 따라가게 함</li>
 <li>우변을 따라갈 때 단말기호면 일치하는지 검사하고, 비단말기호면 해당 프로시저를 호출</li>
 </ol>
-<p><strong>괄호 맞춤 문법 예</strong> (p.25~26)</p>
+<p><strong>괄호 맞춤 문법 예</strong> <span class="pg">p.25~26</span></p>
 <ul>
 <li><code>&lt;L&gt; ::= &lt;S&gt; newline &lt;L&gt; | EOF ;</code>, <code>&lt;S&gt; ::= '(' &lt;S&gt; ')' &lt;S&gt; | Ɛ ;</code></li>
 <li>올바른 입력: <code>()</code>, <code>()()()</code>, <code>()(())</code> / 괄호가 맞지 않는 입력: <code>())</code>, <code>)()(</code>, <code>(()</code></li>
@@ -1657,12 +1870,15 @@ void L(){ if (LA == EOF) ; else { S(); match('\n'); L(); } }
 void S(){ if (LA == '(') { match('('); S(); match(')'); S(); } else ; }  /* else는 Ɛ */
 int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </code></pre>
-<p><strong>실행환경 구성</strong> (p.19)</p>
+<p><strong>실행환경 구성</strong> <span class="pg">p.19</span></p>
 <ul>
 <li>메모리 구조: 정적 세그먼트(코드, 정적데이터), 동적 세그먼트(스택, 힙)</li>
 <li>레지스터: 전용 레지스터(PC, SP, FP 등), 범용 레지스터(그 밖의 여러 목적)</li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1720,9 +1936,12 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </tbody>
 </table></div>
 <ul>
-<li>전통적 구현의 계층 (p.14): 명령형은 저급언어의 연산·명령어를 확장 → 절차형은 명령형에 사용자정의 연산(함수)과 사용자정의 명령어(프로시저)를 더함 → 객체지향은 절차형에 사용자정의 데이터타입을 더함</li>
+<li>전통적 구현의 계층 <span class="pg">p.14</span>: 명령형은 저급언어의 연산·명령어를 확장 → 절차형은 명령형에 사용자정의 연산(함수)과 사용자정의 명령어(프로시저)를 더함 → 객체지향은 절차형에 사용자정의 데이터타입을 더함</li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>언어 정의 = 구문규칙 + 의미규칙. 구문은 주로 문맥자유문법·EBNF, 의미는 주로 자연어로 정의</li>
 <li>컴파일러 구현은 분석단계(전단부, 언어에 종속)와 생성단계(후단부, 목적기계에 종속)로 나뉨</li>
@@ -1733,39 +1952,51 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <li>순환하강 구문분석기: 비단말마다 프로시저를 두고, 단말은 일치 검사(match), 비단말은 프로시저 호출</li>
 <li>전통적 구현의 계층(명령형 → 절차형 → 객체지향)과 전용 레지스터(PC, SP, FP)</li>
 </ol>
-<hr />
-<h2>07강 변수와 바인딩 (변수의 개요, 바인딩, 변수의 바인딩)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s11"><h2><span class="no">07강</span>변수와 바인딩<small>변수의 개요, 바인딩, 변수의 바인딩</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>변수의 개요</li>
 <li>바인딩</li>
 <li>변수의 바인딩</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>변수(variable): 프로그램에서 처리할 데이터를 저장·관리할 수 있도록 컴퓨터 하드웨어의 메모리를 추상화한 것. 데이터를 저장하는 메모리 공간에 대한 상대적 이름 (p.4)</li>
-<li>변수의 속성: 변수명(name), 타입(type), 주소(address), 값(value), 수명(lifetime), 영역(scope) (p.5)</li>
-<li>변수명: 변수의 이름, 식별자(identifier) / 타입: 변수에 저장할 수 있는 데이터 집합의 종류, 자료형 (p.5)</li>
-<li>주소: 변수가 사용하는 메모리의 위치, "참조(reference)" / 값: 변수에 저장된 데이터, 수행 시간 동안 변경 가능 (p.5)</li>
-<li>수명: 변수가 메모리를 할당받고 있는 기간 / 영역: 프로그램에서 변수를 사용할 수 있는 범위 (p.5)</li>
-<li>배런(Barron)의 변수 표기법: 변수명·타입·주소·값을 한 그림으로 나타내는 표기법 (예: x12 / int / FF00 / 11) (p.6)</li>
-<li>바인딩(binding): 언어 구성요소의 속성이 구체적으로 결정되는 것 (p.8)</li>
-<li>바인딩 시각(binding time): 바인딩이 일어나는 시점에 따른 구분. 언어의 구성요소나 속성에 따라 달라짐 (p.9, p.10)</li>
-<li>정적 바인딩(static binding): 프로그램 수행 시점에 바인딩의 변화가 없는 경우 (p.13)</li>
-<li>동적 바인딩(dynamic binding): 프로그램 수행 시점에 바인딩되거나 바인딩이 해지되는 경우 (p.14)</li>
-<li>변수의 바인딩: 변수의 속성(변수명, 타입, 주소, 값)이 구체적으로 결정되는 것. 수행 중 변수를 쓰려면 반드시 필요 (p.16)</li>
-<li>명시적 선언(explicit declaration): 선언문에 명시된 이름·타입으로 바인딩 (p.20, p.21)</li>
-<li>묵시적 선언(implicit declaration): 선언문 없이 대입문 등에 처음 쓰인 이름, 변수명이나 대입할 값으로 정해지는 타입으로 바인딩 (p.20, p.21)</li>
-<li>주소 바인딩: 변수가 사용할 메모리가 할당되어 변수의 주소가 그 메모리의 주소로 바인딩되는 것 (p.23)</li>
-<li>할당(allocation): 가용 메모리 중 필요한 만큼의 공간을 변수에 배정 / 해제(deallocation): 할당된 메모리를 변수로부터 회수해 가용 메모리로 돌려줌 (p.23)</li>
-<li>변수의 수명(lifetime/extent): 변수가 메모리를 할당받고 있는 기간 = 변수의 주소가 바인딩된 기간 (p.23)</li>
-<li>자동 할당: 선언(명시적/묵시적)으로 정해진 타입에 맞추어 메모리 할당 / 수동 할당: 프로그래머가 지정한 크기만큼 할당 (p.24)</li>
-<li>정적 변수(static variable): 정적 바인딩을 하는 변수. 수명은 프로그램 수행 전체. 초기 Fortran의 모든 변수 (p.27)</li>
-<li>스택 동적 변수: 스택에서 메모리를 할당받는 변수. 자동 할당 변수 중 정적 변수가 아닌 경우, 필요한 시점에 자동으로 할당/해제 (p.28)</li>
-<li>힙 동적 변수: 동적 세그먼트 중 힙에서 할당받는 변수. 수동 할당 변수, 동적 타입 바인딩 언어(APL, SNOBOL 4, Python 등)의 변수 (p.29)</li>
+<li>변수(variable): 프로그램에서 처리할 데이터를 저장·관리할 수 있도록 컴퓨터 하드웨어의 메모리를 추상화한 것. 데이터를 저장하는 메모리 공간에 대한 상대적 이름 <span class="pg">p.4</span></li>
+<li>변수의 속성: 변수명(name), 타입(type), 주소(address), 값(value), 수명(lifetime), 영역(scope) <span class="pg">p.5</span></li>
+<li>변수명: 변수의 이름, 식별자(identifier) / 타입: 변수에 저장할 수 있는 데이터 집합의 종류, 자료형 <span class="pg">p.5</span></li>
+<li>주소: 변수가 사용하는 메모리의 위치, "참조(reference)" / 값: 변수에 저장된 데이터, 수행 시간 동안 변경 가능 <span class="pg">p.5</span></li>
+<li>수명: 변수가 메모리를 할당받고 있는 기간 / 영역: 프로그램에서 변수를 사용할 수 있는 범위 <span class="pg">p.5</span></li>
+<li>배런(Barron)의 변수 표기법: 변수명·타입·주소·값을 한 그림으로 나타내는 표기법 (예: x12 / int / FF00 / 11) <span class="pg">p.6</span></li>
+<li>바인딩(binding): 언어 구성요소의 속성이 구체적으로 결정되는 것 <span class="pg">p.8</span></li>
+<li>바인딩 시각(binding time): 바인딩이 일어나는 시점에 따른 구분. 언어의 구성요소나 속성에 따라 달라짐 <span class="pg">p.9, p.10</span></li>
+<li>정적 바인딩(static binding): 프로그램 수행 시점에 바인딩의 변화가 없는 경우 <span class="pg">p.13</span></li>
+<li>동적 바인딩(dynamic binding): 프로그램 수행 시점에 바인딩되거나 바인딩이 해지되는 경우 <span class="pg">p.14</span></li>
+<li>변수의 바인딩: 변수의 속성(변수명, 타입, 주소, 값)이 구체적으로 결정되는 것. 수행 중 변수를 쓰려면 반드시 필요 <span class="pg">p.16</span></li>
+<li>명시적 선언(explicit declaration): 선언문에 명시된 이름·타입으로 바인딩 <span class="pg">p.20, p.21</span></li>
+<li>묵시적 선언(implicit declaration): 선언문 없이 대입문 등에 처음 쓰인 이름, 변수명이나 대입할 값으로 정해지는 타입으로 바인딩 <span class="pg">p.20, p.21</span></li>
+<li>주소 바인딩: 변수가 사용할 메모리가 할당되어 변수의 주소가 그 메모리의 주소로 바인딩되는 것 <span class="pg">p.23</span></li>
+<li>할당(allocation): 가용 메모리 중 필요한 만큼의 공간을 변수에 배정 / 해제(deallocation): 할당된 메모리를 변수로부터 회수해 가용 메모리로 돌려줌 <span class="pg">p.23</span></li>
+<li>변수의 수명(lifetime/extent): 변수가 메모리를 할당받고 있는 기간 = 변수의 주소가 바인딩된 기간 <span class="pg">p.23</span></li>
+<li>자동 할당: 선언(명시적/묵시적)으로 정해진 타입에 맞추어 메모리 할당 / 수동 할당: 프로그래머가 지정한 크기만큼 할당 <span class="pg">p.24</span></li>
+<li>정적 변수(static variable): 정적 바인딩을 하는 변수. 수명은 프로그램 수행 전체. 초기 Fortran의 모든 변수 <span class="pg">p.27</span></li>
+<li>스택 동적 변수: 스택에서 메모리를 할당받는 변수. 자동 할당 변수 중 정적 변수가 아닌 경우, 필요한 시점에 자동으로 할당/해제 <span class="pg">p.28</span></li>
+<li>힙 동적 변수: 동적 세그먼트 중 힙에서 할당받는 변수. 수동 할당 변수, 동적 타입 바인딩 언어(APL, SNOBOL 4, Python 등)의 변수 <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>바인딩 시각 6단계와 예 (p.9, p.11)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>바인딩 시각 6단계와 예 <span class="pg">p.9, p.11</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1800,31 +2031,34 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </tr>
 </tbody>
 </table></div>
-<p><strong>예제 <code>int x12; x12 = 1 + 5 * 2; if x12 &gt; 10 then ...</code> (p.8, p.10)</strong></p>
+<p class="sub"><strong>예제 <code>int x12; x12 = 1 + 5 * 2; if x12 &gt; 10 then ...</code> <span class="pg">p.8, p.10</span></strong></p>
 <ul>
 <li>int를 4바이트 정수형으로 → 언어 구현 시점</li>
 <li>변수명을 x12로 → 컴파일 시점</li>
 <li>=를 대입 연산자, +를 덧셈, *를 곱셈 연산자로 → 언어 정의 시점</li>
 <li>변수 x12의 값을 11로 → 프로그램 수행 시점</li>
 </ul>
-<p><strong>변수 속성별 일반적인 바인딩 순서 (p.19)</strong></p>
+<p class="sub"><strong>변수 속성별 일반적인 바인딩 순서 <span class="pg">p.19</span></strong></p>
 <ol>
 <li>변수명 바인딩 → 2. 타입 바인딩 → 3. 주소 바인딩 → 4. 값 바인딩 (값 바인딩은 여러 번 발생할 수 있음)</li>
 </ol>
-<p><strong>주소 바인딩용 메모리 구조 (p.25)</strong></p>
+<p class="sub"><strong>주소 바인딩용 메모리 구조 <span class="pg">p.25</span></strong></p>
 <ul>
 <li>정적 세그먼트: 코드, 정적 데이터</li>
 <li>동적 세그먼트: 힙(→ 방향으로 증가), 스택(← 방향으로 증가)</li>
 <li>자동 할당 → 상황/언어에 따라 정적 또는 동적 세그먼트 사용 / 수동 할당 → 동적 세그먼트의 힙 사용</li>
 </ul>
-<p><strong>코드 패턴</strong></p>
+<p class="sub"><strong>코드 패턴</strong></p>
 <ul>
-<li>자동 할당: <code>int x;</code> <code>double y;</code> (p.24)</li>
-<li>수동 할당: <code>int *p = (int*) malloc(3*sizeof(int));</code> <code>double *d = new double[4];</code> (p.24)</li>
-<li>수동 해제: <code>delete[] d;</code> / C에서는 할당 <code>malloc()</code>, 해제 <code>free()</code> (p.29)</li>
-<li>변수명 바인딩 없이 쓰이는 경우: <code>int *p = new int; *p = 1 + 5 * 2;</code> → 힙 메모리(FF00)에 변수명이 없고 p를 통해 접근 (p.18)</li>
+<li>자동 할당: <code>int x;</code> <code>double y;</code> <span class="pg">p.24</span></li>
+<li>수동 할당: <code>int *p = (int*) malloc(3*sizeof(int));</code> <code>double *d = new double[4];</code> <span class="pg">p.24</span></li>
+<li>수동 해제: <code>delete[] d;</code> / C에서는 할당 <code>malloc()</code>, 해제 <code>free()</code> <span class="pg">p.29</span></li>
+<li>변수명 바인딩 없이 쓰이는 경우: <code>int *p = new int; *p = 1 + 5 * 2;</code> → 힙 메모리(FF00)에 변수명이 없고 p를 통해 접근 <span class="pg">p.18</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1836,8 +2070,8 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <tbody>
 <tr>
 <td>정의</td>
-<td>수행 시점에 바인딩 변화 없음 (p.13)</td>
-<td>수행 시점에 바인딩되거나 해지됨 (p.14)</td>
+<td>수행 시점에 바인딩 변화 없음 <span class="pg">p.13</span></td>
+<td>수행 시점에 바인딩되거나 해지됨 <span class="pg">p.14</span></td>
 </tr>
 <tr>
 <td>포함 시각</td>
@@ -1851,13 +2085,13 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </tr>
 <tr>
 <td>타입 바인딩</td>
-<td>컴파일 시점에 구문분석으로 타입 판단, 명시적·묵시적 선언 모두 가능 (p.22)</td>
-<td>타입을 고정하지 않고 대입할 값에 맞춰 계속 변화 (APL, SNOBOL 4, Python) (p.22)</td>
+<td>컴파일 시점에 구문분석으로 타입 판단, 명시적·묵시적 선언 모두 가능 <span class="pg">p.22</span></td>
+<td>타입을 고정하지 않고 대입할 값에 맞춰 계속 변화 (APL, SNOBOL 4, Python) <span class="pg">p.22</span></td>
 </tr>
 <tr>
 <td>주소 바인딩</td>
-<td>로드 시점에 정적 세그먼트 주소 바인딩, 수행 끝까지 유지 → 정적 변수 (p.26)</td>
-<td>수행 중 변수가 사용되는 시점에 동적 세그먼트 주소 바인딩 → 동적 변수 (p.26)</td>
+<td>로드 시점에 정적 세그먼트 주소 바인딩, 수행 끝까지 유지 → 정적 변수 <span class="pg">p.26</span></td>
+<td>수행 중 변수가 사용되는 시점에 동적 세그먼트 주소 바인딩 → 동적 변수 <span class="pg">p.26</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -1873,31 +2107,34 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <tr>
 <td>명시적 vs 묵시적 선언 (변수명)</td>
 <td>선언문에 명시된 이름 (<code>int x12;</code>)</td>
-<td>선언문 없음, 대입문 등에 처음 쓰인 이름 (<code>k = 123;</code>) (p.20)</td>
+<td>선언문 없음, 대입문 등에 처음 쓰인 이름 (<code>k = 123;</code>) <span class="pg">p.20</span></td>
 </tr>
 <tr>
 <td>명시적 vs 묵시적 선언 (타입)</td>
 <td>선언문에 명시된 타입</td>
-<td>Fortran: 변수명이 i~n으로 시작하면 정수형 / Python: 대입할 값으로 타입 결정 (p.21)</td>
+<td>Fortran: 변수명이 i~n으로 시작하면 정수형 / Python: 대입할 값으로 타입 결정 <span class="pg">p.21</span></td>
 </tr>
 <tr>
 <td>자동 vs 수동 할당</td>
 <td>타입에 맞춰 할당, 정적·동적 세그먼트 활용</td>
-<td>프로그래머가 지정한 크기, 힙 활용 (p.24, p.25)</td>
+<td>프로그래머가 지정한 크기, 힙 활용 <span class="pg">p.24, p.25</span></td>
 </tr>
 <tr>
 <td>스택 동적 vs 힙 동적 변수</td>
 <td>스택, 자동 할당(정적 변수 아닌 것), 자동 할당/해제</td>
-<td>힙, 수동 할당, 동적 타입 바인딩 언어의 변수 (p.28, p.29)</td>
+<td>힙, 수동 할당, 동적 타입 바인딩 언어의 변수 <span class="pg">p.28, p.29</span></td>
 </tr>
 <tr>
 <td>수명 vs 영역</td>
 <td>메모리를 할당받고 있는 기간</td>
-<td>변수를 사용할 수 있는 범위 (p.5)</td>
+<td>변수를 사용할 수 있는 범위 <span class="pg">p.5</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>바인딩 시각 6단계와 예시 짝짓기 (연산자 의미=언어 정의, 타입 자릿수=언어 구현, 변수 타입=컴파일, 라이브러리 함수=링크, 변수 주소=로드, 변수 값=수행)</li>
 <li>정적 바인딩은 수행 이전 5개 시점 포함·효율성·컴파일 방법, 동적 바인딩은 수행 시점만·유연성·인터프리터 방법</li>
@@ -1908,49 +2145,61 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <li>스택 동적 변수(자동 할당/해제) vs 힙 동적 변수(수동 할당, malloc/free, new/delete, APL·SNOBOL 4·Python 변수)</li>
 <li>묵시적 선언 사례: Fortran i~n → 정수형, Python 대입할 값으로 타입 결정, 동적 타입 바인딩 예 k=123 → int, k='abc' → str</li>
 </ul>
-<hr />
-<h2>08강 변수의 영역 (영역의 개요, 영역 규칙, 이름 공간)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s12"><h2><span class="no">08강</span>변수의 영역<small>영역의 개요, 영역 규칙, 이름 공간</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>영역의 개요</li>
 <li>영역 규칙</li>
 <li>이름 공간</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>변수의 영역(scope)</strong>: 변수에 값을 대입하거나 값을 읽어 올 수 있는 범위. 영역의 시작은 변수가 선언되는 곳 (p.4)</li>
-<li><strong>블록(block)</strong>: 프로그램 문장들의 묶음. 영역을 구분하는 단위이고 블록 안에서 변수를 선언할 수 있음. 영역의 끝은 블록이 끝나는 지점 (p.6)</li>
-<li><strong>지역변수(local variable)</strong>: 해당 블록 안에서 선언되어 사용되는 변수 (p.8)</li>
-<li><strong>비지역변수(non-local variable)</strong>: 프로그램의 특정 지점에서 쓸 수 있지만 해당 블록에서 선언되지 않은 모든 변수 (p.8)</li>
-<li><strong>지역/비지역의 상대성</strong>: 지역변수는 자신을 포함한 블록 안의 블록에서는 비지역변수로 쓰임 (p.8)</li>
-<li><strong>참조환경(referencing environment)</strong>: 프로그램의 한 위치에서 사용할 수 있는 모든 식별자의 모음. 그 위치의 모든 지역변수와 모든 비지역변수를 포함 (p.9)</li>
-<li><strong>영역 규칙(scope rule)</strong>: 변수의 참조 위치를 결정하는 방법. 주로 비지역변수의 위치를 어떻게 정할지 다룸 (p.11)</li>
-<li><strong>자유변수(free variable)</strong>: 현재 블록에서 선언되지 않았는데 사용하려는 변수. 참조 위치(선언)를 찾으면 비지역변수, 못 찾으면 오류 (p.11)</li>
-<li><strong>정적 영역 규칙(static scope rule)</strong>: 블록들의 정적 내포 관계(문맥적 포함 관계)로 참조 위치를 결정. "어휘적 영역 규칙(lexical scope rule)"이라고도 함 (p.13)</li>
-<li><strong>"정적"의 의미</strong>: 프로그램을 수행하지 않고도 내포 관계를 판단할 수 있다는 뜻 (p.13)</li>
-<li><strong>정적 조상(static ancestors)</strong>: 현재 블록을 문맥적으로 포함하는 모든 블록 (p.13)</li>
-<li><strong>정적 부모(static parent)</strong>: 현재 블록에 가장 가까운 정적 조상 (p.13)</li>
-<li><strong>영역 구멍(scope hole)</strong>: 비지역변수가 같은 이름의 지역변수 때문에 보이지 않는 영역 (p.17)</li>
-<li><strong>동적 영역 규칙(dynamic scope rule)</strong>: 블록들의 동적 내포 관계(서브프로그램 호출 관계)로 참조 위치를 결정. 호출에 따른 포함 관계는 프로그램 수행 시점에만 판단 가능 (p.18)</li>
-<li><strong>전역변수(global variable)</strong>: 어떤 블록에도 포함되지 않는 곳에서 선언된 변수. 영역은 프로그램 전체이고, 모든 블록에서 비지역변수로 취급 (p.24)</li>
-<li><strong>영역 연산자(scope operator, scope resolution operator)</strong>: C++의 <code>::변수명</code>. 영역 구멍 없이 전역변수를 쓰는 방법 (p.25)</li>
-<li><strong>이름 공간(namespace)</strong>: 관련성이 높은 변수와 함수를 하나로 묶어 관리하는 영역. 영역 자체에 이름이 있음 (p.26)</li>
-<li><strong>using</strong>: 이름 공간 자체의 영역을 확장하는 예약어 (p.27)</li>
+<li><strong>변수의 영역(scope)</strong>: 변수에 값을 대입하거나 값을 읽어 올 수 있는 범위. 영역의 시작은 변수가 선언되는 곳 <span class="pg">p.4</span></li>
+<li><strong>블록(block)</strong>: 프로그램 문장들의 묶음. 영역을 구분하는 단위이고 블록 안에서 변수를 선언할 수 있음. 영역의 끝은 블록이 끝나는 지점 <span class="pg">p.6</span></li>
+<li><strong>지역변수(local variable)</strong>: 해당 블록 안에서 선언되어 사용되는 변수 <span class="pg">p.8</span></li>
+<li><strong>비지역변수(non-local variable)</strong>: 프로그램의 특정 지점에서 쓸 수 있지만 해당 블록에서 선언되지 않은 모든 변수 <span class="pg">p.8</span></li>
+<li><strong>지역/비지역의 상대성</strong>: 지역변수는 자신을 포함한 블록 안의 블록에서는 비지역변수로 쓰임 <span class="pg">p.8</span></li>
+<li><strong>참조환경(referencing environment)</strong>: 프로그램의 한 위치에서 사용할 수 있는 모든 식별자의 모음. 그 위치의 모든 지역변수와 모든 비지역변수를 포함 <span class="pg">p.9</span></li>
+<li><strong>영역 규칙(scope rule)</strong>: 변수의 참조 위치를 결정하는 방법. 주로 비지역변수의 위치를 어떻게 정할지 다룸 <span class="pg">p.11</span></li>
+<li><strong>자유변수(free variable)</strong>: 현재 블록에서 선언되지 않았는데 사용하려는 변수. 참조 위치(선언)를 찾으면 비지역변수, 못 찾으면 오류 <span class="pg">p.11</span></li>
+<li><strong>정적 영역 규칙(static scope rule)</strong>: 블록들의 정적 내포 관계(문맥적 포함 관계)로 참조 위치를 결정. "어휘적 영역 규칙(lexical scope rule)"이라고도 함 <span class="pg">p.13</span></li>
+<li><strong>"정적"의 의미</strong>: 프로그램을 수행하지 않고도 내포 관계를 판단할 수 있다는 뜻 <span class="pg">p.13</span></li>
+<li><strong>정적 조상(static ancestors)</strong>: 현재 블록을 문맥적으로 포함하는 모든 블록 <span class="pg">p.13</span></li>
+<li><strong>정적 부모(static parent)</strong>: 현재 블록에 가장 가까운 정적 조상 <span class="pg">p.13</span></li>
+<li><strong>영역 구멍(scope hole)</strong>: 비지역변수가 같은 이름의 지역변수 때문에 보이지 않는 영역 <span class="pg">p.17</span></li>
+<li><strong>동적 영역 규칙(dynamic scope rule)</strong>: 블록들의 동적 내포 관계(서브프로그램 호출 관계)로 참조 위치를 결정. 호출에 따른 포함 관계는 프로그램 수행 시점에만 판단 가능 <span class="pg">p.18</span></li>
+<li><strong>전역변수(global variable)</strong>: 어떤 블록에도 포함되지 않는 곳에서 선언된 변수. 영역은 프로그램 전체이고, 모든 블록에서 비지역변수로 취급 <span class="pg">p.24</span></li>
+<li><strong>영역 연산자(scope operator, scope resolution operator)</strong>: C++의 <code>::변수명</code>. 영역 구멍 없이 전역변수를 쓰는 방법 <span class="pg">p.25</span></li>
+<li><strong>이름 공간(namespace)</strong>: 관련성이 높은 변수와 함수를 하나로 묶어 관리하는 영역. 영역 자체에 이름이 있음 <span class="pg">p.26</span></li>
+<li><strong>using</strong>: 이름 공간 자체의 영역을 확장하는 예약어 <span class="pg">p.27</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>정적 영역 규칙 적용 순서 (p.14)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>정적 영역 규칙 적용 순서 <span class="pg">p.14</span></strong></p>
 <ol>
 <li>사용하려는 변수 이름의 선언이 현재 블록 안에 있으면 → 지역변수</li>
 <li>자유변수이면 현재 블록의 <strong>정적 부모</strong>를 찾아봄: ① 선언이 있으면 → 비지역변수 ② 없으면 그 블록의 정적 부모로 올라가며 반복</li>
 <li>최외곽 영역까지 선언을 찾지 못하면 → 오류</li>
 </ol>
-<p><strong>동적 영역 규칙 적용 순서 (p.19)</strong></p>
+<p class="sub"><strong>동적 영역 규칙 적용 순서 <span class="pg">p.19</span></strong></p>
 <ol>
 <li>선언이 현재 블록 안에 있으면 → 지역변수</li>
 <li>자유변수이면 <strong>현재 블록을 호출한 블록</strong>을 찾아봄: ① 선언이 있으면 → 비지역변수 ② 없으면 그 블록을 호출한 블록으로 거슬러 올라가며 반복</li>
 <li>최초 호출자 영역까지 선언을 찾지 못하면 → 오류</li>
 </ol>
-<p><strong>자유변수 A 예제 (Pascal, p.12·15·20)</strong>: Main(A 선언) 안에 Sub1(A 사용), Sub2(A 선언, Sub1 호출)가 있고 호출 순서는 Main → Sub2 → Sub1</p>
+<p class="lbl"><strong>자유변수 A 예제 (Pascal, p.12·15·20)</strong>: Main(A 선언) 안에 Sub1(A 사용), Sub2(A 선언, Sub1 호출)가 있고 호출 순서는 Main → Sub2 → Sub1</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1972,13 +2221,16 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </tr>
 </tbody>
 </table></div>
-<p><strong>C++ 코드 패턴</strong></p>
+<p class="sub"><strong>C++ 코드 패턴</strong></p>
 <ul>
-<li><code>int i=0;</code>(전역), main 안에 <code>int i=5; i++; ::i++;</code> → <code>local i=6</code>, <code>nonlocal i=1</code> (p.25)</li>
-<li><code>S1::k++; S1::Output();</code> → <code>k=1</code> / <code>using namespace S1; k++; Output();</code> → <code>k=2</code> (p.27)</li>
-<li>main 안에 <code>int k=5; using namespace S1; k++;</code> → 지역변수 k가 6이 됨. <code>S1::k++; Output();</code> → <code>k=1</code>. 이름 공간 변수와 지역변수 이름이 같으면 영역 연산자로 구분 (p.28)</li>
+<li><code>int i=0;</code>(전역), main 안에 <code>int i=5; i++; ::i++;</code> → <code>local i=6</code>, <code>nonlocal i=1</code> <span class="pg">p.25</span></li>
+<li><code>S1::k++; S1::Output();</code> → <code>k=1</code> / <code>using namespace S1; k++; Output();</code> → <code>k=2</code> <span class="pg">p.27</span></li>
+<li>main 안에 <code>int k=5; using namespace S1; k++;</code> → 지역변수 k가 6이 됨. <code>S1::k++; Output();</code> → <code>k=1</code>. 이름 공간 변수와 지역변수 이름이 같으면 영역 연산자로 구분 <span class="pg">p.28</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2028,19 +2280,19 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <td>함수 안 x12: 영역은 함수 내부, 수명은 함수가 호출된 시간 동안. 함수 밖 x12: 영역과 수명 모두 프로그램 전체</td>
 </tr>
 <tr>
-<td>C vs Python (p.4)</td>
+<td>C vs Python <span class="pg">p.4</span></td>
 <td>C는 선언(<code>int x12;</code>) 전에 쓰면 오류. Python은 선언문 없이 대입해도 오류 없이 동작</td>
 </tr>
 <tr>
-<td>지역변수 vs 비지역변수 (p.8)</td>
+<td>지역변수 vs 비지역변수 <span class="pg">p.8</span></td>
 <td>해당 블록 안에서 선언됐는지 여부. 둘은 상대적인 개념</td>
 </tr>
 <tr>
-<td>정적 조상 vs 정적 부모 (p.13)</td>
+<td>정적 조상 vs 정적 부모 <span class="pg">p.13</span></td>
 <td>조상은 포함하는 모든 블록, 부모는 가장 가까운 조상 하나</td>
 </tr>
 <tr>
-<td>이름 공간 밖에서 쓰는 방법 ① vs ② (p.27)</td>
+<td>이름 공간 밖에서 쓰는 방법 ① vs ② <span class="pg">p.27</span></td>
 <td>① <code>이름공간명::변수/함수명</code> ② <code>using namespace 이름</code>으로 영역 확장</td>
 </tr>
 </tbody>
@@ -2049,7 +2301,7 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <thead>
 <tr>
 <th>언어</th>
-<th>블록 (p.7)</th>
+<th>블록 <span class="pg">p.7</span></th>
 </tr>
 </thead>
 <tbody>
@@ -2067,7 +2319,10 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>같은 Pascal 예제에서 자유변수 A가 정적 규칙이면 Main의 A, 동적 규칙이면 Sub2의 A를 가리킴</li>
 <li>정적 영역 규칙은 컴파일 시점에 결정, 정적 타입 검사 가능, 빠름. 동적 영역 규칙은 수행 시점에 결정, 정적 타입 검사 불가, 느림, LISP</li>
@@ -2078,38 +2333,50 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <li>C++ <code>::i</code>는 전역변수를 가리킴. 출력값 문제(local i=6, nonlocal i=1) 대비</li>
 <li>Pascal에서 복합문(begin ~ end)은 블록이 아님. Algol 60에서는 복합문이 블록</li>
 </ul>
-<hr />
-<h2>09강 타입 (타입의 개요, 타입의 분류, 단순타입)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s13"><h2><span class="no">09강</span>타입<small>타입의 개요, 타입의 분류, 단순타입</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>타입의 개요</li>
 <li>타입의 분류</li>
 <li>단순타입</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>타입(type)</strong>: 데이터집합과 연산집합의 결합. 변수의 속성 중 하나이며 서브프로그램의 인수·반환에도 쓰임 (p.4, p.5)</li>
-<li><strong>데이터집합</strong>: 처리 대상이 되는 데이터들의 집합. 예: 정수형 = { …, -2, -1, 0, 1, 2, … } (p.4)</li>
-<li><strong>연산집합</strong>: 해당 데이터에 적용 가능한 연산의 집합. 예: 정수형 = { +, -, *, /, %, … } (p.4)</li>
-<li><strong>타입 안전(type safe)</strong>: 프로그램 안의 모든 연산·함수에서 f(x): A→B 이면 모든 a∈A 에 대해 f(a)∈B. 곧 "타입 오류가 발생하지 않는다" (p.5)</li>
-<li><strong>강타입 언어(strongly typed)</strong>: 모든 타입 오류를 검출하는 언어. Haskell, ML, Java(타입캐스팅 제외 시) (p.6)</li>
-<li><strong>약타입 언어(weakly typed)</strong>: 타입 오류를 검출하지만 일부는 허용하는 언어. C(공용체·타입캐스팅으로 타입 검사를 피할 수 있음) (p.6)</li>
-<li><strong>무타입 언어(typeless)</strong>: 타입 선언문이 없고 대상의 타입이 계속 바뀔 수 있는 언어. Python 등 대부분의 스크립트 언어 (p.6)</li>
-<li><strong>원시타입(primitive type)</strong>: 언어가 기본으로 제공하는 타입. "미리 정의된 타입(predefined type)", "내장 타입(built-in type)" (p.9)</li>
-<li><strong>사용자 정의 타입(user-defined type)</strong>: 사용자가 직접 정의해서 쓰는 타입. C: enum, struct, union / C++·Java: enum, class (p.10)</li>
-<li><strong>단순타입(simple type)</strong>: 데이터집합의 요소가 하나의 데이터로만 이루어진 타입. "스칼라 타입(scalar type)", "원자 타입(atomic type)". 정수형·실수형·문자형·논리형·열거형 (p.11)</li>
-<li><strong>복합타입(composite type)</strong>: 요소가 데이터들의 구조로 이루어진 타입(단순타입이나 다른 복합타입으로 구성). "구조 타입(structured type)". 배열·구조체·클래스 (p.12)</li>
-<li><strong>정수형(integer type)</strong>: 정수 중 일부만 표현함. 표현 범위는 할당된 메모리 크기에 따라 달라지고, 범위에 따라 여러 타입이 있음 (p.14)</li>
-<li><strong>실수형(real type)</strong>: 사용 비트 크기에 따라 일부 범위의 실수만 표현하는 "근사값". 보통 부동소수점수(floating-point number)로 표현 (p.19)</li>
-<li><strong>부동소수점수</strong>: ±가수×2^지수 꼴. 부호·지수부·가수부로 구성 (p.20)</li>
-<li><strong>bias</strong>: 지수부 크기로 정해짐. 지수부가 m비트이면 bias = 2^(m−1) − 1 (p.20)</li>
-<li><strong>정규화</strong>: 실수를 1.xxxx 꼴로 바꾸는 것. 가수부에는 소수점 아래 부분만 저장 (p.20)</li>
-<li><strong>문자형(character type)</strong>: 문자 하나를 다루는 타입. 데이터집합은 문자 코드 체계에서 쓸 수 있는 문자들(ASCII 128개, 유니코드) (p.23)</li>
-<li><strong>논리형(logical type)</strong>: 참(true)·거짓(false)을 다루는 타입. 연산은 논리곱(and)·논리합(or)·논리부정(not) (p.25)</li>
-<li><strong>열거형(enumeration type)</strong>: 순서가 있는 이름들을 데이터로 다루는 타입. 각 이름이 0 이상의 정수에 대응하므로 순서가 생김 (p.26)</li>
+<li><strong>타입(type)</strong>: 데이터집합과 연산집합의 결합. 변수의 속성 중 하나이며 서브프로그램의 인수·반환에도 쓰임 <span class="pg">p.4, p.5</span></li>
+<li><strong>데이터집합</strong>: 처리 대상이 되는 데이터들의 집합. 예: 정수형 = { …, -2, -1, 0, 1, 2, … } <span class="pg">p.4</span></li>
+<li><strong>연산집합</strong>: 해당 데이터에 적용 가능한 연산의 집합. 예: 정수형 = { +, -, *, /, %, … } <span class="pg">p.4</span></li>
+<li><strong>타입 안전(type safe)</strong>: 프로그램 안의 모든 연산·함수에서 f(x): A→B 이면 모든 a∈A 에 대해 f(a)∈B. 곧 "타입 오류가 발생하지 않는다" <span class="pg">p.5</span></li>
+<li><strong>강타입 언어(strongly typed)</strong>: 모든 타입 오류를 검출하는 언어. Haskell, ML, Java(타입캐스팅 제외 시) <span class="pg">p.6</span></li>
+<li><strong>약타입 언어(weakly typed)</strong>: 타입 오류를 검출하지만 일부는 허용하는 언어. C(공용체·타입캐스팅으로 타입 검사를 피할 수 있음) <span class="pg">p.6</span></li>
+<li><strong>무타입 언어(typeless)</strong>: 타입 선언문이 없고 대상의 타입이 계속 바뀔 수 있는 언어. Python 등 대부분의 스크립트 언어 <span class="pg">p.6</span></li>
+<li><strong>원시타입(primitive type)</strong>: 언어가 기본으로 제공하는 타입. "미리 정의된 타입(predefined type)", "내장 타입(built-in type)" <span class="pg">p.9</span></li>
+<li><strong>사용자 정의 타입(user-defined type)</strong>: 사용자가 직접 정의해서 쓰는 타입. C: enum, struct, union / C++·Java: enum, class <span class="pg">p.10</span></li>
+<li><strong>단순타입(simple type)</strong>: 데이터집합의 요소가 하나의 데이터로만 이루어진 타입. "스칼라 타입(scalar type)", "원자 타입(atomic type)". 정수형·실수형·문자형·논리형·열거형 <span class="pg">p.11</span></li>
+<li><strong>복합타입(composite type)</strong>: 요소가 데이터들의 구조로 이루어진 타입(단순타입이나 다른 복합타입으로 구성). "구조 타입(structured type)". 배열·구조체·클래스 <span class="pg">p.12</span></li>
+<li><strong>정수형(integer type)</strong>: 정수 중 일부만 표현함. 표현 범위는 할당된 메모리 크기에 따라 달라지고, 범위에 따라 여러 타입이 있음 <span class="pg">p.14</span></li>
+<li><strong>실수형(real type)</strong>: 사용 비트 크기에 따라 일부 범위의 실수만 표현하는 "근사값". 보통 부동소수점수(floating-point number)로 표현 <span class="pg">p.19</span></li>
+<li><strong>부동소수점수</strong>: ±가수×2^지수 꼴. 부호·지수부·가수부로 구성 <span class="pg">p.20</span></li>
+<li><strong>bias</strong>: 지수부 크기로 정해짐. 지수부가 m비트이면 bias = 2^(m−1) − 1 <span class="pg">p.20</span></li>
+<li><strong>정규화</strong>: 실수를 1.xxxx 꼴로 바꾸는 것. 가수부에는 소수점 아래 부분만 저장 <span class="pg">p.20</span></li>
+<li><strong>문자형(character type)</strong>: 문자 하나를 다루는 타입. 데이터집합은 문자 코드 체계에서 쓸 수 있는 문자들(ASCII 128개, 유니코드) <span class="pg">p.23</span></li>
+<li><strong>논리형(logical type)</strong>: 참(true)·거짓(false)을 다루는 타입. 연산은 논리곱(and)·논리합(or)·논리부정(not) <span class="pg">p.25</span></li>
+<li><strong>열거형(enumeration type)</strong>: 순서가 있는 이름들을 데이터로 다루는 타입. 각 이름이 0 이상의 정수에 대응하므로 순서가 생김 <span class="pg">p.26</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1) 부동소수점수 표현 순서 (p.20)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1) 부동소수점수 표현 순서 <span class="pg">p.20</span></strong></p>
 <ol>
 <li>부호: 양수는 0, 음수는 1</li>
 <li>정규화: 1.xxxx 꼴로 바꿈</li>
@@ -2117,7 +2384,7 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <li>가수부 = 정규화한 뒤 소수점 아래 부분만
 - 예: +5.0 = 101.0₂ → 1.01×2², bias = 3 → 부호 0 | 지수부 101 | 가수부 0100 (정수 +5 = 00000101 과 비교)</li>
 </ol>
-<p><strong>2) float·double (C, C++, Java) (p.21)</strong></p>
+<p class="sub"><strong>2) float·double (C, C++, Java) <span class="pg">p.21</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2148,7 +2415,7 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 </tr>
 </tbody>
 </table></div>
-<p><strong>3) 정수형 크기 (p.15, p.16)</strong></p>
+<p class="sub"><strong>3) 정수형 크기 <span class="pg">p.15, p.16</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2194,7 +2461,7 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <ul>
 <li>C unsigned: unsigned short·unsigned int 16비트 0 ~ 2^16−1(0 ~ 65,535), unsigned long 32비트 0 ~ 2^32−1, unsigned long long 64비트 0 ~ 2^64−1</li>
 </ul>
-<p><strong>4) 연산 결과 예 (p.17, p.18, p.22, p.24, p.25)</strong></p>
+<p class="sub"><strong>4) 연산 결과 예 <span class="pg">p.17, p.18, p.22, p.24, p.25</span></strong></p>
 <ul>
 <li>정수: 10 / 3 → 3, 9 % 5 → 4</li>
 <li>short(16비트): 32767 + 1 → −32,768(최솟값), −32768 − 1 → 32,767(최댓값)</li>
@@ -2202,13 +2469,16 @@ int main(){ LA = nexttoken(); L(); return 0; }   /* nexttoken()은 getchar() */
 <li>문자: 'A' &lt; 'B' → true, (C/C++) 'A' + 32 → 65 + 32 → 'a', 'a' − 32 → 97 − 32 → 'A'</li>
 <li>논리: true &amp;&amp; false → false</li>
 </ul>
-<p><strong>5) C enum (p.27, p.28)</strong></p>
+<p class="sub"><strong>5) C enum <span class="pg">p.27, p.28</span></strong></p>
 <pre><code class="language-c">enum Year { Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec };   // 0부터 차례로 대응
 enum Year { Jan=1, Feb, Mar, Apr=10, May=15, Jun=1, Jul, Aug, Sep, Oct, Nov, Dec }; // 사용자가 직접 지정, Jan과 Jun은 순서가 같음
 enum Year go;
 for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력 (C는 정수값으로 사칙연산 가능)
 </code></pre>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2321,7 +2591,10 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <ul>
 <li>관계연산(&lt;, &gt;, &lt;=, &gt;=, ==, !=)의 결과는 모든 타입에서 논리형</li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>타입 = 데이터집합 + 연산집합, 타입 안전 조건: f(x): A→B 이면 모든 a∈A 에 대해 f(a)∈B</li>
 <li>강타입·약타입·무타입 언어와 예: C는 공용체·타입캐스팅 때문에 약타입, Java는 타입캐스팅을 빼면 강타입</li>
@@ -2332,9 +2605,15 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>부동소수점: bias = 2^(m−1)−1. float 1/8/23·bias 127, double 1/11/52·bias 1023</li>
 <li>문자형: C/C++ char 8비트(ASCII 128개)·정수로 연산 가능('A'+32 → 'a'), Java char 16비트(유니코드)</li>
 </ul>
-<hr />
-<h2>10강 복합타입 (배열, 문자열형, 연관배열과 해싱, 구조체와 공용체, 포인터형과 참조형)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s14"><h2><span class="no">10강</span>복합타입<small>배열, 문자열형, 연관배열과 해싱, 구조체와 공용체, 포인터형과 참조형</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>배열</li>
 <li>문자열형</li>
@@ -2342,28 +2621,34 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>구조체와 공용체</li>
 <li>포인터형과 참조형</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>배열(array)</strong>: 동질형 데이터의 모음으로 구성된 타입. 각 원소는 첨자로 구별함 (p.4)</li>
-<li><strong>원소(element)</strong>: 배열의 각 데이터. <strong>배열의 크기</strong>: 배열이 가질 수 있는 원소의 개수(양의 정수 범위) (p.4, p.5)</li>
-<li><strong>첨자(subscript)</strong>: 첫 원소와의 상대적 위치 (p.4)</li>
-<li><strong>차원(dimension)</strong>: 배열에 쓰는 첨자의 개수. 1차원 [크기], 2차원 [행][열], 3차원 [면][행][열] (p.6)</li>
-<li><strong>차원 제한</strong>: 대부분의 PL은 제한 없음. 단, Fortran 77 → 7차원, Fortran 2018 → 15차원 (p.6)</li>
-<li><strong>행 우선 저장</strong>: 대부분의 PL이 씀. <strong>열 우선 저장</strong>: Fortran이 씀 (p.10, p.11)</li>
-<li><strong>문자열형(string type)</strong>: 문자열 데이터를 다루는 타입. 문자열 = 문자들의 나열 ("KNOU", "123", "a") (p.14)</li>
-<li><strong>연관배열(associative array)</strong>: 동질형 데이터를 순서 없이 모은 타입. 원소 사이의 선후관계·위치는 의미 없음 (p.17)</li>
-<li><strong>키(key)</strong>: 각 원소의 절대 위치. 사용자가 직접 지정하며 중복 불가(원소는 중복 가능) (p.17)</li>
-<li><strong>구조체(structure type)</strong>: "레코드형(record type)". 다양한 타입의 데이터를 모은 타입이며 동질형·이질형 모두 가능 (p.21)</li>
-<li><strong>필드(field)</strong>: 구조체에서 '원소' 대신 쓰는 용어(C++에서는 멤버). 각 필드는 이름으로 구별 (p.21)</li>
-<li><strong>공용체(union type)</strong>: 저장공간을 공유하는 데이터의 모음으로 구성된 타입. 정의·사용 방법은 구조체와 비슷함 (p.24)</li>
-<li><strong>저장공간 공유</strong>: 한 필드의 값이 바뀌면 다른 필드들의 값도 영향을 받음 (p.24)</li>
-<li><strong>태그(tag)</strong>: 공용 필드를 구별하는 방법. 구조체의 하위 타입으로 공용체를 정의함(익명 공용체도 가능) (p.27)</li>
-<li><strong>포인터형(pointer type)</strong>: 특정 데이터가 저장된 주소 자체를 데이터로 다루는 타입. 가리키는 데이터의 타입은 단순·복합 모두 가능 (p.29)</li>
-<li><strong>간접참조 연산자 *(dereferencing operator)</strong>: 포인터 변수가 가리키는 주소에 저장된 데이터를 꺼냄. 사용형식은 <code>*변수명</code> (p.31)</li>
-<li><strong>참조형(reference type)</strong>: 사용자가 지정하는 별칭(alias)을 만드는 타입. 지정한 타입의 데이터가 저장된 주소를 자신의 주소로 씀 (p.32)</li>
+<li><strong>배열(array)</strong>: 동질형 데이터의 모음으로 구성된 타입. 각 원소는 첨자로 구별함 <span class="pg">p.4</span></li>
+<li><strong>원소(element)</strong>: 배열의 각 데이터. <strong>배열의 크기</strong>: 배열이 가질 수 있는 원소의 개수(양의 정수 범위) <span class="pg">p.4, p.5</span></li>
+<li><strong>첨자(subscript)</strong>: 첫 원소와의 상대적 위치 <span class="pg">p.4</span></li>
+<li><strong>차원(dimension)</strong>: 배열에 쓰는 첨자의 개수. 1차원 [크기], 2차원 [행][열], 3차원 [면][행][열] <span class="pg">p.6</span></li>
+<li><strong>차원 제한</strong>: 대부분의 PL은 제한 없음. 단, Fortran 77 → 7차원, Fortran 2018 → 15차원 <span class="pg">p.6</span></li>
+<li><strong>행 우선 저장</strong>: 대부분의 PL이 씀. <strong>열 우선 저장</strong>: Fortran이 씀 <span class="pg">p.10, p.11</span></li>
+<li><strong>문자열형(string type)</strong>: 문자열 데이터를 다루는 타입. 문자열 = 문자들의 나열 ("KNOU", "123", "a") <span class="pg">p.14</span></li>
+<li><strong>연관배열(associative array)</strong>: 동질형 데이터를 순서 없이 모은 타입. 원소 사이의 선후관계·위치는 의미 없음 <span class="pg">p.17</span></li>
+<li><strong>키(key)</strong>: 각 원소의 절대 위치. 사용자가 직접 지정하며 중복 불가(원소는 중복 가능) <span class="pg">p.17</span></li>
+<li><strong>구조체(structure type)</strong>: "레코드형(record type)". 다양한 타입의 데이터를 모은 타입이며 동질형·이질형 모두 가능 <span class="pg">p.21</span></li>
+<li><strong>필드(field)</strong>: 구조체에서 '원소' 대신 쓰는 용어(C++에서는 멤버). 각 필드는 이름으로 구별 <span class="pg">p.21</span></li>
+<li><strong>공용체(union type)</strong>: 저장공간을 공유하는 데이터의 모음으로 구성된 타입. 정의·사용 방법은 구조체와 비슷함 <span class="pg">p.24</span></li>
+<li><strong>저장공간 공유</strong>: 한 필드의 값이 바뀌면 다른 필드들의 값도 영향을 받음 <span class="pg">p.24</span></li>
+<li><strong>태그(tag)</strong>: 공용 필드를 구별하는 방법. 구조체의 하위 타입으로 공용체를 정의함(익명 공용체도 가능) <span class="pg">p.27</span></li>
+<li><strong>포인터형(pointer type)</strong>: 특정 데이터가 저장된 주소 자체를 데이터로 다루는 타입. 가리키는 데이터의 타입은 단순·복합 모두 가능 <span class="pg">p.29</span></li>
+<li><strong>간접참조 연산자 *(dereferencing operator)</strong>: 포인터 변수가 가리키는 주소에 저장된 데이터를 꺼냄. 사용형식은 <code>*변수명</code> <span class="pg">p.31</span></li>
+<li><strong>참조형(reference type)</strong>: 사용자가 지정하는 별칭(alias)을 만드는 타입. 지정한 타입의 데이터가 저장된 주소를 자신의 주소로 씀 <span class="pg">p.32</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>배열 구현 시 고려사항 ⑴ 저장공간 확보 (p.8)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>배열 구현 시 고려사항 ⑴ 저장공간 확보 <span class="pg">p.8</span></strong></p>
 <ul>
 <li>저장공간의 크기 = (원소 타입의 크기) × (배열의 크기)</li>
 </ul>
@@ -2393,15 +2678,15 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<p><strong>⑵ 첨자를 통한 원소의 주소 계산 (p.9~11)</strong></p>
+<p class="sub"><strong>⑵ 첨자를 통한 원소의 주소 계산 <span class="pg">p.9~11</span></strong></p>
 <ul>
 <li>1차원(크기 N): 주소(A[i]) = 주소(A[0]) + i × 원소크기</li>
 <li>2차원(M×N) 행 우선: 주소(B[i][j]) = 주소(B[0][0]) + i×N×원소크기 + j×원소크기</li>
 <li>2차원(M×N) 열 우선: 주소(B[i][j]) = 주소(B[0][0]) + j×M×원소크기 + i×원소크기</li>
 <li>예) <code>char B[3][4];</code>의 B[1][2] → 행 우선: +1×4×1 + 2×1 = <strong>+6</strong> / 열 우선: +2×3×1 + 1×1 = <strong>+7</strong></li>
-<li>3차원 예) <code>char c[5][3][4];</code>에서 c[0][1][2] → G (p.7)</li>
+<li>3차원 예) <code>char c[5][3][4];</code>에서 c[0][1][2] → G <span class="pg">p.7</span></li>
 </ul>
-<p><strong>연관배열 연산 (p.18~19)</strong></p>
+<p class="sub"><strong>연관배열 연산 <span class="pg">p.18~19</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2428,18 +2713,21 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<p><strong>구조체 (C, p.23)</strong>: <code>struct person m1={"ABC",1980,175.3,69.8};</code> 는 초기화, <code>m2 = m1;</code> 는 대입 연산, 필드 접근은 <code>변수명.필드명</code>(예: <code>m2.birth</code>)</p>
-<p><strong>공용체 (C, p.26)</strong>: <code>union uni { int i; char a; double f; };</code></p>
+<p class="lbl"><strong>구조체 (C, p.23)</strong>: <code>struct person m1={"ABC",1980,175.3,69.8};</code> 는 초기화, <code>m2 = m1;</code> 는 대입 연산, 필드 접근은 <code>변수명.필드명</code>(예: <code>m2.birth</code>)</p>
+<p class="lbl"><strong>공용체 (C, p.26)</strong>: <code>union uni { int i; char a; double f; };</code></p>
 <ul>
 <li><code>k.f=123456789.987654321; k.i=65535; k.a='A';</code> 를 차례로 실행하면 → <code>k.f</code> 출력 123456768.000974, <code>k.i</code> 출력 65345 (같은 저장공간을 덮어써서 값이 바뀜)</li>
 </ul>
-<p><strong>공용체 + 태그 (p.27)</strong>: <code>struct Money { enum Kind {KRW, USD} tag; union {int won; float dollar;} ... };</code></p>
+<p class="lbl"><strong>공용체 + 태그 <span class="pg">p.27</span></strong>: <code>struct Money { enum Kind {KRW, USD} tag; union {int won; float dollar;} ... };</code></p>
 <ul>
 <li><code>m.tag = KRW, m.amount.won = 1000;</code> 처럼 씀. 익명 공용체이면 <code>m.won = 1000;</code> 으로 바로 접근</li>
 </ul>
-<p><strong>포인터 (C, p.31)</strong>: <code>int k[2]={7,5}; int *ptr; ptr = k;</code> (대입) → <code>*ptr</code> = 7 → <code>ptr++;</code> (덧셈) → <code>*ptr</code> = 5</p>
-<p><strong>참조형 (C++, p.32)</strong>: <code>int k = 11; int &amp;ref = k;</code> → ref는 k의 별칭이며 같은 주소(FF00)를 씀</p>
-<h3>비교·구분 포인트</h3>
+<p class="lbl"><strong>포인터 (C, p.31)</strong>: <code>int k[2]={7,5}; int *ptr; ptr = k;</code> (대입) → <code>*ptr</code> = 7 → <code>ptr++;</code> (덧셈) → <code>*ptr</code> = 5</p>
+<p class="lbl"><strong>참조형 (C++, p.32)</strong>: <code>int k = 11; int &amp;ref = k;</code> → ref는 k의 별칭이며 같은 주소(FF00)를 씀</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2524,7 +2812,10 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>2차원 배열 주소 계산: 행 우선 i×N×s + j×s, 열 우선 j×M×s + i×s (<code>char B[3][4]</code>의 B[1][2] → +6 / +7)</li>
 <li>열 우선 저장은 Fortran, 행 우선 저장은 대부분의 PL. 차원 제한은 Fortran 77이 7차원, Fortran 2018이 15차원</li>
@@ -2535,39 +2826,51 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>포인터형 연산은 대입·덧셈/뺄셈·간접참조 <code>*</code>. 참조형은 별칭(alias)이며 C++에서 <code>&amp;</code>로 선언</li>
 <li>문자열 연산: C·C++은 기본 연산 없음, Java는 대입·연결(+). 배열 전체 연산: C·C++·Java는 초기화만 제공</li>
 </ul>
-<hr />
-<h2>11강 수식 (수식의 개요, 수식과 문장의 차이, 수식과 연산자)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s15"><h2><span class="no">11강</span>수식<small>수식의 개요, 수식과 문장의 차이, 수식과 연산자</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>수식의 개요</li>
 <li>수식과 문장의 차이</li>
 <li>수식과 연산자</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>수식(expression)</strong>: 값을 나타내는 표현. 데이터 표현 그대로, 변수, 피연산자에 연산자가 적용된 형태 모두 가능 (p.4, p.30)</li>
-<li><strong>값</strong>: 정수, 실수, 문자, 문자열, 배열 표현(C, C++), 리스트 표현(Python) 등 (p.4)</li>
-<li><strong>피연산자</strong>: 연산이 적용될 값. 데이터 표현이나 변수 (p.4)</li>
-<li><strong>연산자</strong>: 피연산자에 적용되어 연산을 수행하는 함수. 기본 연산자와 함수 (p.4)</li>
-<li><strong>수식의 구성</strong>: 피연산자와 연산자가 모두 들어갈 필요는 없음. 예: -5.3, i, f() → 100 (p.5~6)</li>
-<li><strong>문장</strong>: 처리를 나타내는 표현. 처리란 수식 계산, 프로그램 수행 흐름 바꾸기, 값을 화면에 출력하기 등 (p.8)</li>
-<li><strong>쌍반점(;)과 문장(C, C++)</strong>: 수식 끝에 쌍반점을 찍으면 문장이 됨 (p.9)</li>
-<li><strong>역은 성립하지 않음</strong>: 문장 끝에서 쌍반점을 뺀다고 해서 늘 수식이 되지는 않음. 예: if 문 (p.10)</li>
-<li><strong>기본 연산자 종류</strong>: 산술, 관계, 논리, 그 외 연산자 (p.12)</li>
-<li><strong>산술 연산자</strong>: 기본은 사칙연산자(+ - * /)이고, 언어에 따라 나머지·거듭제곱 연산자 등이 추가됨 (p.13~14)</li>
-<li><strong>단항연산자 / 이항연산자</strong>: 피연산자 1개에 적용 / 피연산자 2개에 적용 (p.15)</li>
-<li><strong>우선순위</strong>: 한 수식에 연산자가 여럿 있으면 우선순위에 따라 피연산자를 묶음 (p.16)</li>
-<li><strong>결합방향</strong>: 우선순위가 같은 연산자가 섞여 있으면 결합방향(좌결합/우결합)에 맞춰 묶음 (p.17)</li>
-<li><strong>타입변환</strong>: 주어진 타입의 값을 다른 타입의 값으로 바꾸는 것. 피연산자 타입이 서로 맞지 않을 때 필요함 (p.20)</li>
-<li><strong>묵시적 타입변환</strong>: 언어 정책에 따라 컴파일러가 자동으로 변환. 대부분 언어는 데이터 집합이 커지는 쪽으로 확대변환 (p.21)</li>
-<li><strong>명시적 타입변환(타입캐스팅)</strong>: 프로그래머가 적은 타입으로 변환. 확대변환과 축소변환 모두 가능 (p.22)</li>
-<li><strong>관계 연산자</strong>: 피연산자 2개를 비교해 그 관계가 연산자의 뜻과 맞는지 확인. 결과는 참(true) 또는 거짓(false) (p.23)</li>
-<li><strong>논리 연산자</strong>: 논리곱(&amp;&amp;), 논리합(||), 논리부정(!). 피연산자와 결과값 모두 참/거짓 (p.26)</li>
-<li><strong>단락회로계산(short-circuit evaluation)</strong>: 단축평가라고도 함. 피연산자 일부를 계산하지 않고 수식 값을 정하는 계산법 (p.28)</li>
-<li><strong>그 외 연산자(C, C++)</strong>: 비트별 연산자 &amp; ^ | ~, 비트 이동 &gt;&gt; &lt;&lt;, 조건연산자 ? : (p.29)</li>
+<li><strong>수식(expression)</strong>: 값을 나타내는 표현. 데이터 표현 그대로, 변수, 피연산자에 연산자가 적용된 형태 모두 가능 <span class="pg">p.4, p.30</span></li>
+<li><strong>값</strong>: 정수, 실수, 문자, 문자열, 배열 표현(C, C++), 리스트 표현(Python) 등 <span class="pg">p.4</span></li>
+<li><strong>피연산자</strong>: 연산이 적용될 값. 데이터 표현이나 변수 <span class="pg">p.4</span></li>
+<li><strong>연산자</strong>: 피연산자에 적용되어 연산을 수행하는 함수. 기본 연산자와 함수 <span class="pg">p.4</span></li>
+<li><strong>수식의 구성</strong>: 피연산자와 연산자가 모두 들어갈 필요는 없음. 예: -5.3, i, f() → 100 <span class="pg">p.5~6</span></li>
+<li><strong>문장</strong>: 처리를 나타내는 표현. 처리란 수식 계산, 프로그램 수행 흐름 바꾸기, 값을 화면에 출력하기 등 <span class="pg">p.8</span></li>
+<li><strong>쌍반점(;)과 문장(C, C++)</strong>: 수식 끝에 쌍반점을 찍으면 문장이 됨 <span class="pg">p.9</span></li>
+<li><strong>역은 성립하지 않음</strong>: 문장 끝에서 쌍반점을 뺀다고 해서 늘 수식이 되지는 않음. 예: if 문 <span class="pg">p.10</span></li>
+<li><strong>기본 연산자 종류</strong>: 산술, 관계, 논리, 그 외 연산자 <span class="pg">p.12</span></li>
+<li><strong>산술 연산자</strong>: 기본은 사칙연산자(+ - * /)이고, 언어에 따라 나머지·거듭제곱 연산자 등이 추가됨 <span class="pg">p.13~14</span></li>
+<li><strong>단항연산자 / 이항연산자</strong>: 피연산자 1개에 적용 / 피연산자 2개에 적용 <span class="pg">p.15</span></li>
+<li><strong>우선순위</strong>: 한 수식에 연산자가 여럿 있으면 우선순위에 따라 피연산자를 묶음 <span class="pg">p.16</span></li>
+<li><strong>결합방향</strong>: 우선순위가 같은 연산자가 섞여 있으면 결합방향(좌결합/우결합)에 맞춰 묶음 <span class="pg">p.17</span></li>
+<li><strong>타입변환</strong>: 주어진 타입의 값을 다른 타입의 값으로 바꾸는 것. 피연산자 타입이 서로 맞지 않을 때 필요함 <span class="pg">p.20</span></li>
+<li><strong>묵시적 타입변환</strong>: 언어 정책에 따라 컴파일러가 자동으로 변환. 대부분 언어는 데이터 집합이 커지는 쪽으로 확대변환 <span class="pg">p.21</span></li>
+<li><strong>명시적 타입변환(타입캐스팅)</strong>: 프로그래머가 적은 타입으로 변환. 확대변환과 축소변환 모두 가능 <span class="pg">p.22</span></li>
+<li><strong>관계 연산자</strong>: 피연산자 2개를 비교해 그 관계가 연산자의 뜻과 맞는지 확인. 결과는 참(true) 또는 거짓(false) <span class="pg">p.23</span></li>
+<li><strong>논리 연산자</strong>: 논리곱(&amp;&amp;), 논리합(||), 논리부정(!). 피연산자와 결과값 모두 참/거짓 <span class="pg">p.26</span></li>
+<li><strong>단락회로계산(short-circuit evaluation)</strong>: 단축평가라고도 함. 피연산자 일부를 계산하지 않고 수식 값을 정하는 계산법 <span class="pg">p.28</span></li>
+<li><strong>그 외 연산자(C, C++)</strong>: 비트별 연산자 &amp; ^ | ~, 비트 이동 &gt;&gt; &lt;&lt;, 조건연산자 ? : <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>연산자 우선순위표 (C, C++)</strong> (p.16, 24, 27)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>연산자 우선순위표 (C, C++)</strong> <span class="pg">p.16, 24, 27</span></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2624,20 +2927,23 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<p><strong>계산 예</strong></p>
+<p class="sub"><strong>계산 예</strong></p>
 <ul>
-<li><code>2 + 5 * 3</code> → 2 + 15 → 17 (우선순위) (p.16)</li>
-<li><code>7 – 4 + 2 - 5</code> → 3 + 2 - 5 → 5 - 5 → 0 (좌결합) (p.17)</li>
-<li><code>- ++ i</code> (i=2) → 결과 -3, i는 3이 됨 (p.18)</li>
-<li><code>- i ++</code> (i=2) → 결과 -2, i는 3이 됨 (후위는 값을 쓴 뒤 증가) (p.19)</li>
-<li><code>7.5 * 4</code> → 7.5 * 4.0 → 30.0 (묵시적 확대변환) (p.21)</li>
-<li><code>7.5 * (double)4</code> → 30.0 / <code>(int)7.5 * 4</code> → 7 * 4 → 28 (명시적) (p.22)</li>
-<li><code>3 &gt; 2 == 7 – 4 &gt; 1</code> → 3 &gt; 2 == 3 &gt; 1 → true == true → true (p.24)</li>
-<li><code>7/2 &gt;= 3.2</code> → 3.0 &gt;= 3.2 → false / <code>7/2 &gt;= (int)3.2</code> → 3 &gt;= 3 → true (p.25)</li>
-<li><code>3 &gt; 2 || 5 &gt;= 2 &amp;&amp; 3 &lt;= 2</code> → true || true &amp;&amp; false → true || false → true (p.27)</li>
-<li>단락회로계산: <code>true || ...</code> → true, <code>false &amp;&amp; ...</code> → false. 위 식은 <code>true || ...</code>에서 바로 true (p.28)</li>
+<li><code>2 + 5 * 3</code> → 2 + 15 → 17 (우선순위) <span class="pg">p.16</span></li>
+<li><code>7 – 4 + 2 - 5</code> → 3 + 2 - 5 → 5 - 5 → 0 (좌결합) <span class="pg">p.17</span></li>
+<li><code>- ++ i</code> (i=2) → 결과 -3, i는 3이 됨 <span class="pg">p.18</span></li>
+<li><code>- i ++</code> (i=2) → 결과 -2, i는 3이 됨 (후위는 값을 쓴 뒤 증가) <span class="pg">p.19</span></li>
+<li><code>7.5 * 4</code> → 7.5 * 4.0 → 30.0 (묵시적 확대변환) <span class="pg">p.21</span></li>
+<li><code>7.5 * (double)4</code> → 30.0 / <code>(int)7.5 * 4</code> → 7 * 4 → 28 (명시적) <span class="pg">p.22</span></li>
+<li><code>3 &gt; 2 == 7 – 4 &gt; 1</code> → 3 &gt; 2 == 3 &gt; 1 → true == true → true <span class="pg">p.24</span></li>
+<li><code>7/2 &gt;= 3.2</code> → 3.0 &gt;= 3.2 → false / <code>7/2 &gt;= (int)3.2</code> → 3 &gt;= 3 → true <span class="pg">p.25</span></li>
+<li><code>3 &gt; 2 || 5 &gt;= 2 &amp;&amp; 3 &lt;= 2</code> → true || true &amp;&amp; false → true || false → true <span class="pg">p.27</span></li>
+<li>단락회로계산: <code>true || ...</code> → true, <code>false &amp;&amp; ...</code> → false. 위 식은 <code>true || ...</code>에서 바로 true <span class="pg">p.28</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2650,56 +2956,59 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <tr>
 <td>수식 vs 문장</td>
 <td>값을 나타내는 표현 (예: Python <code>3 + 2</code>는 수식이면서 문장)</td>
-<td>처리를 나타내는 표현 (예: <code>if k &gt; 1: k = 1</code>) (p.8)</td>
+<td>처리를 나타내는 표현 (예: <code>if k &gt; 1: k = 1</code>) <span class="pg">p.8</span></td>
 </tr>
 <tr>
 <td>C의 <code>i = 3 + 2</code> vs <code>i = 3 + 2;</code></td>
 <td>수식 (값 5)</td>
-<td>문장 (p.9)</td>
+<td>문장 <span class="pg">p.9</span></td>
 </tr>
 <tr>
 <td>전위 ++ vs 후위 ++</td>
 <td>1 증가. 피연산자는 연산자 오른쪽(++i). 순위 2, 우결합</td>
-<td>값을 쓴 뒤 1 증가. 피연산자는 왼쪽(i++). 순위 1, 좌결합 (p.14~16)</td>
+<td>값을 쓴 뒤 1 증가. 피연산자는 왼쪽(i++). 순위 1, 좌결합 <span class="pg">p.14~16</span></td>
 </tr>
 <tr>
 <td>단항 vs 이항</td>
 <td>피연산자 1개 (++, --, 부호, !, ~)</td>
-<td>피연산자 2개 (+ - * / % 등). ? :는 3개 (p.15, 29)</td>
+<td>피연산자 2개 (+ - * / % 등). ? :는 3개 <span class="pg">p.15, 29</span></td>
 </tr>
 <tr>
 <td>우선순위 vs 결합방향</td>
 <td>서로 다른 연산자 사이의 묶는 순서</td>
-<td>우선순위가 같은 연산자 사이의 묶는 방향 (p.16~17)</td>
+<td>우선순위가 같은 연산자 사이의 묶는 방향 <span class="pg">p.16~17</span></td>
 </tr>
 <tr>
 <td>묵시적 vs 명시적 타입변환</td>
 <td>컴파일러가 자동으로, 주로 확대변환</td>
-<td>프로그래머가 지정(타입캐스팅), 확대·축소 모두 (p.21~22)</td>
+<td>프로그래머가 지정(타입캐스팅), 확대·축소 모두 <span class="pg">p.21~22</span></td>
 </tr>
 <tr>
 <td>C, C++ vs Python 산술 연산자</td>
 <td>%, ++/--(전위·후위), +/-(부호)</td>
-<td>// 몫, % 나머지, ** 거듭제곱, +/-(부호) (p.14)</td>
+<td>// 몫, % 나머지, ** 거듭제곱, +/-(부호) <span class="pg">p.14</span></td>
 </tr>
 <tr>
 <td>&amp; vs &amp;&amp;</td>
 <td>비트별 논리곱 (그 외 연산자)</td>
-<td>논리곱 (논리 연산자) (p.26, 29)</td>
+<td>논리곱 (논리 연산자) <span class="pg">p.26, 29</span></td>
 </tr>
 <tr>
 <td>| vs ||</td>
 <td>비트별 논리합</td>
-<td>논리합 (p.26, 29)</td>
+<td>논리합 <span class="pg">p.26, 29</span></td>
 </tr>
 <tr>
 <td>관계 vs 논리 연산자</td>
 <td>피연산자 2개를 비교해 참/거짓을 냄. 산술보다 우선순위 낮음</td>
-<td>참/거짓 값끼리 연산. &amp;&amp;가 ||보다 우선 (p.23~27)</td>
+<td>참/거짓 값끼리 연산. &amp;&amp;가 ||보다 우선 <span class="pg">p.23~27</span></td>
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>수식은 값, 문장은 처리를 나타내는 표현. 피연산자·연산자가 없어도(리터럴, 변수, 함수 호출) 수식이 될 수 있음</li>
 <li>C, C++에서 수식 끝에 ;를 찍으면 문장이 되지만, 문장 끝의 ;를 뺀다고 늘 수식이 되지는 않음(if 문)</li>
@@ -2710,42 +3019,54 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>단락회로계산(단축평가): <code>true || ...</code>는 true, <code>false &amp;&amp; ...</code>는 false로 나머지 피연산자를 계산하지 않음</li>
 <li>피연산자 개수: 조건연산자 ? :는 3개, ~(비트별 논리부정)는 1개, &amp; ^ | &gt;&gt; &lt;&lt;는 2개</li>
 </ul>
-<hr />
-<h2>12강 문장 (선언문과 실행문, 대입문, 제어문)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s16"><h2><span class="no">12강</span>문장<small>선언문과 실행문, 대입문, 제어문</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>선언문과 실행문</li>
 <li>대입문</li>
 <li>제어문</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>문장(statement)</strong>: 처리를 나타내는 표현. 프로그램은 데이터 처리를 위한 문장의 나열이며, 선언문과 실행문으로 나뉜다 (p.4)</li>
-<li><strong>선언문</strong>: 변수나 서브프로그램의 이름을 만들어 이후에 이용할 수 있도록 준비하는 문장 (p.5)</li>
-<li><strong>변수 선언문</strong>: 변수명, 타입 등을 바인딩한다. 예: <code>int y;</code> (p.5)</li>
-<li><strong>서브프로그램 선언문</strong>: 서브프로그램의 프로토콜을 명시한다. 예: <code>int add(int, int);</code> (p.5)</li>
-<li><strong>실행문</strong>: 변수, 연산자, 서브프로그램을 이용해 데이터를 처리하는 문장. 대입문과 제어문으로 나뉜다 (p.6)</li>
-<li><strong>대입문(assignment statement)</strong>: 변수의 값을 바꾸는 문장. 프로그램에서 가장 자주 쓰이며 대입 연산자를 이용한다 (p.8)</li>
-<li><strong>대입 연산자</strong>: 오른쪽 부분의 값을 왼쪽 변수의 값으로 대입한다. <code>=</code>, <code>:=</code>, <code>move to</code> 등 (p.9)</li>
-<li><strong>연속 대입문</strong>: 하나의 값을 여러 변수에 대입한다. 대입 연산자가 우결합이고 대입한 값이 수식의 값이 되는 특성을 활용한다 (p.11)</li>
-<li><strong>조건 연산자를 이용한 대입문(C++)</strong>: 값이 대입될 변수를 조건에 따라 선택해서 대입한다 (p.12)</li>
-<li><strong>복합 대입 연산자</strong>: 산술 연산자와 대입 연산자를 결합한 것 (<code>+=</code>, <code>-=</code> 등) (p.13)</li>
-<li><strong>단항 대입 연산자</strong>: <code>++</code>는 피연산자 값에 1을 더한 값을, <code>--</code>는 1을 뺀 값을 대입한다 (p.14)</li>
-<li><strong>타입 변환</strong>: 어떤 타입의 값을 다른 타입의 값으로 바꾸는 것. 대입할 값의 타입과 변수의 타입이 다를 때 필요하다 (p.15)</li>
-<li><strong>묵시적 타입 변환</strong>: 값의 타입을 변수의 타입으로 바꿔 대입한다. C·C++는 확대·축소 변환 모두 가능하고, Java는 확대 변환만 가능하다 (p.16)</li>
-<li><strong>명시적 타입 변환</strong>: 값의 타입을 프로그래머가 명시한 타입으로 바꾼다. 확대·축소 변환 모두 가능하다 (p.17)</li>
-<li><strong>제어문(control statement)</strong>: 프로그램의 수행 흐름을 제어하는 문장. 조건문과 반복문으로 나뉜다 (p.19)</li>
-<li><strong>조건문</strong>: 조건에 따라 서로 다른 처리를 하도록 제어하는 문장. 대표적인 것이 if문이다 (p.20)</li>
-<li><strong>if문</strong>: 조건이 참일 때만 then 다음 문장을 수행하고, else가 있으면 조건이 거짓일 때만 else 다음 문장을 수행한다 (p.20)</li>
-<li><strong>switch문</strong>: 조건의 값에 따라 각각 다르게 처리하며, 한 번에 여러 갈래로 흐름을 나눌 수 있다 (p.22)</li>
-<li><strong>반복문</strong>: 원하는 문장을 반복해서 수행하도록 제어하는 문장. for문, while문, do-while문이 있다 (p.23)</li>
-<li><strong>for문</strong>: 제어 변수를 초깃값부터 종료값까지 증가분만큼 늘리며 문장을 반복 수행한다 (p.24)</li>
-<li><strong>while문 / do-while문</strong>: 조건이 참인 동안 반복한다. 반복 횟수는 while이 0번 이상, do-while이 1번 이상이다 (p.25~26)</li>
-<li><strong>무조건 분기문</strong>: 아무 조건 없이 분기하도록 제어하는 문장. goto문은 기계어와 어셈블리어에서 유래했다 (p.28)</li>
-<li><strong>goto 논란</strong>: 프로그램에 goto를 넣어야 하는지에 대한 논란. 목적지를 아무 곳으로나 지정할 수 있어 프로그램 구조를 파악하기 어렵다 (p.29)</li>
+<li><strong>문장(statement)</strong>: 처리를 나타내는 표현. 프로그램은 데이터 처리를 위한 문장의 나열이며, 선언문과 실행문으로 나뉜다 <span class="pg">p.4</span></li>
+<li><strong>선언문</strong>: 변수나 서브프로그램의 이름을 만들어 이후에 이용할 수 있도록 준비하는 문장 <span class="pg">p.5</span></li>
+<li><strong>변수 선언문</strong>: 변수명, 타입 등을 바인딩한다. 예: <code>int y;</code> <span class="pg">p.5</span></li>
+<li><strong>서브프로그램 선언문</strong>: 서브프로그램의 프로토콜을 명시한다. 예: <code>int add(int, int);</code> <span class="pg">p.5</span></li>
+<li><strong>실행문</strong>: 변수, 연산자, 서브프로그램을 이용해 데이터를 처리하는 문장. 대입문과 제어문으로 나뉜다 <span class="pg">p.6</span></li>
+<li><strong>대입문(assignment statement)</strong>: 변수의 값을 바꾸는 문장. 프로그램에서 가장 자주 쓰이며 대입 연산자를 이용한다 <span class="pg">p.8</span></li>
+<li><strong>대입 연산자</strong>: 오른쪽 부분의 값을 왼쪽 변수의 값으로 대입한다. <code>=</code>, <code>:=</code>, <code>move to</code> 등 <span class="pg">p.9</span></li>
+<li><strong>연속 대입문</strong>: 하나의 값을 여러 변수에 대입한다. 대입 연산자가 우결합이고 대입한 값이 수식의 값이 되는 특성을 활용한다 <span class="pg">p.11</span></li>
+<li><strong>조건 연산자를 이용한 대입문(C++)</strong>: 값이 대입될 변수를 조건에 따라 선택해서 대입한다 <span class="pg">p.12</span></li>
+<li><strong>복합 대입 연산자</strong>: 산술 연산자와 대입 연산자를 결합한 것 (<code>+=</code>, <code>-=</code> 등) <span class="pg">p.13</span></li>
+<li><strong>단항 대입 연산자</strong>: <code>++</code>는 피연산자 값에 1을 더한 값을, <code>--</code>는 1을 뺀 값을 대입한다 <span class="pg">p.14</span></li>
+<li><strong>타입 변환</strong>: 어떤 타입의 값을 다른 타입의 값으로 바꾸는 것. 대입할 값의 타입과 변수의 타입이 다를 때 필요하다 <span class="pg">p.15</span></li>
+<li><strong>묵시적 타입 변환</strong>: 값의 타입을 변수의 타입으로 바꿔 대입한다. C·C++는 확대·축소 변환 모두 가능하고, Java는 확대 변환만 가능하다 <span class="pg">p.16</span></li>
+<li><strong>명시적 타입 변환</strong>: 값의 타입을 프로그래머가 명시한 타입으로 바꾼다. 확대·축소 변환 모두 가능하다 <span class="pg">p.17</span></li>
+<li><strong>제어문(control statement)</strong>: 프로그램의 수행 흐름을 제어하는 문장. 조건문과 반복문으로 나뉜다 <span class="pg">p.19</span></li>
+<li><strong>조건문</strong>: 조건에 따라 서로 다른 처리를 하도록 제어하는 문장. 대표적인 것이 if문이다 <span class="pg">p.20</span></li>
+<li><strong>if문</strong>: 조건이 참일 때만 then 다음 문장을 수행하고, else가 있으면 조건이 거짓일 때만 else 다음 문장을 수행한다 <span class="pg">p.20</span></li>
+<li><strong>switch문</strong>: 조건의 값에 따라 각각 다르게 처리하며, 한 번에 여러 갈래로 흐름을 나눌 수 있다 <span class="pg">p.22</span></li>
+<li><strong>반복문</strong>: 원하는 문장을 반복해서 수행하도록 제어하는 문장. for문, while문, do-while문이 있다 <span class="pg">p.23</span></li>
+<li><strong>for문</strong>: 제어 변수를 초깃값부터 종료값까지 증가분만큼 늘리며 문장을 반복 수행한다 <span class="pg">p.24</span></li>
+<li><strong>while문 / do-while문</strong>: 조건이 참인 동안 반복한다. 반복 횟수는 while이 0번 이상, do-while이 1번 이상이다 <span class="pg">p.25~26</span></li>
+<li><strong>무조건 분기문</strong>: 아무 조건 없이 분기하도록 제어하는 문장. goto문은 기계어와 어셈블리어에서 유래했다 <span class="pg">p.28</span></li>
+<li><strong>goto 논란</strong>: 프로그램에 goto를 넣어야 하는지에 대한 논란. 목적지를 아무 곳으로나 지정할 수 있어 프로그램 구조를 파악하기 어렵다 <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1. 언어별 대입 연산자 (p.9)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>1. 언어별 대입 연산자 <span class="pg">p.9</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2768,10 +3089,10 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<p><strong>2. C·C++·Java의 대입문 (p.10)</strong>: 수식 <code>A = 5</code>(값은 5) 끝에 쌍반점 <code>;</code>을 찍으면 문장 <code>A = 5;</code>가 된다.</p>
-<p><strong>3. 연속 대입문의 계산 순서 (p.11)</strong>: <code>C = B = A = 5;</code> → (우결합이므로 A부터) <code>C = B = 5;</code> → <code>C = 5;</code></p>
-<p><strong>4. C++ 조건 연산자 대입 (p.12)</strong>: <code>(cond ? t : f) = 5;</code>는 <code>if (cond) t = 5; else f = 5;</code>와 같다.</p>
-<p><strong>5. 복합 대입 연산자 (p.13)</strong></p>
+<p class="lbl"><strong>2. C·C++·Java의 대입문 <span class="pg">p.10</span></strong>: 수식 <code>A = 5</code>(값은 5) 끝에 쌍반점 <code>;</code>을 찍으면 문장 <code>A = 5;</code>가 된다.</p>
+<p class="lbl"><strong>3. 연속 대입문의 계산 순서 <span class="pg">p.11</span></strong>: <code>C = B = A = 5;</code> → (우결합이므로 A부터) <code>C = B = 5;</code> → <code>C = 5;</code></p>
+<p class="lbl"><strong>4. C++ 조건 연산자 대입 <span class="pg">p.12</span></strong>: <code>(cond ? t : f) = 5;</code>는 <code>if (cond) t = 5; else f = 5;</code>와 같다.</p>
+<p class="sub"><strong>5. 복합 대입 연산자 <span class="pg">p.13</span></strong></p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2794,25 +3115,28 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<p><strong>6. 단항 대입 연산자의 같은 표현 (p.14)</strong></p>
+<p class="sub"><strong>6. 단항 대입 연산자의 같은 표현 <span class="pg">p.14</span></strong></p>
 <ul>
 <li><code>a++;</code> = <code>a += 1;</code> = <code>a = a + 1;</code></li>
 <li><code>--b;</code> = <code>b -= 1;</code> = <code>b = b - 1;</code></li>
 </ul>
-<p><strong>7. 타입 변환 코드 (p.16~17)</strong> (<code>double pi=3.14, radius=1.5; int area;</code>)</p>
+<p class="sub"><strong>7. 타입 변환 코드 <span class="pg">p.16~17</span></strong><span class="sub-note">(<code>double pi=3.14, radius=1.5; int area;</code>)</span></p>
 <ul>
 <li>묵시적: <code>area = radius * radius * pi;</code></li>
 <li>명시적: <code>area = (int)(radius * radius * pi);</code></li>
 </ul>
-<p><strong>8. 반복문 코드 (p.24~27)</strong></p>
+<p class="sub"><strong>8. 반복문 코드 <span class="pg">p.24~27</span></strong></p>
 <ul>
 <li>for: <code>for (i = 0; i &lt; 100; i++) { y += i; printf(...); }</code> → 출력 0, 1, 3, 6, 10, …, 4851, 4950</li>
 <li>while: <code>while (max &gt; min) max--;</code> (조건을 먼저 검사함)</li>
 <li>do-while: <code>do max--; while (max &gt; min)</code> (본문을 먼저 실행함)</li>
 <li>문장 예시: <code>while (*b++ = *a++) ;</code>는 while 조건 자리에 대입 수식이 들어가고 반복 본문은 빈 문장 <code>;</code>이다</li>
 </ul>
-<p><strong>9. goto문 예 (p.28)</strong>: <code>L0: printf("%d\n", i); i = i + 1; if (i == 11) return 0; goto L0;</code> → 레이블 L0으로 무조건 분기하며 1부터 10까지 출력한다.</p>
-<h3>비교·구분 포인트</h3>
+<p class="lbl"><strong>9. goto문 예 <span class="pg">p.28</span></strong>: <code>L0: printf("%d\n", i); i = i + 1; if (i == 11) return 0; goto L0;</code> → 레이블 L0으로 무조건 분기하며 1부터 10까지 출력한다.</p>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2864,7 +3188,10 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>문장의 분류 체계: 선언문과 실행문, 실행문은 대입문과 제어문, 제어문은 조건문과 반복문</li>
 <li>언어별 대입 연산자: <code>:=</code>는 Algol·Pascal·Ada, <code>MOVE … TO</code>는 Cobol, <code>=</code>는 C·C++·Java·Python</li>
@@ -2875,71 +3202,121 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>C++의 조건 연산자 대입 <code>(cond ? t : f) = 5;</code>는 대입될 변수를 조건에 따라 고름</li>
 <li>goto문은 기계어·어셈블리어에서 유래했고 구조 파악이 어렵다는 논란이 있음. goto를 뺀 언어는 Modula-2, CLU, Java, Rust</li>
 </ul>
-<hr />
-<h2>13강 서브프로그램 개요 (서브프로그램 개념, 매개변수와 인수 전달, 서브프로그램 관련 주제)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s17"><h2><span class="no">13강</span>서브프로그램 개요<small>서브프로그램 개념, 매개변수와 인수 전달, 서브프로그램 관련 주제</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>서브프로그램 개념</li>
 <li>매개변수와 인수 전달</li>
 <li>서브프로그램 관련 주제</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>서브프로그램: 독자적인 입력과 출력을 갖춘 프로그램 조각. 입력은 인수, 출력은 반환값. 모듈화 프로그래밍을 지원하는 데 기본으로 필요한 기능 (p.4, p.38)</li>
-<li>서브프로그램의 특징: 입구는 하나, 출구는 여러 개(기본 출구 외에 return 문으로 출구 지정). 호출자에서 피호출자로 제어 흐름이 넘어갔다가 다시 돌아옴 (p.5)</li>
-<li>호출자 / 피호출자: 서브프로그램을 호출한 프로그램 / 호출된 서브프로그램 (p.5)</li>
-<li>함수 / 프로시저: 명시적 반환값이 있는 서브프로그램 / 없는 서브프로그램 (p.6)</li>
-<li>서브루틴: 프로그래밍 언어 초기의 서브프로그램. 인수·반환값 전달 같은 데이터 흐름이 명확하지 않고 입구가 여러 개일 수 있음 (p.6)</li>
-<li>서브프로그램 정의 / 호출: 작동을 기술한 부분 / 수행을 요구하는 부분 (p.7)</li>
-<li>서브프로그램 헤더: 이름·종류·매개변수 선언 등을 담은 부분. 대개 정의의 첫 줄 (p.8)</li>
-<li>서브프로그램 본체: 호출되었을 때 실행되는 부분. 대개 정의에서 헤더를 뺀 나머지 (p.8)</li>
-<li>매개변수 프로파일(시그니처, signature): 매개변수의 개수·순서·타입. 오버로딩 결정(시그니처 매칭)에 쓰임 (p.10)</li>
-<li>서브프로그램 프로토콜: 매개변수 프로파일 + 반환 타입(함수일 때). 호출할 때 타입 검사에 필요 (p.11)</li>
+<li>서브프로그램: 독자적인 입력과 출력을 갖춘 프로그램 조각. 입력은 인수, 출력은 반환값. 모듈화 프로그래밍을 지원하는 데 기본으로 필요한 기능 <span class="pg">p.4, p.38</span></li>
+<li>서브프로그램의 특징: 입구는 하나, 출구는 여러 개(기본 출구 외에 return 문으로 출구 지정). 호출자에서 피호출자로 제어 흐름이 넘어갔다가 다시 돌아옴 <span class="pg">p.5</span></li>
+<li>호출자 / 피호출자: 서브프로그램을 호출한 프로그램 / 호출된 서브프로그램 <span class="pg">p.5</span></li>
+<li>함수 / 프로시저: 명시적 반환값이 있는 서브프로그램 / 없는 서브프로그램 <span class="pg">p.6</span></li>
+<li>서브루틴: 프로그래밍 언어 초기의 서브프로그램. 인수·반환값 전달 같은 데이터 흐름이 명확하지 않고 입구가 여러 개일 수 있음 <span class="pg">p.6</span></li>
+<li>서브프로그램 정의 / 호출: 작동을 기술한 부분 / 수행을 요구하는 부분 <span class="pg">p.7</span></li>
+<li>서브프로그램 헤더: 이름·종류·매개변수 선언 등을 담은 부분. 대개 정의의 첫 줄 <span class="pg">p.8</span></li>
+<li>서브프로그램 본체: 호출되었을 때 실행되는 부분. 대개 정의에서 헤더를 뺀 나머지 <span class="pg">p.8</span></li>
+<li>매개변수 프로파일(시그니처, signature): 매개변수의 개수·순서·타입. 오버로딩 결정(시그니처 매칭)에 쓰임 <span class="pg">p.10</span></li>
+<li>서브프로그램 프로토콜: 매개변수 프로파일 + 반환 타입(함수일 때). 호출할 때 타입 검사에 필요 <span class="pg">p.11</span></li>
 <li>서브프로그램 선언: 프로토콜만 적은 것. 예: <code>int sub(int, int);</code>. 정적 타입 언어는 호출 전에 프로토콜이 명시되어 있어야 함 (p.11-12)</li>
-<li>형식인수(형식 매개변수): 정의 안에서 외부 정보를 받으려고 선언한 변수 (p.13)</li>
-<li>실인수(실 매개변수): 호출할 때 형식인수로 넘겨 주는 실제 값이나 주소 (p.13)</li>
-<li>기본인수: 실인수가 주어지지 않으면 쓰는 형식인수의 기본값. Ada, C++, Fortran 90, Python 등 (p.15)</li>
-<li>가변인수 서브프로그램: 받을 수 있는 인수 개수가 정해지지 않은 서브프로그램. C, Java, Scheme 등 (p.16)</li>
-<li>별칭(alias) 문제: 한 대상을 서로 다른 이름으로 가리켜서 생기는 문제 (p.28)</li>
-<li>범용 서브프로그램: 여러 용도로 쓸 수 있는 서브프로그램. 다형 서브프로그램과 다목적 서브프로그램으로 나뉨 (p.34)</li>
-<li>다형 서브프로그램(제너릭): 여러 타입의 인수에 적용할 수 있음. C는 매크로 확장과 void * 사용(인수 타입 검사 불가), C++는 템플릿, Java는 제너릭 사용 (p.35)</li>
-<li>매개변수적 다형성: 타입을 인수로 받아 여러 타입을 다루는 방식 (p.35)</li>
-<li>젠슨의 기법(Jensen's Device): 이름 전달의 늦은 바인딩을 이용한 다목적 서브프로그램(Algol 60) (p.36)</li>
+<li>형식인수(형식 매개변수): 정의 안에서 외부 정보를 받으려고 선언한 변수 <span class="pg">p.13</span></li>
+<li>실인수(실 매개변수): 호출할 때 형식인수로 넘겨 주는 실제 값이나 주소 <span class="pg">p.13</span></li>
+<li>기본인수: 실인수가 주어지지 않으면 쓰는 형식인수의 기본값. Ada, C++, Fortran 90, Python 등 <span class="pg">p.15</span></li>
+<li>가변인수 서브프로그램: 받을 수 있는 인수 개수가 정해지지 않은 서브프로그램. C, Java, Scheme 등 <span class="pg">p.16</span></li>
+<li>별칭(alias) 문제: 한 대상을 서로 다른 이름으로 가리켜서 생기는 문제 <span class="pg">p.28</span></li>
+<li>범용 서브프로그램: 여러 용도로 쓸 수 있는 서브프로그램. 다형 서브프로그램과 다목적 서브프로그램으로 나뉨 <span class="pg">p.34</span></li>
+<li>다형 서브프로그램(제너릭): 여러 타입의 인수에 적용할 수 있음. C는 매크로 확장과 void * 사용(인수 타입 검사 불가), C++는 템플릿, Java는 제너릭 사용 <span class="pg">p.35</span></li>
+<li>매개변수적 다형성: 타입을 인수로 받아 여러 타입을 다루는 방식 <span class="pg">p.35</span></li>
+<li>젠슨의 기법(Jensen's Device): 이름 전달의 늦은 바인딩을 이용한 다목적 서브프로그램(Algol 60) <span class="pg">p.36</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>인수 전달 모델 3가지 (p.18-20)</strong></p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p class="sub"><strong>인수 전달 모델 3가지 (p.18-20)</strong></p>
 <ul>
 <li>의미적 모델: 프로그래머가 인수를 어디에 쓰는지를 기준으로 봄. 입력 모드(현재 대부분 언어의 기본), 출력 모드, 입출력 모드</li>
 <li>개념적 모델: 자료가 어떻게 이동하는지를 기준으로 봄. 값 전달(값을 물리적으로 복사), 참조 전달(참조 경로를 넘김)</li>
 <li>구현 모델: 언어가 실제로 어떻게 구현하는지를 기준으로 봄. 아래 5가지</li>
 </ul>
-<p><strong>구현 모델 5가지 (p.21-30)</strong>
-| 구현 모델 | 의미적 모델 | 동작 | 장점 / 단점 |
-|---|---|---|---|
-| 값 전달(pass-by-value) | 입력 | 실인수 값을 형식인수에 복사 | 대부분 언어가 채택. 방법1은 물리적 복사라 큰 배열에서 비효율, 방법2는 참조 경로를 넘기고 쓰기를 막는 방식(<code>const Matrix *</code>)이라 간접 참조 시간이 듦 |
-| 결과 전달(pass-by-result) | 출력 | 형식인수 값을 실인수에 복사 | 복사 순서에 따라 결과가 달라질 수 있음. 방법2는 참조 경로를 넘기고 실인수 초깃값을 쓰지 못하게 함 |
-| 값-결과 전달(pass-by-value-result) | 입출력 | 호출할 때 실인수를 형식인수로, 복귀할 때 형식인수를 실인수로 복사(두 번 모두 물리적 복사). 복사에 의한 전달(pass-by-copy) | 별칭 문제가 없음 / 비효율 등 값 전달과 결과 전달의 단점을 모두 가짐 |
-| 참조 전달(pass-by-reference) | 입출력 | 실인수의 주소(참조)를 넘김. 실인수와 형식인수가 같은 변수. 공유에 의한 전달(pass-by-sharing) | 전달 과정이 효율적 / 별칭 문제가 생길 수 있음 |
-| 이름 전달(pass-by-name) | 특정 모델에 대응하지 않음 | 실인수 이름을 넘김. 형식인수를 쓰는 자리에 실인수 이름이 그대로 들어감 | 늦은 바인딩이라 유연하고 젠슨의 기법 가능 / 인수 참조가 매우 비효율적이고 의미를 이해하기 어려움 |</p>
-<p><strong>코드 예시 추적</strong></p>
+<p class="sub"><strong>구현 모델 5가지 (p.21-30)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구현 모델</th>
+<th>의미적 모델</th>
+<th>동작</th>
+<th>장점 / 단점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값 전달(pass-by-value)</td>
+<td>입력</td>
+<td>실인수 값을 형식인수에 복사</td>
+<td>대부분 언어가 채택. 방법1은 물리적 복사라 큰 배열에서 비효율, 방법2는 참조 경로를 넘기고 쓰기를 막는 방식(<code>const Matrix *</code>)이라 간접 참조 시간이 듦</td>
+</tr>
+<tr>
+<td>결과 전달(pass-by-result)</td>
+<td>출력</td>
+<td>형식인수 값을 실인수에 복사</td>
+<td>복사 순서에 따라 결과가 달라질 수 있음. 방법2는 참조 경로를 넘기고 실인수 초깃값을 쓰지 못하게 함</td>
+</tr>
+<tr>
+<td>값-결과 전달(pass-by-value-result)</td>
+<td>입출력</td>
+<td>호출할 때 실인수를 형식인수로, 복귀할 때 형식인수를 실인수로 복사(두 번 모두 물리적 복사). 복사에 의한 전달(pass-by-copy)</td>
+<td>별칭 문제가 없음 / 비효율 등 값 전달과 결과 전달의 단점을 모두 가짐</td>
+</tr>
+<tr>
+<td>참조 전달(pass-by-reference)</td>
+<td>입출력</td>
+<td>실인수의 주소(참조)를 넘김. 실인수와 형식인수가 같은 변수. 공유에 의한 전달(pass-by-sharing)</td>
+<td>전달 과정이 효율적 / 별칭 문제가 생길 수 있음</td>
+</tr>
+<tr>
+<td>이름 전달(pass-by-name)</td>
+<td>특정 모델에 대응하지 않음</td>
+<td>실인수 이름을 넘김. 형식인수를 쓰는 자리에 실인수 이름이 그대로 들어감</td>
+<td>늦은 바인딩이라 유연하고 젠슨의 기법 가능 / 인수 참조가 매우 비효율적이고 의미를 이해하기 어려움</td>
+</tr>
+</tbody>
+</table></div>
+<p class="sub"><strong>코드 예시 추적</strong></p>
 <ul>
-<li>결과 전달 <code>lor(a, a)</code> (left=3, right=7): 어느 쪽을 먼저 복사하느냐에 따라 a 값이 달라짐 (p.24)</li>
-<li>결과 전달 <code>lor(idx, list[idx])</code>: 실인수 주소를 언제 정하느냐가 문제. 대부분은 호출할 때 정함 (p.25)</li>
-<li>참조 전달의 별칭 문제: <code>sqSum(a, a)</code>에서 x1과 x2가 모두 a를 가리킴. 배열 원소가 겹치는 경우(<code>sqSum(a[i], a[j])</code>에서 i==j), 형식인수와 전역변수가 겹치는 경우가 있음 (p.28)</li>
+<li>결과 전달 <code>lor(a, a)</code> (left=3, right=7): 어느 쪽을 먼저 복사하느냐에 따라 a 값이 달라짐 <span class="pg">p.24</span></li>
+<li>결과 전달 <code>lor(idx, list[idx])</code>: 실인수 주소를 언제 정하느냐가 문제. 대부분은 호출할 때 정함 <span class="pg">p.25</span></li>
+<li>참조 전달의 별칭 문제: <code>sqSum(a, a)</code>에서 x1과 x2가 모두 a를 가리킴. 배열 원소가 겹치는 경우(<code>sqSum(a[i], a[j])</code>에서 i==j), 형식인수와 전역변수가 겹치는 경우가 있음 <span class="pg">p.28</span></li>
 <li>이름 전달 <code>double(a[i])</code>는 <code>a[i] := 2 * a[i]</code>로 바뀜. <code>swap(i, x[i])</code>는 <code>temp:=i; i:=x[i]; x[i]:=temp</code>로 바뀌므로 i가 먼저 바뀐 뒤 x[i]는 다른 원소를 가리킴 (p.29-30)</li>
-<li>참조 전달과 이름 전달 비교 <code>swap(i, list[i])</code>, i=1, list={1,2,3} (p.31)<ul>
+<li>참조 전달과 이름 전달 비교 <code>swap(i, list[i])</code>, i=1, list={1,2,3} <span class="pg">p.31</span><ul>
 <li>참조 전달: i=2, list={1,1,3}</li>
 <li>이름 전달: i=2, list={1,2,1}</li>
 </ul>
 </li>
-<li>참조 전달과 값-결과 전달 비교 <code>fun(i, list[i])</code>, 본체는 <code>i = b</code> (i는 전역, 처음 값 1) (p.32)<ul>
+<li>참조 전달과 값-결과 전달 비교 <code>fun(i, list[i])</code>, 본체는 <code>i = b</code> (i는 전역, 처음 값 1) <span class="pg">p.32</span><ul>
 <li>참조 전달: i=2, list={1,2,3}</li>
 <li>값-결과 전달: 복귀할 때 a 값(1)을 i에 다시 복사하므로 i=1, list={1,2,3}</li>
 </ul>
 </li>
-<li>젠슨의 기법: <code>sum(i, 1, 10, i * i)</code>는 term 자리에 <code>i*i</code>가 이름으로 전달되어 반복할 때마다 다시 계산됨. 결과는 i²의 합 (p.36)</li>
+<li>젠슨의 기법: <code>sum(i, 1, 10, i * i)</code>는 term 자리에 <code>i*i</code>가 이름으로 전달되어 반복할 때마다 다시 계산됨. 결과는 i²의 합 <span class="pg">p.36</span></li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2996,7 +3373,10 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>서브프로그램은 입구가 하나, 출구가 여럿. 서브루틴은 입구가 여러 개일 수 있음</li>
 <li>프로토콜 = 매개변수 프로파일(시그니처) + 반환 타입. 오버로딩 결정에는 시그니처를 씀</li>
@@ -3007,47 +3387,59 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>swap(i, list[i])와 fun(i, list[i])를 전달 방식별로 추적한 결과값</li>
 <li>분리 컴파일은 인터페이스 정보를 쓰고(Ada 등), 독립 컴파일은 쓰지 않음(C, C++ 등)</li>
 </ul>
-<hr />
-<h2>14강 서브프로그램 구현 (서브프로그램 구현 개요, 정적 체인과 동적 체인, 기타 서브프로그램 구현 방법)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s18"><h2><span class="no">14강</span>서브프로그램 구현<small>서브프로그램 구현 개요, 정적 체인과 동적 체인, 기타 서브프로그램 구현 방법</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>서브프로그램 구현 개요</li>
 <li>정적 체인과 동적 체인</li>
 <li>기타 서브프로그램 구현 방법</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li><strong>서브프로그램 연결</strong>: 서브프로그램 호출과 복귀를 합친 것. 제어흐름과 자료흐름을 함께 관리한다 (p.4, p.30)</li>
-<li><strong>활성레코드(activation record)</strong>: 수행 중인 서브프로그램의 데이터 부분이 저장되는 형태. 저장할 정보의 틀이며, 틀은 정적으로 결정된다 (p.5)</li>
-<li><strong>활성레코드 인스턴스(instance)</strong>: 활성레코드에 구체적인 값이 들어간 형태. 내용은 동적으로 결정된다 (p.5)</li>
-<li><strong>Fortran 77 활성레코드</strong>: 정적 할당. 코드와 데이터를 구별하지 않아도 되고, 재귀호출은 허용하지 않는다 (p.6)</li>
-<li><strong>Algol 형태 언어 활성레코드</strong>: 스택에 동적 할당. 형태는 같고 크기는 서브프로그램마다 다르며, 호출할 때 생성된다 (p.7)</li>
-<li><strong>프레임 포인터 / 변위</strong>: 프레임 포인터는 활성레코드의 기준 지점, 변위는 프레임 포인터에서 떨어진 정도. 필드는 이 둘의 조합으로 참조한다 (p.7)</li>
-<li><strong>정적 링크</strong>: 정적 부모의 프레임 포인터 (p.7)</li>
-<li><strong>동적 링크</strong>: 호출자의 프레임 포인터 (p.7)</li>
-<li><strong>C 언어 활성레코드</strong>: 중첩을 허용하지 않아 정적 링크가 필요 없다. 함수이므로 반환값이 필요하다 (p.9)</li>
-<li><strong>동적 체인(dynamic chain)</strong>: 활성레코드 스택에서 인접한 동적 링크들을 연결한 것. 리스트 형태 (p.10)</li>
-<li><strong>정적 체인(static chain)</strong>: 활성레코드 스택에서 정적 링크들을 연결한 것. 트리 형태 (p.10)</li>
-<li><strong>지역변위(local offset)</strong>: 프레임 포인터에서 스택 동적 변수 위치까지의 변위 (p.10)</li>
-<li><strong>정적 깊이(static depth)</strong>: 정적 영역의 중첩 깊이, 곧 자신을 감싸고 있는 정적 영역의 개수 (p.13)</li>
-<li><strong>체인변위(chain offset)</strong>: 비지역변수를 참조하는 영역의 정적 깊이에서 그 변수가 선언된 영역의 정적 깊이를 뺀 값 (p.13)</li>
-<li><strong>깊은 참조(deep access)</strong>: 동적 체인을 따라가며 변수를 찾는 참조 방법 (p.17)</li>
-<li><strong>디스플레이(display)</strong>: 현재 수행 중인 블록과 그 블록의 모든 정적 조상의 활성레코드를 가리키는 포인터로 이루어진 스택. 정적 체인 대신 쓴다 (p.20)</li>
-<li><strong>디스플레이 변위(display offset)</strong>: 원하는 활성레코드 포인터가 디스플레이 스택에 저장된 위치의 색인. 찾는 변수가 선언된 서브프로그램의 정적 깊이와 같다 (p.21)</li>
-<li><strong>얕은 참조(shallow access)</strong>: 비지역변수와 지역변수를 구별하지 않고, 참조되는 모든 변수 정보를 하나의 자료구조에 둔다. 변수 스택 방법과 중앙 테이블 방법이 있다 (p.25)</li>
-<li><strong>과거 민감(history-sensitive) 서브프로그램</strong>: 이전 호출 내용을 기억하는 서브프로그램. 종료된 뒤에도 상태 정보 일부가 남는다 (p.28)</li>
-<li><strong>코루틴(coroutine)</strong>: 여러 진입 위치를 스스로 관리하는 서브프로그램. 중단 위치를 기억했다가 재개(resumed)된다 (p.29)</li>
+<li><strong>서브프로그램 연결</strong>: 서브프로그램 호출과 복귀를 합친 것. 제어흐름과 자료흐름을 함께 관리한다 <span class="pg">p.4, p.30</span></li>
+<li><strong>활성레코드(activation record)</strong>: 수행 중인 서브프로그램의 데이터 부분이 저장되는 형태. 저장할 정보의 틀이며, 틀은 정적으로 결정된다 <span class="pg">p.5</span></li>
+<li><strong>활성레코드 인스턴스(instance)</strong>: 활성레코드에 구체적인 값이 들어간 형태. 내용은 동적으로 결정된다 <span class="pg">p.5</span></li>
+<li><strong>Fortran 77 활성레코드</strong>: 정적 할당. 코드와 데이터를 구별하지 않아도 되고, 재귀호출은 허용하지 않는다 <span class="pg">p.6</span></li>
+<li><strong>Algol 형태 언어 활성레코드</strong>: 스택에 동적 할당. 형태는 같고 크기는 서브프로그램마다 다르며, 호출할 때 생성된다 <span class="pg">p.7</span></li>
+<li><strong>프레임 포인터 / 변위</strong>: 프레임 포인터는 활성레코드의 기준 지점, 변위는 프레임 포인터에서 떨어진 정도. 필드는 이 둘의 조합으로 참조한다 <span class="pg">p.7</span></li>
+<li><strong>정적 링크</strong>: 정적 부모의 프레임 포인터 <span class="pg">p.7</span></li>
+<li><strong>동적 링크</strong>: 호출자의 프레임 포인터 <span class="pg">p.7</span></li>
+<li><strong>C 언어 활성레코드</strong>: 중첩을 허용하지 않아 정적 링크가 필요 없다. 함수이므로 반환값이 필요하다 <span class="pg">p.9</span></li>
+<li><strong>동적 체인(dynamic chain)</strong>: 활성레코드 스택에서 인접한 동적 링크들을 연결한 것. 리스트 형태 <span class="pg">p.10</span></li>
+<li><strong>정적 체인(static chain)</strong>: 활성레코드 스택에서 정적 링크들을 연결한 것. 트리 형태 <span class="pg">p.10</span></li>
+<li><strong>지역변위(local offset)</strong>: 프레임 포인터에서 스택 동적 변수 위치까지의 변위 <span class="pg">p.10</span></li>
+<li><strong>정적 깊이(static depth)</strong>: 정적 영역의 중첩 깊이, 곧 자신을 감싸고 있는 정적 영역의 개수 <span class="pg">p.13</span></li>
+<li><strong>체인변위(chain offset)</strong>: 비지역변수를 참조하는 영역의 정적 깊이에서 그 변수가 선언된 영역의 정적 깊이를 뺀 값 <span class="pg">p.13</span></li>
+<li><strong>깊은 참조(deep access)</strong>: 동적 체인을 따라가며 변수를 찾는 참조 방법 <span class="pg">p.17</span></li>
+<li><strong>디스플레이(display)</strong>: 현재 수행 중인 블록과 그 블록의 모든 정적 조상의 활성레코드를 가리키는 포인터로 이루어진 스택. 정적 체인 대신 쓴다 <span class="pg">p.20</span></li>
+<li><strong>디스플레이 변위(display offset)</strong>: 원하는 활성레코드 포인터가 디스플레이 스택에 저장된 위치의 색인. 찾는 변수가 선언된 서브프로그램의 정적 깊이와 같다 <span class="pg">p.21</span></li>
+<li><strong>얕은 참조(shallow access)</strong>: 비지역변수와 지역변수를 구별하지 않고, 참조되는 모든 변수 정보를 하나의 자료구조에 둔다. 변수 스택 방법과 중앙 테이블 방법이 있다 <span class="pg">p.25</span></li>
+<li><strong>과거 민감(history-sensitive) 서브프로그램</strong>: 이전 호출 내용을 기억하는 서브프로그램. 종료된 뒤에도 상태 정보 일부가 남는다 <span class="pg">p.28</span></li>
+<li><strong>코루틴(coroutine)</strong>: 여러 진입 위치를 스스로 관리하는 서브프로그램. 중단 위치를 기억했다가 재개(resumed)된다 <span class="pg">p.29</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p><strong>1) 서브프로그램 연결 순서 (p.4)</strong>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p><strong>1) 서브프로그램 연결 순서 <span class="pg">p.4</span></strong>
 ① 호출자 상태 저장 → ② 인수 전달 → ③ 복귀주소 저장 → ④ 피호출자로 분기 → ⑤ 형식인수 값 복사(출력/입출력 모드일 때) → ⑥ 반환값 전달(함수일 때) → ⑦ 호출자 상태 복귀 → ⑧ 호출자로 복귀</p>
-<p><strong>2) 활성레코드 구성 (스택 아래 → 위, 스택은 위로 자람)</strong></p>
+<p class="sub"><strong>2) 활성레코드 구성 (스택 아래 → 위, 스택은 위로 자람)</strong></p>
 <ul>
-<li>Algol형: 반환값 → 복귀주소 → 정적링크 → 동적링크 → 매개변수 → 지역변수 (p.7)</li>
-<li>Pascal 예제(프로시저): 복귀주소(0) → 정적링크(1) → 동적링크(2) → 매개변수·지역변수(3~) (p.8, p.14)</li>
-<li>C: 반환값 → 복귀주소 → 동적링크 → 매개변수 → 지역변수 (정적링크 없음) (p.9)</li>
+<li>Algol형: 반환값 → 복귀주소 → 정적링크 → 동적링크 → 매개변수 → 지역변수 <span class="pg">p.7</span></li>
+<li>Pascal 예제(프로시저): 복귀주소(0) → 정적링크(1) → 동적링크(2) → 매개변수·지역변수(3~) <span class="pg">p.8, p.14</span></li>
+<li>C: 반환값 → 복귀주소 → 동적링크 → 매개변수 → 지역변수 (정적링크 없음) <span class="pg">p.9</span></li>
 </ul>
-<p><strong>3) 정적 체인 변수 참조 = (체인변위, 지역변위) (p.13~14)</strong></p>
+<p class="sub"><strong>3) 정적 체인 변수 참조 = (체인변위, 지역변위) <span class="pg">p.13~14</span></strong></p>
 <ul>
 <li>정적 깊이: main 0, Sub1 1, Sub2 2, Sub3 1, Sub4 2</li>
 <li>p.14 예제의 참조 결과:</li>
@@ -3081,22 +3473,25 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <ul>
 <li>체인변위가 커질수록 변수 참조 비용이 커진다</li>
 </ul>
-<p><strong>4) 정적 링크 설정 (p.15)</strong>: 호출할 때 정적 부모의 <strong>가장 최근 활성레코드</strong>를 가리키게 한다</p>
+<p class="lbl"><strong>4) 정적 링크 설정 <span class="pg">p.15</span></strong>: 호출할 때 정적 부모의 <strong>가장 최근 활성레코드</strong>를 가리키게 한다</p>
 <ul>
 <li>방법 1: 동적 링크를 계속 거슬러 올라감 (비효율적)</li>
 <li>방법 2: 호출자와 피호출자의 정적 깊이 차이를 이용</li>
 </ul>
-<p><strong>5) 디스플레이 참조 = (디스플레이 변위, 지역변위) (p.21)</strong></p>
+<p class="sub"><strong>5) 디스플레이 참조 = (디스플레이 변위, 지역변위) <span class="pg">p.21</span></strong></p>
 <ul>
 <li>디스플레이 변위로 활성레코드를 고르고, 지역변위로 그 안의 변수 위치를 찾는다</li>
 <li>현재 서브프로그램의 정적 깊이가 p이면 디스플레이 항목은 <strong>p+1개</strong></li>
 </ul>
-<p><strong>6) 디스플레이 관리, 피호출자 정적 깊이 q (p.22)</strong></p>
+<p class="sub"><strong>6) 디스플레이 관리, 피호출자 정적 깊이 q <span class="pg">p.22</span></strong></p>
 <ul>
 <li>호출할 때: D[q]를 피호출자 활성레코드에 백업한 뒤 새 활성레코드 포인터를 D[q]에 저장</li>
 <li>복귀할 때: 현재 활성레코드에 백업해 둔 D[q]를 복구</li>
 </ul>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -3148,18 +3543,46 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 </tr>
 </tbody>
 </table></div>
-<p><strong>정적 체인 vs 디스플레이 (p.24)</strong>
-| 항목 | 정적 체인 | 디스플레이 |
-|---|---|---|
-| 지역변수 참조 | 비슷한 비용 | 비슷한 비용 |
-| 비지역변수 참조 | 한 단계 떨어진 경우 디스플레이와 같은 비용 | 멀리 떨어진 경우 유리 |
-| 서브프로그램 호출 | 정적 깊이 차가 적으면 유리 | 정적 깊이 차가 크면 유리 |
-| 서브프로그램 복귀 | 상수 시간(약간 빠름) | 상수 시간(백업 복구 필요) |</p>
+<p class="sub"><strong>정적 체인 vs 디스플레이 <span class="pg">p.24</span></strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>정적 체인</th>
+<th>디스플레이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>지역변수 참조</td>
+<td>비슷한 비용</td>
+<td>비슷한 비용</td>
+</tr>
+<tr>
+<td>비지역변수 참조</td>
+<td>한 단계 떨어진 경우 디스플레이와 같은 비용</td>
+<td>멀리 떨어진 경우 유리</td>
+</tr>
+<tr>
+<td>서브프로그램 호출</td>
+<td>정적 깊이 차가 적으면 유리</td>
+<td>정적 깊이 차가 크면 유리</td>
+</tr>
+<tr>
+<td>서브프로그램 복귀</td>
+<td>상수 시간(약간 빠름)</td>
+<td>상수 시간(백업 복구 필요)</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li>정적 체인 평가 (p.16): 장점은 구현이 쉽고 공간 낭비가 적음. 단점은 체인변위가 크면 참조 시간 부담이 커지고, 참조 시간이 변수마다 다름</li>
-<li>코루틴 (p.29): 활성레코드를 삭제하지 않고 유지, 대등한 호출 관계(대칭적 제어 모델), 번갈아 수행(유사 병행성). 지원 언어는 Simula67·BLISS·InterLISP·Modula-2·Python. 생산자-소비자, 카드게임 같은 시뮬레이션에 유용</li>
+<li>정적 체인 평가 <span class="pg">p.16</span>: 장점은 구현이 쉽고 공간 낭비가 적음. 단점은 체인변위가 크면 참조 시간 부담이 커지고, 참조 시간이 변수마다 다름</li>
+<li>코루틴 <span class="pg">p.29</span>: 활성레코드를 삭제하지 않고 유지, 대등한 호출 관계(대칭적 제어 모델), 번갈아 수행(유사 병행성). 지원 언어는 Simula67·BLISS·InterLISP·Modula-2·Python. 생산자-소비자, 카드게임 같은 시뮬레이션에 유용</li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ul>
 <li>동적 링크는 호출자의 프레임 포인터, 정적 링크는 정적 부모의 프레임 포인터. 동적 체인은 리스트, 정적 체인은 트리</li>
 <li>Fortran 77은 활성레코드를 정적 할당해서 재귀호출이 안 된다. C는 중첩이 없어서 정적 링크가 필요 없다</li>
@@ -3170,39 +3593,51 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
 <li>과거 민감 서브프로그램을 정적 지역변수로 구현하면 정보 은닉이 보장되고, 전역변수로 구현하면 보장되지 않는다</li>
 <li>코루틴: 여러 진입 위치, 대칭적 제어 모델, 유사 병행성, 활성레코드 유지</li>
 </ul>
-<hr />
-<h2>15강 객체지향과 다형성 (추상 자료형, 객체와 클래스, 다형성)</h2>
-<h3>학습목표</h3>
+
+
+</section>
+</section>
+<section class="card" id="s19"><h2><span class="no">15강</span>객체지향과 다형성<small>추상 자료형, 객체와 클래스, 다형성</small></h2>
+
+
+<section class="blk goal"><h3>학습목표</h3>
+
 <ol>
 <li>추상 자료형</li>
 <li>객체와 클래스</li>
 <li>다형성</li>
 </ol>
-<h3>핵심 개념</h3>
+
+</section>
+<section class="blk key"><h3>핵심 개념</h3>
+
 <ul>
-<li>추상화(abstraction): 복잡한 대상을 간략하게 나타내는 것 — 방법은 추리기(관심 있는 부분만 추림)·삭제하기(관심 없는 부분 삭제) (p.4)</li>
-<li>제어 추상화: 복잡한 제어 과정을 단순하게 제공 — 제어구조·서브프로그램으로 지원, 초기 언어의 역점, '어떻게'는 숨기고 '무엇이' 수행되는지 나타냄 (p.5~6)</li>
-<li>자료 추상화: 복잡한 자료구조를 단순하게 제공 — 자료구조·추상자료형으로 지원, 자료와 연산을 한 묶음으로 다루면서 추상자료형이 발전 (p.5, p.7)</li>
-<li>캡슐화(encapsulation): 여러 요소를 하나의 단위로 묶을 수 있는 기능 — 예: C 언어의 구조체·공용체·함수 (p.8)</li>
-<li>정보은닉(information hiding): 구현 세부사항을 숨기고 인터페이스만 외부에 공개하는 기능 — 예: C 파일 범위 식별자(static), C++ 클래스 안의 전용(private)·보호(protected) 멤버 (p.9)</li>
-<li>파급효과(ripple effect, 도미노효과): 어느 한 부분의 코드 변경이 예기치 못한 범위까지 연속적으로 코드 변경을 불러오는 현상. 캡슐화·정보은닉으로 막을 수 있음 (p.10)</li>
-<li>추상자료형(ADT: Abstract Data Type): 자료집합과 적용 가능한 연산을 함께 선언한 자료형 — 구현은 캡슐화로 감추고, 외부에 공개된 인터페이스로만 사용 (p.11)</li>
-<li>ADT의 장점: 수정 용이성(사용하는 부분은 그대로 두고 구현 변경 가능)·재사용성·보안성(구현 세부사항을 다른 곳에서 바꾸지 못하게 보호) (p.12)</li>
-<li>자료 표현이 없는 추상자료형: 추상화 수준을 최대한 높여 연산만 정의한 자료형 — 예: Java 인터페이스. 연산 사이에 만족해야 할 법칙이 있음 (p.13)</li>
-<li>대수적 자료형: 타입 자체에 적용할 수 있는 대수적 연산으로 만드는 새로운 타입 — 예: 데카르트 곱, 자료형 T1, T2 → 자료형 (T1, T2) (p.14)</li>
-<li>객체: 특정 상태를 유지하며 외부 요구에 반응하는 행태를 보이는 대상(상태는 바뀔 수 있음) — 시뮬레이션 분야에서 발전, 추상자료형 구현에 매우 효과적 (p.16~17)</li>
-<li>속성·필드·메소드·메시지: 객체 상태를 정의하는 값 / 속성을 저장하는 이름 / 객체에 대한 요청을 처리하는 서브프로그램 / 요청 구문 전체를 객체에 전달하는 것 (p.17)</li>
-<li>클래스: 같은 메소드 집합과 필드 항목을 공유하는 객체의 묶음, 객체 생성의 틀 — 인스턴스는 클래스로 생성된 객체, 메타클래스는 모든 클래스의 클래스 구실을 하는 객체 (p.18)</li>
-<li>오리 타입(duck typing): 지원하는 메소드에 따라 타입이 결정되는 타입 시스템(동적 타입 객체지향 언어) (p.19)</li>
-<li>생성자/소멸자: 객체를 생성할 때/소멸될 때 호출되는 특별한 메소드. 둘 다 직접 호출하지 않고 자동으로 호출됨 (p.20~21)</li>
-<li>가상 함수 테이블(VTab): 객체와 연관된 메소드의 코드 주소를 담은 테이블 — 늦은 바인딩 구현에 사용 (p.24)</li>
-<li>다형성(polymorphism): 여러 타입의 데이터를 같은 이름으로 처리할 수 있는 특성 — 다형 서브프로그램(여러 타입을 다루는 서브프로그램)과 다형 타입(타입을 인수로 받는 타입) (p.27)</li>
-<li>시그니처 매칭 알고리즘: 중복정의된 함수나 연산자의 실제 구현을 결정할 때 사용하는 알고리즘 (p.30)</li>
-<li>추상 클래스/구상 클래스: 극도로 추상화되어 직접 객체를 생성할 수 없는 클래스/직접 객체를 생성할 수 있는 클래스 (p.33)</li>
-<li>다이아몬드 상속 문제: 다중 상속 때문에 서브클래스에서 필드·메소드 참조가 모호해지는 문제 — C++은 가상 클래스를 통한 가상 상속으로 해결 (p.34)</li>
+<li>추상화(abstraction): 복잡한 대상을 간략하게 나타내는 것 — 방법은 추리기(관심 있는 부분만 추림)·삭제하기(관심 없는 부분 삭제) <span class="pg">p.4</span></li>
+<li>제어 추상화: 복잡한 제어 과정을 단순하게 제공 — 제어구조·서브프로그램으로 지원, 초기 언어의 역점, '어떻게'는 숨기고 '무엇이' 수행되는지 나타냄 <span class="pg">p.5~6</span></li>
+<li>자료 추상화: 복잡한 자료구조를 단순하게 제공 — 자료구조·추상자료형으로 지원, 자료와 연산을 한 묶음으로 다루면서 추상자료형이 발전 <span class="pg">p.5, p.7</span></li>
+<li>캡슐화(encapsulation): 여러 요소를 하나의 단위로 묶을 수 있는 기능 — 예: C 언어의 구조체·공용체·함수 <span class="pg">p.8</span></li>
+<li>정보은닉(information hiding): 구현 세부사항을 숨기고 인터페이스만 외부에 공개하는 기능 — 예: C 파일 범위 식별자(static), C++ 클래스 안의 전용(private)·보호(protected) 멤버 <span class="pg">p.9</span></li>
+<li>파급효과(ripple effect, 도미노효과): 어느 한 부분의 코드 변경이 예기치 못한 범위까지 연속적으로 코드 변경을 불러오는 현상. 캡슐화·정보은닉으로 막을 수 있음 <span class="pg">p.10</span></li>
+<li>추상자료형(ADT: Abstract Data Type): 자료집합과 적용 가능한 연산을 함께 선언한 자료형 — 구현은 캡슐화로 감추고, 외부에 공개된 인터페이스로만 사용 <span class="pg">p.11</span></li>
+<li>ADT의 장점: 수정 용이성(사용하는 부분은 그대로 두고 구현 변경 가능)·재사용성·보안성(구현 세부사항을 다른 곳에서 바꾸지 못하게 보호) <span class="pg">p.12</span></li>
+<li>자료 표현이 없는 추상자료형: 추상화 수준을 최대한 높여 연산만 정의한 자료형 — 예: Java 인터페이스. 연산 사이에 만족해야 할 법칙이 있음 <span class="pg">p.13</span></li>
+<li>대수적 자료형: 타입 자체에 적용할 수 있는 대수적 연산으로 만드는 새로운 타입 — 예: 데카르트 곱, 자료형 T1, T2 → 자료형 (T1, T2) <span class="pg">p.14</span></li>
+<li>객체: 특정 상태를 유지하며 외부 요구에 반응하는 행태를 보이는 대상(상태는 바뀔 수 있음) — 시뮬레이션 분야에서 발전, 추상자료형 구현에 매우 효과적 <span class="pg">p.16~17</span></li>
+<li>속성·필드·메소드·메시지: 객체 상태를 정의하는 값 / 속성을 저장하는 이름 / 객체에 대한 요청을 처리하는 서브프로그램 / 요청 구문 전체를 객체에 전달하는 것 <span class="pg">p.17</span></li>
+<li>클래스: 같은 메소드 집합과 필드 항목을 공유하는 객체의 묶음, 객체 생성의 틀 — 인스턴스는 클래스로 생성된 객체, 메타클래스는 모든 클래스의 클래스 구실을 하는 객체 <span class="pg">p.18</span></li>
+<li>오리 타입(duck typing): 지원하는 메소드에 따라 타입이 결정되는 타입 시스템(동적 타입 객체지향 언어) <span class="pg">p.19</span></li>
+<li>생성자/소멸자: 객체를 생성할 때/소멸될 때 호출되는 특별한 메소드. 둘 다 직접 호출하지 않고 자동으로 호출됨 <span class="pg">p.20~21</span></li>
+<li>가상 함수 테이블(VTab): 객체와 연관된 메소드의 코드 주소를 담은 테이블 — 늦은 바인딩 구현에 사용 <span class="pg">p.24</span></li>
+<li>다형성(polymorphism): 여러 타입의 데이터를 같은 이름으로 처리할 수 있는 특성 — 다형 서브프로그램(여러 타입을 다루는 서브프로그램)과 다형 타입(타입을 인수로 받는 타입) <span class="pg">p.27</span></li>
+<li>시그니처 매칭 알고리즘: 중복정의된 함수나 연산자의 실제 구현을 결정할 때 사용하는 알고리즘 <span class="pg">p.30</span></li>
+<li>추상 클래스/구상 클래스: 극도로 추상화되어 직접 객체를 생성할 수 없는 클래스/직접 객체를 생성할 수 있는 클래스 <span class="pg">p.33</span></li>
+<li>다이아몬드 상속 문제: 다중 상속 때문에 서브클래스에서 필드·메소드 참조가 모호해지는 문제 — C++은 가상 클래스를 통한 가상 상속으로 해결 <span class="pg">p.34</span></li>
 </ul>
-<h3>공식·절차·코드</h3>
-<p>1) ADT 선언 형식 (p.11)</p>
+
+</section>
+<section class="blk proc"><h3>공식·절차·코드</h3>
+
+<p>1) ADT 선언 형식 <span class="pg">p.11</span></p>
 <pre><code>structure queue =
   operations ENQ, DEQ, ISEMPTY
   representation ... end rep
@@ -3210,27 +3645,27 @@ for (go = Jan; go &lt;= Dec; go++) printf(&quot;%d\n&quot;, go);  // 0~11 출력
   begin initialization code end
 end queue
 </code></pre>
-<p>2) 자료 표현이 없는 ADT(스택)의 연산 법칙 (p.13)</p>
+<p>2) 자료 표현이 없는 ADT(스택)의 연산 법칙 <span class="pg">p.13</span></p>
 <pre><code>isEmpty(makeStack()) == True
 isEmpty(push(s, e)) == False
 pop(push(s, e)) == e
 </code></pre>
-<p>3) C++ 스택 클래스 패턴 (p.22)</p>
+<p>3) C++ 스택 클래스 패턴 <span class="pg">p.22</span></p>
 <ul>
 <li>private: <code>stack_ptr</code>, <code>max_len</code>, <code>top_ptr</code> / public: 생성자·소멸자·push·pop·isempty</li>
 <li>생성자 <code>stack(int size = 100)</code> → <code>stack_ptr = new int[size]; max_len = size-1; top_ptr = -1;</code></li>
 <li>소멸자 <code>~stack()</code> → <code>delete[] stack_ptr;</code></li>
 <li>push: <code>top_ptr == max_len</code>이면 "stack is full", 아니면 <code>stack_ptr[++top_ptr] = number;</code></li>
 <li>pop: <code>top_ptr == -1</code>이면 "stack is empty", 아니면 <code>top_ptr--; return stack_ptr[top_ptr+1];</code></li>
-<li>Java 예(p.23)는 구조가 같고, 소멸자가 없으며 멤버마다 private/public을 붙임</li>
+<li>Java 예<span class="pg">p.23</span>는 구조가 같고, 소멸자가 없으며 멤버마다 private/public을 붙임</li>
 </ul>
-<p>4) 늦은 바인딩 동작 (p.24~25)</p>
+<p>4) 늦은 바인딩 동작 <span class="pg">p.24~25</span></p>
 <ul>
 <li>객체지향의 핵심: 메소드 호출이 수신 객체에 따라 다르게 동작 → 호출 메소드의 늦은 바인딩 필요</li>
 <li>메소드 호출 → VTab의 해당 주소에 저장된 함수 호출</li>
 <li>C++: virtual 키워드를 붙인 멤버 함수만 늦은 바인딩. 늦은 바인딩은 다형성을 구현하는 한 가지 방법</li>
 </ul>
-<p>5) 중복정의와 기본 인수의 충돌 (p.30): 중복정의는 인수 개수와 타입으로 호출 함수를 결정하므로 기본값 방식과 충돌함</p>
+<p>5) 중복정의와 기본 인수의 충돌 <span class="pg">p.30</span>: 중복정의는 인수 개수와 타입으로 호출 함수를 결정하므로 기본값 방식과 충돌함</p>
 <pre><code>void f(double b = 0.0);
 void f();
 f();              // 어느 f인지 결정 불가 → 시그니처 매칭 중 오류
@@ -3243,13 +3678,16 @@ void generic_sort(Type list[], int len) { ... }
 generic_sort&lt;int&gt;(int_list, 10);
 generic_sort&lt;double&gt;(double_list, 20);
 </code></pre>
-<p>7) 인터페이스(Java)·트레잇(PHP) (p.35~36)</p>
+<p>7) 인터페이스(Java)·트레잇(PHP) <span class="pg">p.35~36</span></p>
 <pre><code>interface Speakable { public void speak(); }
 class Human implements Speakable { public void speak() { ... } }
 trait Hello { public function sayHello() { ... } }
 class Human { use Hello; public function getName() { ... } }
 </code></pre>
-<h3>비교·구분 포인트</h3>
+
+</section>
+<section class="blk cmp"><h3>비교·구분 포인트</h3>
+
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -3353,9 +3791,12 @@ class Human { use Hello; public function getName() { ... } }
 </tbody>
 </table></div>
 <ul>
-<li>인터페이스와 트레잇은 추상 클래스의 개념을 확장한 것 (p.37)</li>
+<li>인터페이스와 트레잇은 추상 클래스의 개념을 확장한 것 <span class="pg">p.37</span></li>
 </ul>
-<h3>시험 포인트</h3>
+
+</section>
+<section class="blk exam"><h3>시험 포인트</h3>
+
 <ol>
 <li>프로그래밍 언어의 추상화 종류는 제어 추상화(제어구조·서브프로그램)와 자료 추상화(자료구조·ADT)</li>
 <li>ADT는 자료집합과 적용 가능한 연산을 함께 선언한 타입. 장점은 수정 용이성·재사용성·보안성</li>
@@ -3366,7 +3807,11 @@ class Human { use Hello; public function getName() { ... } }
 <li>중복정의와 기본 인수가 충돌하면 시그니처 매칭 알고리즘 수행 중 오류 발생</li>
 <li>다중 상속에서 생기는 다이아몬드 상속 문제는 C++에서 가상 상속으로 해결. 인터페이스(추상 메소드만, Java) vs 트레잇(일부 구현, use, Ruby 믹스인·Haskell 클래스)</li>
 </ol>
-<hr />
+
+</section>
+</section>
+</section>
+<a class="totop" href="#toc">↑ 목차</a>
 </main>
 </body>
 </html>
