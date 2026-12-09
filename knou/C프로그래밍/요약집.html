@@ -66,6 +66,12 @@ img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8
 .blk.key li img { margin:8px 0 4px; }
 a.zoom { display:block; width:fit-content; max-width:100%; cursor:zoom-in; text-decoration:none; }
 @media (max-width:700px) { a.zoom::after { content:'그림을 누르면 크게 볼 수 있어요'; display:block; font-size:12px; color:var(--muted); } }
+/* 암기 포인트를 「**제목** (NN강)」 + 한 줄에 사실 하나인 소목록으로 쓴 요약집(컴퓨터구조, 2026-12-09) — 소목록이 없는 옛 형식에는 안 걸린다 */
+.card > ol > li:has(> ul) { margin:18px 0 6px; }
+.card > ol > li:has(> ul)::marker { color:var(--accent); font-weight:700; }
+.card > ol > li:has(> ul) > strong:first-child { color:var(--accent); font-size:1.06em; }
+.card > ol > li:has(> ul) > ul { margin:6px 0 0; padding-left:18px; }
+@media (max-width:700px) { .card > ol:has(> li > ul) { padding-left:20px; } .card > ol > li:has(> ul) > ul { padding-left:12px; } }
 .sub { margin:16px 0 4px; }
 .sub-note { display:block; font-size:14px; color:var(--muted); }
 .lbl ul { margin-top:2px; }
