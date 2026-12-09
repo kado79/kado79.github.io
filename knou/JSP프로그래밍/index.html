@@ -49,6 +49,13 @@ pre { background:var(--code); border-radius:6px; padding:8px 10px; margin:6px 0;
 .res .mark.ok { color:var(--ok); } .res .mark.ng { color:var(--ng); }
 .res p { margin:4px 0; }
 .src { color:var(--muted); font-size:13px; }
+.easy { margin:8px 0 10px; padding:10px 12px; border-radius:8px; background:var(--card); border:1px solid var(--line); word-break:keep-all; }
+.easy .eh { margin:0 0 4px; font-size:14px; font-weight:700; color:var(--accent); }
+.easy ul { list-style:none; margin:0; padding:0; }
+.easy li { margin:7px 0; line-height:1.65; }
+.easy li b { margin-right:4px; color:var(--muted); }
+.easy li.ok b { color:var(--ok); }
+.eo { margin-right:4px; font-size:13px; font-weight:700; color:var(--muted); }
 .retry { font:inherit; font-size:13px; background:none; border:none; color:var(--accent); cursor:pointer; padding:0; margin-top:4px; }
 .empty { text-align:center; color:var(--muted); padding:40px 0; }
 .who { font-size:13px; color:var(--muted); margin-left:8px; }
@@ -127,9 +134,12 @@ function paint(card, q) {
   if (c === undefined) { res.className = 'res'; res.innerHTML = ''; return; }
   const right = c === q.a;
   res.className = 'res show';
+  const easy = q.x ? '<div class="easy"><p class="eh">쉽게 풀어 보기</p>' + (q.x.k ? '<p>' + esc(q.x.k) + '</p>' : '') + '<ul>' +
+    q.x.o.map((t, i) => '<li' + (i === q.a ? ' class="ok"' : '') + '><b>' + CIRC[i] + ' ' + (i === q.a ? '정답' : '오답') + '</b>' + esc(t) + '</li>').join('') +
+    '</ul></div>' : '';   // 쉬운 풀이가 있는 문제는 그것을 먼저, 원래 해설은 '강의록 해설' 로 아래에 둔다
   res.innerHTML = '<p><span class="mark ' + (right ? 'ok">맞았습니다' : 'ng">틀렸습니다') + '</span> · 정답 ' +
-    CIRC[q.a] + ' ' + esc(q.c[q.a]) + '</p><p>' + esc(q.e) + '</p><p class="src">근거: ' + esc(q.s) +
-    '</p><button class="retry">다시 풀기</button>';
+    CIRC[q.a] + ' ' + esc(q.c[q.a]) + '</p>' + easy + '<p>' + (q.x ? '<span class="eo">강의록 해설</span>' : '') + esc(q.e) +
+    '</p><p class="src">근거: ' + esc(q.s) + '</p><button class="retry">다시 풀기</button>';
   res.querySelector('.retry').onclick = () => { delete st.a[q.no]; save(); paint(card, q); stats(); };
 }
 function pick(card, q, i) {
