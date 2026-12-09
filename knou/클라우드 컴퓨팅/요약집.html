@@ -62,6 +62,10 @@ img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8
             background:var(--zebra); background:color-mix(in srgb, var(--exam) 7%, var(--card));
             border:1px solid var(--line); border-color:color-mix(in srgb, var(--exam) 35%, var(--card)); }
 .blk.key li > strong:first-child, .lbl > strong { color:var(--k); }
+.blk.key li:has(> br) { margin:12px 0; }   /* "**용어** (p.N)" 줄 + 설명 줄로 쓴 핵심 개념(컴퓨터구조, 2026-12-09)은 항목 사이를 띄운다 */
+.blk.key li img { margin:8px 0 4px; }
+a.zoom { display:block; width:fit-content; max-width:100%; cursor:zoom-in; text-decoration:none; }
+@media (max-width:700px) { a.zoom::after { content:'그림을 누르면 크게 볼 수 있어요'; display:block; font-size:12px; color:var(--muted); } }
 .sub { margin:16px 0 4px; }
 .sub-note { display:block; font-size:14px; color:var(--muted); }
 .lbl ul { margin-top:2px; }
