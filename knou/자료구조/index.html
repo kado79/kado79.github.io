@@ -38,6 +38,8 @@ h2 { font-size:16px; color:var(--accent); margin:22px 0 8px; padding-left:8px; b
 @media (prefers-color-scheme: dark) { .lv.gc { background:#3d2a12; color:#f6ad55; } }
 pre { background:var(--code); border-radius:6px; padding:8px 10px; margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere;
       font-family:Consolas,'D2Coding',monospace; font-size:14px; }
+.qt a.zoom { display:block; margin:8px 0; }   /* 문제 속 그림(![](img/…), 기출 시험지에서 잘라 온 그림) — 눌러서 원래 크기로 */
+.qt img { display:block; max-width:100%; height:auto; border-radius:6px; background:#fff; }
 .ch, .res { overflow-wrap:anywhere; }
 .ch { display:block; width:100%; text-align:left; font:inherit; color:var(--text); background:transparent;
       border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; cursor:pointer; }
@@ -119,8 +121,10 @@ addEventListener('pagehide', () => { if (API && timer) { clearTimeout(timer); ti
 let mode = 'all';
 const byNo = {}; D.qs.forEach(q => byNo[q.no] = q);
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function qhtml(t) {   // ``` 코드블록은 <pre>, 나머지는 줄바꿈 유지
-  return t.split(/```\n?/).map((p, i) => i % 2 ? '<pre>' + esc(p.replace(/\n$/, '')) + '</pre>' : esc(p.trim())).join('');
+const FIG = /\n*!\[([^\]]*)\]\((img\/[^)\s]+)\)\n*/g;   // 문제 속 그림 줄 — 앞뒤 빈 줄까지 먹어 그림 위아래가 벌어지지 않게
+function qhtml(t) {   // ``` 코드블록은 <pre>, ![](img/…) 줄은 그림, 나머지는 줄바꿈 유지
+  return t.split(/```\n?/).map((p, i) => i % 2 ? '<pre>' + esc(p.replace(/\n$/, '')) + '</pre>' :
+    esc(p.trim()).replace(FIG, (m, a, s) => '<a class="zoom" href="' + s + '" target="_blank"><img alt="' + a + '" src="' + s + '"></a>')).join('');
 }
 function summary() {
   const done = Object.keys(st.a).length;
