@@ -165,7 +165,7 @@ function render() {
   D.qs.forEach(q => {
     if (show && !show.has(q.no)) return;
     if (q.l !== cur) { cur = q.l; const L = D.lectures.find(x => x.n === cur);
-      const h = document.createElement('h2'); h.textContent = cur + '강 ' + (L ? L.t : ''); list.appendChild(h); }
+      const h = document.createElement('h2'); h.textContent = (cur === 'G' ? '' : cur + '강 ') + (L ? L.t : ''); list.appendChild(h); }
     const card = document.createElement('div'); card.className = 'q'; card.id = 'q' + q.no;
     card.innerHTML = '<div class="qt"><span class="no">' + q.no + '.</span>' + (q.d ? '<span class="lv' + (q.d === '기출' ? ' gc' : '') + '">' + q.d + '</span>' : '') +
       qhtml(q.q) + '</div>' + q.c.map((c, i) => '<button class="ch">' + CIRC[i] + ' ' + esc(c) + '</button>').join('') +
