@@ -1,0 +1,3545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>컴퓨터구조 핵심요약</title>
+<script>   // 과목 페이지처럼 학번·이름을 넣은 사람만 본다
+let u = null; try { u = JSON.parse(localStorage.getItem('knou-user')); } catch (e) {}
+if (!(u && u.id && u.name)) location.replace('../?next=' + encodeURIComponent(location.pathname));
+</script>
+<style>
+:root { --bg:#f3f5f8; --card:#fff; --text:#1f2733; --muted:#677285; --line:#e1e5eb; --accent:#2b6cb0; --onacc:#fff;
+        --code:#eef1f5; --th:#eaf0f7; --zebra:#f8fafc;
+        --goal:#5b6b82; --key:#2b6cb0; --proc:#2c7a7b; --cmp:#6b46c1; --exam:#c05621; --skip:#8a95a6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#121519; --card:#1b1f26; --text:#e4e8ee; --muted:#939dad; --line:#2c323c; --accent:#6aa8ff; --onacc:#0d1b2e;
+          --code:#262c35; --th:#242b36; --zebra:#1f242b;
+          --goal:#9fb0c6; --key:#6aa8ff; --proc:#4fd1c5; --cmp:#b794f4; --exam:#f6ad55; --skip:#7c8798; }
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--text); font-size:16px; line-height:1.75; word-break:keep-all;
+       font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; }   /* keep-all: 한글 낱말 중간에서 줄을 바꾸지 않는다 */
+main { max-width:860px; margin:0 auto; padding:16px 14px 90px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+nav a { font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; text-decoration:none;
+        color:var(--accent); background:var(--card); }
+nav a.on { background:var(--accent); border-color:var(--accent); color:var(--onacc); }
+h1 { font-size:22px; line-height:1.4; margin:22px 0 10px; }
+h1.title { font-size:24px; margin:14px 0 4px; }
+.lead { color:var(--muted); font-size:14px; }
+.lead p { margin:0 0 4px; }
+p, li { overflow-wrap:anywhere; }
+ul, ol { padding-left:22px; margin:6px 0 10px; }
+li { margin:4px 0; }
+li::marker { color:var(--muted); }
+img { display:block; max-width:100%; height:auto; margin:10px 0; border-radius:8px; background:#fff; }
+/* 목차 */
+.toc { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 16px 10px; margin:14px 0 6px; scroll-margin-top:10px; }
+.toc b { display:block; font-size:13px; color:var(--muted); margin:4px 0 2px; }
+.toc ol { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:0 16px; }
+.toc li { margin:0; }
+.toc a { display:flex; gap:8px; padding:4px 6px; border-radius:6px; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.5; }
+.toc a:hover { background:var(--th); }
+.toc .n { flex:none; min-width:2.6em; color:var(--accent); font-weight:700; }
+/* 큰 묶음(과목 전체 개관·강별 요약)과 강마다 카드 */
+.part > h1 { font-size:20px; margin:34px 0 0; padding-bottom:6px; border-bottom:2px solid var(--line); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 22px 8px; margin:16px 0; scroll-margin-top:10px; }
+.card > h2 { font-size:19px; line-height:1.45; margin:0 0 10px; }
+.card > h2 .no { display:inline-block; margin-right:8px; padding:1px 10px; border-radius:10px; font-size:14px; vertical-align:2px;
+                 background:var(--accent); color:var(--onacc); }
+.card > h2 small { display:block; margin-top:4px; font-size:14px; font-weight:400; color:var(--muted); }
+/* 강 안의 소단원: 학습목표·핵심 개념·공식·비교·시험 포인트를 색 이름표로 나눈다 */
+.blk { --k:var(--accent); margin:12px 0 18px; }
+.blk > h3 { display:inline-block; margin:0 0 6px; padding:2px 12px; border-radius:999px; font-size:14px; line-height:1.6;
+            color:var(--k); background:var(--th); background:color-mix(in srgb, var(--k) 13%, transparent); }
+.blk.other > h3 { display:block; padding:0 0 0 10px; border-radius:0; border-left:3px solid var(--accent); background:none; color:var(--text); font-size:16px; }
+.blk.goal { --k:var(--goal); } .blk.key { --k:var(--key); } .blk.proc { --k:var(--proc); }
+.blk.cmp { --k:var(--cmp); } .blk.skip { --k:var(--skip); opacity:.8; }
+.blk.exam { --k:var(--exam); padding:12px 16px 4px; border-radius:12px;
+            background:var(--zebra); background:color-mix(in srgb, var(--exam) 7%, var(--card));
+            border:1px solid var(--line); border-color:color-mix(in srgb, var(--exam) 35%, var(--card)); }
+.blk.key li > strong:first-child, .lbl > strong { color:var(--k); }
+.blk.key li:has(> br) { margin:12px 0; }   /* "**용어** (p.N)" 줄 + 설명 줄로 쓴 핵심 개념(컴퓨터구조, 2026-12-09)은 항목 사이를 띄운다 */
+.blk.key li img { margin:8px 0 4px; }
+a.zoom { display:block; width:fit-content; max-width:100%; cursor:zoom-in; text-decoration:none; }
+@media (max-width:700px) { a.zoom::after { content:'그림을 누르면 크게 볼 수 있어요'; display:block; font-size:12px; color:var(--muted); } }
+/* 암기 포인트를 「**제목** (NN강)」 + 한 줄에 사실 하나인 소목록으로 쓴 요약집(컴퓨터구조, 2026-12-09) — 소목록이 없는 옛 형식에는 안 걸린다 */
+.card > ol > li:has(> ul) { margin:18px 0 6px; }
+.card > ol > li:has(> ul)::marker { color:var(--accent); font-weight:700; }
+.card > ol > li:has(> ul) > strong:first-child { color:var(--accent); font-size:1.06em; }
+.card > ol > li:has(> ul) > ul { margin:6px 0 0; padding-left:18px; }
+@media (max-width:700px) { .card > ol:has(> li > ul) { padding-left:20px; } .card > ol > li:has(> ul) > ul { padding-left:12px; } }
+.sub { margin:16px 0 4px; }
+.sub-note { display:block; font-size:14px; color:var(--muted); }
+.lbl ul { margin-top:2px; }
+.note { font-size:14px; color:var(--muted); }
+.pg { margin-left:3px; padding:0 6px; border-radius:6px; font-size:12px; font-weight:400; white-space:nowrap; vertical-align:1px;
+      color:var(--muted); background:var(--code); }
+/* 표 */
+.tbl { overflow-x:auto; margin:8px 0 16px; border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.6; background:var(--card); }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:break-word; }
+th + th, td + td { border-left:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:0; }
+th { background:var(--th); }
+tbody tr:nth-child(even) td { background:var(--zebra); }
+td:first-child:not(:only-child) { font-weight:600; }
+/* Consolas 의 화살표(←)는 아주 작게 그려져 R ← R + 1 같은 전송문이 안 읽힌다(2026-12-10) — 화살표만 한글 글꼴로 */
+@font-face { font-family:'KArrow'; src:local('Malgun Gothic'), local('Apple SD Gothic Neo'), local('Noto Sans KR'); unicode-range:U+2190-21FF; }
+code { font-family:'KArrow',Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
+pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre code { padding:0; background:none; }
+.totop { position:fixed; right:14px; bottom:14px; padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none;
+         color:var(--onacc); background:var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.25); }
+@media (max-width:600px) {
+  main { padding:12px 10px 90px; }
+  .card { padding:14px 14px 6px; border-radius:12px; }
+  .blk.exam { padding:10px 12px 2px; }
+}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html">요약집</a><a href="%ED%95%B5%EC%8B%AC%EC%9A%94%EC%95%BD.html" class=on>핵심요약</a></nav>
+<h1 class="title">컴퓨터구조 핵심 요약</h1>
+<div class="lead">
+<p>외울 것을 줄이고 <strong>「왜 그렇게 되는지」</strong> 를 먼저 잡도록 다시 쓴 요약입니다. 강의록과 대조를 마친 요약집에서 시험에 꼭 필요한 것만 남겼습니다. 「(기출)」 표시는 예전 시험(2017~2019년 기말시험, 2015·2017년 출석수업대체시험)에 실제로 나온 꼴이고, 지금 강의록에 있는 내용만 골랐습니다.</p>
+<p class="lbl"><strong>옛 시험에서 본 출제 경향</strong>: 다섯 번의 시험 135문항 가운데 <strong>3~8강이 81%</strong> 였습니다. 같은 출제위원이 같은 그림·표를 숫자만 바꿔 되풀이했습니다. 시간이 모자라면 아래 순서로 보세요.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>공부 순서</th>
+<th>강</th>
+<th>옛 시험 문항 수(5회)</th>
+<th>해마다 나온 꼴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3강 명령어</td>
+<td>35</td>
+<td>주소지정방식 유효주소·AC 값 계산, 1-주소 6줄 프로그램 읽기</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5강 ALU·제어단어</td>
+<td>24</td>
+<td>처리장치 블록도 부품 이름, 제어단어 비트 수 계산</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6강 마이크로프로그램 제어</td>
+<td>19</td>
+<td>제어기억장치 크기 계산, 제어장치 그림 빈칸</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8강 CPU·명령어 사이클</td>
+<td>16</td>
+<td>전송문 묶음 → 어떤 명령어인가, PC·SP·IR·AC 역할</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4강 마이크로연산</td>
+<td>11</td>
+<td>보수·조건 붙은 전송문 읽기, 내부버스 = MUX + 디코더</td>
+</tr>
+<tr>
+<td>5</td>
+<td>10강 기억장치·캐시</td>
+<td>11</td>
+<td>설명 상자에서 기억장치 고르기, 지역성</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7강 마이크로명령어</td>
+<td>5</td>
+<td>마이크로명령어 비트 구간 해석</td>
+</tr>
+<tr>
+<td>8</td>
+<td>11~15강</td>
+<td>강마다 2~3</td>
+<td>정의 한 문항씩(사상, 버스 중재, DMA, 병렬처리기)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1·2·9강</td>
+<td>0</td>
+<td>옛 시험엔 없었지만 지금 강의 범위라 기본 개념은 봐 두기</td>
+</tr>
+</tbody>
+</table></div>
+<p class="lbl"><strong>읽는 순서</strong>: 아래 「기호 읽는 법」을 먼저 읽고 강별로 넘어가세요. 기호만 읽히면 4~9강의 그림과 표가 모두 같은 문법으로 쓰여 있다는 게 보입니다.</p>
+</div>
+<div class="toc" id="toc"><b>먼저 읽기</b><ol><li><a href="#s1">이 과목은 한 가지 이야기다</a></li><li><a href="#s2">기호 읽는 법 — 이것만 알면 그림이 읽힌다</a></li></ol><b>강별 핵심 요약</b><ol><li><a href="#s3"><span class="n">01강</span>컴퓨터 시스템 개요와 논리회로 기초</a></li><li><a href="#s4"><span class="n">02강</span>디지털 논리회로</a></li><li><a href="#s5"><span class="n">03강</span>컴퓨터 명령어</a></li><li><a href="#s6"><span class="n">04강</span>처리장치</a></li><li><a href="#s7"><span class="n">05강</span>ALU와 제어단어</a></li><li><a href="#s8"><span class="n">06강</span>제어장치(1)</a></li><li><a href="#s9"><span class="n">07강</span>제어장치(2)</a></li><li><a href="#s10"><span class="n">08강</span>중앙처리장치</a></li><li><a href="#s11"><span class="n">09강</span>중앙처리장치(2)</a></li><li><a href="#s12"><span class="n">10강</span>기억장치(1)</a></li><li><a href="#s13"><span class="n">11강</span>기억장치(2)</a></li><li><a href="#s14"><span class="n">12강</span>입출력시스템 구성요소</a></li><li><a href="#s15"><span class="n">13강</span>입출력버스와 비동기 전송</a></li><li><a href="#s16"><span class="n">14강</span>입출력 제어</a></li><li><a href="#s17"><span class="n">15강</span>병렬처리</a></li></ol></div>
+<section class="part"><h1>먼저 읽기</h1>
+
+
+<section class="card" id="s1"><h2>이 과목은 한 가지 이야기다</h2>
+
+<p>컴퓨터가 <strong>명령어 하나를 실행하는 과정</strong>을 가장 작은 부품부터 쌓아 올리며 설명하는 과목입니다. 식당 주방에 견주면 각 강이 어디쯤인지 보입니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>강</th>
+<th>주방에 견주면</th>
+<th>이 강이 답하는 질문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1~2강</td>
+<td>칼·도마·타이머 같은 도구</td>
+<td>0과 1로 계산하고 기억하는 회로는 어떻게 만드나</td>
+</tr>
+<tr>
+<td>3강</td>
+<td>주문서 양식</td>
+<td>명령어는 어떻게 생겼고, 재료(데이터)가 어디 있는지 어떻게 적나</td>
+</tr>
+<tr>
+<td>4~5강</td>
+<td>요리사와 작업대</td>
+<td>레지스터와 ALU 가 한 박자에 하는 일(마이크로연산)은 무엇인가</td>
+</tr>
+<tr>
+<td>6~7강</td>
+<td>주방장</td>
+<td>그 박자들을 어떤 순서로 시키나(제어장치)</td>
+</tr>
+<tr>
+<td>8~9강</td>
+<td>주문 하나를 끝까지 처리</td>
+<td>명령어 하나가 인출 → 실행되는 한 바퀴, 그리고 그걸 빨리 하는 법(파이프라인)</td>
+</tr>
+<tr>
+<td>10~11강</td>
+<td>냉장고와 창고</td>
+<td>느리고 큰 기억장치를 빠르고 크게 쓰는 법(캐시·가상기억장치)</td>
+</tr>
+<tr>
+<td>12~14강</td>
+<td>홀 직원과 배달</td>
+<td>느린 입출력장치와 데이터를 주고받는 법</td>
+</tr>
+<tr>
+<td>15강</td>
+<td>주방 여러 개</td>
+<td>여러 처리기가 함께 일하는 법(병렬처리)</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="card" id="s2"><h2>기호 읽는 법 — 이것만 알면 그림이 읽힌다</h2>
+
+<p>4~9강에 나오는 R ← R + 1, T1 : MBR ← M[MAR] 같은 줄은 모두 <strong>문법 하나</strong>로 쓰여 있습니다. 외울 문장이 아니라, 읽는 법을 알면 저절로 해석되는 문장입니다.</p>
+<p class="sub"><strong>1. 화살표 ← 는 「오른쪽을 계산해서 왼쪽 칸에 넣어라」</strong></p>
+<ul>
+<li>수학의 등호(=)가 아닙니다. 프로그래밍의 대입문 R = R + 1 과 같은 뜻입니다.</li>
+<li>R2 ← R1 : R1 에 든 값을 R2 에 넣는다. R1 은 보내는 쪽(출발 레지스터), R2 는 받는 쪽(도착 레지스터)입니다. 화살표 끝이 받는 쪽을 가리킵니다.</li>
+<li>R0 ← R1 + R2 : R1 과 R2 를 더한 값을 R0 에 넣는다.</li>
+</ul>
+<p class="sub"><strong>2. R ← R + 1 은 왜 이렇게 생겼나</strong></p>
+<ul>
+<li>오른쪽부터 읽습니다. 「R 에 지금 든 값 + 1」 을 계산하고, 그 결과를 다시 R 에 넣습니다. 그러면 <strong>R 이 1 커집니다.</strong></li>
+<li>수학식으로 보면 R = R + 1 은 말이 안 되지만, 이 줄은 「지금 값 → 다음 값」으로 바꾸는 동작이라 말이 됩니다. 계단을 한 칸 오르는 것과 같습니다.</li>
+<li>이 과목에서 「1 증가」는 대부분 <strong>「다음 칸으로 넘어가라」</strong> 라는 뜻으로 쓰입니다.<ul>
+<li>PC ← PC + 1 : PC 는 다음에 실행할 명령어가 있는 번지(주소)입니다. 명령어 하나를 꺼냈으면 다음 번지를 가리키도록 한 칸 넘깁니다. 책갈피를 다음 쪽으로 옮기는 것입니다.</li>
+<li>CAR ← CAR + 1 : CAR 는 다음에 실행할 마이크로명령어의 번지입니다. 「다음 줄로 가라」는 뜻입니다.</li>
+<li>AC ← AC + 1, R4 ← R4 + 1 : 그냥 그 값에 1 을 더하는 계산(1 증가)입니다. 예제 프로그램이 그렇게 하라고 정했을 뿐, 따로 숨은 뜻은 없습니다.</li>
+</ul>
+</li>
+<li>비슷한 꼴: R ← R − 1 은 1 감소, TC ← 0 은 0 으로 되돌리기(리셋, 「처음 단계로 돌아가라」)입니다.</li>
+</ul>
+<p class="sub"><strong>3. M[ ] 는 기억장치(메모리)의 칸</strong></p>
+<ul>
+<li>M[X] 는 기억장치 X 번지에 들어 있는 <strong>내용</strong>입니다. X 가 집 주소라면 M[X] 는 그 집에 사는 사람입니다.</li>
+<li>AC ← M[X] 는 X 번지의 내용을 AC 로 읽어 오기(LOAD), M[X] ← AC 는 AC 의 값을 X 번지에 써 넣기(STORE)입니다. 화살표 방향만 보면 읽기인지 쓰기인지 바로 압니다.</li>
+<li>M[MAR] 는 MAR 에 적힌 번지의 내용, M[PC] 는 PC 가 가리키는 번지의 내용입니다.</li>
+<li>IR(adrs) 는 IR 에 든 명령어 가운데 <strong>주소 부분</strong>만 가리킵니다.</li>
+</ul>
+<p class="sub"><strong>4. 콜론(:) 앞은 「언제」, 뒤는 「무엇을」</strong></p>
+<ul>
+<li>T1 : R2 ← R1 은 「T1 일 때 R1 을 R2 로 옮겨라」입니다. 조건문 if (T1 = 1) then (R2 ← R1) 과 같은 말입니다.</li>
+<li>T0, T1, T2 … 는 박자 번호(타이밍 신호)입니다. 명령어 하나를 처리하는 동안 첫째 박, 둘째 박, 셋째 박 … 차례로 켜집니다.</li>
+<li>콜론 앞에 글자를 <strong>붙여 쓰면 AND(그리고)</strong>, <strong>+ 로 이으면 OR(또는)</strong> 입니다. D5T3 : … 은 「D5 명령어이면서 T3 박자일 때」, T1 + T2 : … 는 「T1 이거나 T2 일 때」입니다. ⚠ 콜론 앞의 + 는 덧셈이 아닙니다.</li>
+<li>콜론 뒤에 쉼표로 여러 개가 있으면 <strong>같은 박자에 동시에</strong> 합니다. T1 : MBR ← M[MAR], PC ← PC + 1 은 명령어를 읽어 오는 바로 그 박자에 PC 도 다음 칸으로 넘긴다는 뜻입니다.</li>
+</ul>
+<p class="sub"><strong>5. 위에 줄이 그어진 글자(R̄2)와 논리 기호</strong></p>
+<ul>
+<li>R2 위에 줄이 있으면(R̄2, 강의록에 따라 R2' 로도 씀) <strong>1의 보수</strong> = 모든 비트를 0 ↔ 1 로 뒤집은 값입니다.</li>
+<li>R̄2 + 1 은 <strong>2의 보수</strong>로, 값으로는 −R2(음수)입니다. 그래서 R1 + R̄2 + 1 = R1 − R2 입니다. 컴퓨터는 뺄셈 회로를 따로 만들지 않고 「2의 보수를 더하는 덧셈」으로 뺄셈을 합니다.</li>
+<li>∧ 는 AND(논리곱), ∨ 는 OR(논리합), ⊕ 는 XOR 입니다. R3 ← R4 ∧ R5 는 R4 와 R5 를 비트마다 AND 해서 R3 에 넣는다는 뜻입니다.</li>
+<li>sl·sr(또는 SHL·SHR)은 비트를 왼쪽·오른쪽으로 한 칸씩 미는 시프트입니다.</li>
+</ul>
+<p class="sub"><strong>6. 읽는 연습 — 기출에 나온 줄 그대로</strong></p>
+<p>T1 + T2 : R0 ← R̄2 + 1, R3 ← R4 ∧ R5</p>
+<ul>
+<li>언제: T1 이거나 T2 일 때(+ 는 OR).</li>
+<li>무엇을(동시에 두 가지): R0 에는 R2 의 2의 보수(R̄2 + 1)를, R3 에는 R4 와 R5 의 논리곱(AND)을 넣는다.</li>
+<li>그래서 「R0 에는 R2 의 1의 보수가 저장된다」는 틀린 설명입니다. +1 이 붙었으니 2의 보수입니다.</li>
+</ul>
+<p>LOAD A ; AC ← M[A] → ADD B ; AC ← AC + M[B] → STORE X ; M[X] ← AC</p>
+<ul>
+<li>A 번지 값을 AC 로 읽고, 거기에 B 번지 값을 더하고, 결과를 X 번지에 씁니다. 결국 X = A + B 를 계산하는 프로그램입니다. 기출은 이런 프로그램이 어떤 식을 계산하는지, 빈칸에 어떤 전송문이 들어가는지를 묻습니다.</li>
+</ul>
+
+</section>
+</section>
+<section class="part"><h1>강별 핵심 요약</h1>
+
+
+<section class="card" id="s3"><h2><span class="no">01강</span>컴퓨터 시스템 개요와 논리회로 기초<small>논리 게이트, 불대수, 카르노 도표</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>앞부분은 컴퓨터가 무엇으로 이루어졌는지 훑는 소개이고, 뒷부분은 컴퓨터의 가장 작은 부품인 논리 게이트와 그것을 식으로 다루는 불대수입니다. 뒷부분의 결론은 <strong>같은 진리표를 내는 식은 여러 개이니, 카르노 도표로 가장 짧은 식을 찾아 부품을 아낀다</strong>는 것입니다. 레고로 같은 모양을 만들 때 블록을 가장 적게 쓰는 조립법을 찾는 것과 같습니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>컴퓨터 시스템 = 하드웨어 5가지 + 소프트웨어 2가지</strong><br />
+  강의록은 컴퓨터를 EDPS(전자식 데이터 처리 시스템), 컴퓨터 시스템을 「데이터 처리라는 목적을 위해 상호작용하는 전체 구성요소의 집합」이라고 정의합니다. 하드웨어는 입력장치·중앙처리장치·기억장치·출력장치와, 이 넷을 하나로 잇는 통로인 시스템버스까지 5가지입니다. 소프트웨어는 컴퓨터를 움직이고 관리하는 시스템 소프트웨어(운영체제 등)와 사용자의 일을 해 주는 응용 소프트웨어 2가지입니다. 세대는 핵심 부품이 바뀐 순서이고, 뒤로 갈수록 칩 하나에 더 많은 회로를 넣었습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>세대</th>
+<th>하드웨어(핵심 부품)</th>
+<th>소프트웨어 특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1세대</td>
+<td>진공관</td>
+<td>어셈블리어, 일괄처리</td>
+</tr>
+<tr>
+<td>2세대</td>
+<td>트랜지스터</td>
+<td>고급언어, 실시간처리</td>
+</tr>
+<tr>
+<td>3세대</td>
+<td>집적회로(IC)</td>
+<td>시분할처리</td>
+</tr>
+<tr>
+<td>4세대</td>
+<td>LSI(대규모 집적회로)</td>
+<td>인공지능, 전문가시스템</td>
+</tr>
+<tr>
+<td>차세대</td>
+<td>VLSI(초대규모 집적회로)</td>
+<td>병렬처리, 자연언어처리</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>디지털 논리회로는 「기억이 있느냐」로 둘로 나뉜다</strong><br />
+  디지털 논리회로는 0과 1로 판단하는 2진 논리를 논리 게이트로 만든 회로입니다. 값을 기억하는 저장요소가 없으면 조합논리회로(가산기·디코더 등), 있으면 순서논리회로(레지스터·카운터 등)입니다. 계산기는 지금 누른 것만 보고 답하고(조합), 만보기는 지금까지 센 걸음 수를 기억합니다(순서). 자세한 것은 2강에서 다룹니다.</li>
+<li><strong>논리 게이트 — AND·OR·NOT 셋만 알면 나머지는 「뒤집기」</strong><br />
+  게이트는 0·1 을 받아 정해진 규칙대로 0·1 을 내보내는 가장 작은 부품입니다. AND(논리곱)는 입력이 모두 1일 때만 1, OR(논리합)는 하나라도 1이면 1, NOT(논리부정)은 0과 1을 뒤집습니다. 이 셋이 기본 게이트이고 NAND·NOR·XOR·XNOR 는 기타 게이트입니다. NAND 는 AND 결과를, NOR 는 OR 결과를 뒤집은 것이고, XOR(배타적 OR)는 두 입력이 서로 다를 때만 1, XNOR 는 같을 때만 1입니다. 아래 그림에서 게이트마다 붙은 작은 표가 진리표(노란 칸이 출력 1)이고, 기호 끝의 작은 동그라미가 「뒤집는다」는 표시입니다.</li>
+</ul>
+<p><a class="zoom" href="img/01_logic_gates.png" target="_blank"><img alt="논리 게이트 7종의 기호와 진리표" src="img/01_logic_gates.png" /></a></p>
+<ul>
+<li><strong>불대수 — 값이 0과 1뿐이라서 생기는 계산 규칙</strong><br />
+  불대수는 0 또는 1만 갖는 변수와 논리연산을 다루는 대수입니다. 식에서 + 는 OR, 곱(· 또는 붙여 쓰기)은 AND, X' 는 NOT X 입니다(강의록은 X 위에 줄을 긋습니다. 앞의 기호 읽는 법 참고). 공식이 보통 수학과 달라 보이는 것은 값이 0·1 둘뿐이기 때문이라, 외우지 않아도 X 에 0과 1을 넣어 보면 맞는지 바로 확인됩니다. 시험은 주로 공식의 이름을 묻습니다. 교환법칙·결합법칙은 보통 수학과 같습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>공식</th>
+<th>이름</th>
+<th>0·1 을 넣어 보면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X + 0 = X, X + 1 = 1, X · 0 = 0, X · 1 = X</td>
+<td>기본 공식</td>
+<td>OR 는 1이 하나라도 있으면 1, AND 는 0이 하나라도 있으면 0</td>
+</tr>
+<tr>
+<td>X + X = X, X · X = X</td>
+<td>기본 공식</td>
+<td>같은 말을 두 번 해도 같은 말</td>
+</tr>
+<tr>
+<td>X + X' = 1, X · X' = 0</td>
+<td>기본 공식</td>
+<td>X 와 X' 중 하나는 반드시 1이고, 둘이 동시에 1일 수는 없다</td>
+</tr>
+<tr>
+<td>X(Y + Z) = XY + XZ, X + YZ = (X + Y)(X + Z)</td>
+<td>분배법칙</td>
+<td>앞의 것은 보통 수학과 같다. 뒤의 것은 X = 1 이면 양쪽 다 1, X = 0 이면 양쪽 다 YZ</td>
+</tr>
+<tr>
+<td>(X + Y)' = X'Y', (XY)' = X' + Y'</td>
+<td>드모르간의 법칙</td>
+<td>「하나라도 1」의 반대는 「둘 다 0」, 「둘 다 1」의 반대는 「하나라도 0」</td>
+</tr>
+<tr>
+<td>X + XY = X, X(X + Y) = X</td>
+<td>흡수정리</td>
+<td>X = 1 이면 어차피 1, X = 0 이면 XY 도 0 → 결국 X 그대로</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>진리표는 하나, 식은 여러 개 — 그래서 줄이고, 줄이는 원리는 하나다</strong><br />
+  진리표는 모든 입력 조합(변수 n개면 2ⁿ줄)마다 출력을 적은 표입니다. 한 불함수의 진리표는 하나뿐이지만, 진리표는 결과만 적고 계산 과정은 적지 않으므로 같은 진리표를 내는 식과 회로는 여러 개일 수 있습니다. 하는 일이 같다면 게이트가 적은 회로가 비용이 덜 들어 효율적이므로 식을 간소화합니다(방법은 공식을 쓰는 대수적 방법, 카르노 도표, 테이블 셋). 줄이는 원리는 <strong>변수 하나만 다른 두 항을 합치면 그 변수가 사라진다</strong>는 것입니다. 강의록 예 F = XY' + XYZ + X'YZ 에서 XYZ 와 X'YZ 는 X 만 다르므로 YZ(X + X') = YZ · 1 = YZ 가 되어 F = XY' + YZ 로 줄어듭니다. 「Y = 1, Z = 1 이면 X 가 0이든 1이든 F = 1」이니 X 는 따질 필요가 없는 변수라는 뜻입니다.</li>
+<li><strong>최소항·최대항 — 진리표 한 줄을 식 하나로 옮긴 것</strong><br />
+  최소항은 모든 변수를 한 번씩 AND 로 묶은 항으로, 진리표의 딱 한 줄에서만 1이 됩니다. AND 는 모두 1이어야 1이니, 그 줄에서 0인 변수에는 ' 를 붙이고 1인 변수는 그대로 씁니다(X = 1, Y = 0, Z = 1 인 줄 → XY'Z, 이 줄을 2진수 101 = 5 로 읽어 m5 라고도 씀). 최대항은 반대로 OR 로 묶어 딱 한 줄에서만 0이 되는 항입니다(X = 0, Y = 0 에서만 0 → X + Y). 출력이 1인 줄의 최소항을 모두 OR 로 이으면 「이 줄이거나 저 줄이면 1」이 되어 진리표를 그대로 옮긴 식, 곧 정규형 불함수가 됩니다(최대항으로 쓸 때는 최대항들을 AND 로 잇습니다). 정규형을 간소화해 짧게 만든 것이 표준형으로, 최소항의 합은 곱의 합으로, 최대항의 곱은 합의 곱으로 줄어듭니다.</li>
+<li><strong>카르노 도표 — 「이웃 칸은 변수 하나만 다르다」가 되게 만든 표</strong><br />
+  칸 하나가 최소항 하나이므로 변수 n개면 2ⁿ칸입니다(3변수 → 2 × 2 × 2 = 8칸). 3변수 도표는 행이 X, 열이 YZ 인데 열 순서가 00, 01, 11, 10 입니다. 00 → 01 은 Z 만, 01 → 11 은 Y 만, 11 → 10 은 Z 만 바뀌도록 일부러 이렇게 놓아서, 옆 칸끼리(위아래 칸은 X 만 다름) 늘 변수 하나만 다릅니다. 그래서 1이 든 이웃 칸을 묶으면 곧 「하나만 다른 짝」이 되어 그 변수가 사라집니다. 1·2·4·8칸(2의 거듭제곱)의 직사각형으로 될 수 있는 한 크게 묶고(2칸이면 변수 1개, 4칸이면 2개가 사라짐), 이미 묶인 칸을 또 써도 됩니다(X + X = X). 묶음을 식으로 읽을 때는 그 안에서 0과 1이 둘 다 나오는 변수는 지우고, 값이 하나로 고정된 변수만 남깁니다.</li>
+<li><strong>강의록 예제로 한 번 줄여 보기 — 다섯 항이 F = Y + XZ 로</strong><br />
+  F = X'YZ' + X'YZ + XY'Z + XYZ' + XYZ 는 출력이 1인 다섯 줄(010, 011, 101, 110, 111)의 최소항을 이은 정규형입니다.<br />
+  ① 다섯 자리에 1을 적습니다: X = 0 행의 11·10 열, X = 1 행의 01·11·10 열.<br />
+  ② 빨강 4칸(11·10 열 전체): 네 칸에서 X 는 0·1, Z 는 1·0 이 다 나오니 지우고, Y 는 모두 1이니 남깁니다 → Y.<br />
+  ③ 남은 XY'Z 칸은 옆의 XYZ 칸(빨강과 겹쳐도 됨)과 2칸으로 묶습니다: Y 만 0·1 이 다 나오고 X = 1, Z = 1 은 고정 → XZ.<br />
+  ④ 두 묶음을 OR 로 이으면 F = Y + XZ 입니다. 강의록은 공식으로 여러 줄을 풀어 같은 답을 얻는 과정도 보여 주는데, 도표가 한눈에 보이고 실수가 적어 논리회로 설계에 필수라고 합니다. 아래 그림의 왼쪽 표는 칸마다 그 자리의 최소항을 적은 것(노란 칸이 F 에 들어 있는 다섯 개)이고, 오른쪽은 그 자리에 1을 적고 묶은 결과입니다.</li>
+</ul>
+<p><a class="zoom" href="img/01_kmap_simplify.png" target="_blank"><img alt="카르노 도표로 F = Y + XZ 간소화" src="img/01_kmap_simplify.png" /></a></p>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>컴퓨터 vs 컴퓨터 시스템</td>
+<td>컴퓨터: EDPS(전자식 데이터 처리 시스템)</td>
+<td>컴퓨터 시스템: 데이터 처리 목적을 위해 상호작용하는 전체 구성요소의 집합</td>
+</tr>
+<tr>
+<td>파이프라인 슈퍼컴퓨터 vs 대규모 병렬처리 컴퓨터</td>
+<td>파이프라이닝으로 명령어 수준 병렬성, 고속 벡터 계산</td>
+<td>병렬로 둔 다수의 처리장치로 태스크·데이터 병렬성</td>
+</tr>
+<tr>
+<td>기본 vs 기타 논리 게이트</td>
+<td>AND·OR·NOT</td>
+<td>NAND·NOR·XOR·XNOR</td>
+</tr>
+<tr>
+<td>최소항 vs 최대항</td>
+<td>AND 로 묶음, 한 줄에서만 1, 정규형에서 OR 로 이음</td>
+<td>OR 로 묶음, 한 줄에서만 0, 정규형에서 AND 로 이음</td>
+</tr>
+<tr>
+<td>정규형 vs 표준형</td>
+<td>진리표 그대로: 최소항의 합 / 최대항의 곱</td>
+<td>간소화한 결과: 곱의 합 / 합의 곱</td>
+</tr>
+<tr>
+<td>진리표 vs 불함수</td>
+<td>한 불함수의 진리표는 하나뿐</td>
+<td>같은 진리표를 내는 불함수·회로는 여러 개</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>컴퓨터 = EDPS, 하드웨어 5가지(시스템버스 포함)와 소프트웨어 2가지 — 응용 소프트웨어는 하드웨어가 아니다</li>
+<li>세대별 하드웨어: 진공관 → 트랜지스터(2세대) → 집적회로(3세대) → LSI(4세대) → VLSI(차세대)</li>
+<li>처리성능·규모 순서: 임베디드 &lt; 마이크로 &lt; 미니 &lt; 메인프레임 &lt; 슈퍼 컴퓨터</li>
+<li>조합논리회로(저장요소 없음: 가산기·디코더) vs 순서논리회로(저장요소 있음: 레지스터·카운터)</li>
+<li>기본 게이트는 AND·OR·NOT, XOR 는 두 입력이 다를 때만 1</li>
+<li>공식 이름 맞히기: X + XY = X 는 흡수정리, (X + Y)' = X'Y' 는 드모르간의 법칙</li>
+<li>3변수 카르노 도표의 칸 수 = 2³ = 8</li>
+<li>최소항은 AND·한 줄에서만 1·정규형에서 OR 로 결합, 최대항은 그 반대</li>
+<li>같은 진리표를 내는 식은 여러 개 → 간소화가 필요하다, 도표 방법은 대수적 방법보다 직관적이고 실수가 적다</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s4"><h2><span class="no">02강</span>디지털 논리회로<small>조합논리회로, 순서논리회로</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>1강의 게이트를 조립해 컴퓨터에 실제로 들어가는 부품을 만드는 강입니다. <strong>기억이 없는 조합논리회로로는 더하기·빼기·고르기·번호 바꾸기를 하고, 기억이 있는 순서논리회로로는 값을 저장하고 수를 셉니다.</strong> 조합논리회로는 지금 누른 버튼만 보고 답하는 계산기, 순서논리회로는 지금까지의 걸음 수를 기억하는 만보기입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>조합 vs 순서 — 기억(저장요소)이 있느냐 하나로 가른다</strong><br />
+  조합논리회로는 현재 입력의 조합만으로 출력이 정해집니다. 저장요소가 없으니 같은 입력을 넣으면 언제나 같은 출력이 나옵니다. 순서논리회로는 현재 입력과 이전 상태(저장요소에 기억된 값)로 출력이 정해집니다. 구조는 조합논리회로에 저장요소를 붙인 꼴로, 조합논리회로가 만든 「다음 상태」가 저장요소에 기억되고 그 「현재 상태」가 다시 조합논리회로로 되돌아 들어갑니다. 그래서 같은 입력이라도 기억된 상태에 따라 출력이 달라질 수 있습니다.</li>
+<li><strong>반가산기 — 합은 XOR, 자리올림은 AND</strong><br />
+  두 비트 X + Y 를 더해 합(S)과 자리올림(C)을 냅니다. 아래 표에서 S 열(0, 1, 1, 0)은 「서로 다를 때만 1」인 XOR 의 진리표와 똑같고, C 열(0, 0, 0, 1)은 「둘 다 1일 때만 1」인 AND 의 진리표와 똑같습니다. 그래서 반가산기는 XOR 게이트 하나(S = X ⊕ Y)와 AND 게이트 하나(C = XY)로 만듭니다. 뜻으로 보면, 1 + 1 = 2 는 2진수로 10 이라 이 자리에는 0 을 쓰고 윗자리로 1 을 올립니다. 올림은 둘 다 1일 때만 생기니 AND 입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>X</th>
+<th>Y</th>
+<th>C (자리올림)</th>
+<th>S (합)</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 + 0 = 0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0 + 1 = 1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1 + 0 = 1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1 + 1 = 2 = 2진수 10</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>전가산기 — 아랫자리에서 올라온 올림까지 세 비트를 더한다</strong><br />
+  여러 자리 수를 더할 때 둘째 자리부터는 X, Y 에 아랫자리에서 올라온 자리올림(Cin)까지 세 개를 더해야 합니다. 이것이 「반(Half)」과 「전(Full)」의 차이입니다. 결과는 세 비트 중 1의 개수로 정해져서, 1이 홀수 개면 S = 1, 두 개 이상이면 C = 1 입니다(1 + 1 + 1 = 3 = 2진수 11 → C = 1, S = 1). 강의록 그림처럼 반가산기 2개와 OR 게이트 1개로 만듭니다. X + Y 를 반가산기로 더하고, 그 합에 Cin 을 또 반가산기로 더한 뒤, 두 번 중 한 번이라도 올림이 생기면 C = 1(OR) 입니다.</li>
+<li><strong>가·감산기 — 뺄셈도 덧셈 회로로: B 를 뒤집고 1 을 더한다</strong><br />
+  감산기의 출력은 차(D)와 빌림수(B)입니다(반감산기는 두 비트, 전감산기는 세 비트). 0 − 1 은 윗자리에서 1을 빌려 오므로 B = 1, 빌려 온 1은 이 자리에서 2 라서 D = 2 − 1 = 1 입니다. 그런데 대부분의 컴퓨터는 산술연산을 가산기 중심으로 하므로, 뺄셈은 가산기에 NOT 게이트만 더한 가·감산기로 합니다. 열쇠는 B 입력마다 붙은 XOR 입니다. XOR 는 서로 다를 때 1이라, 한쪽에 0 을 넣으면 B 가 그대로(B ⊕ 0 = B), 1 을 넣으면 뒤집혀(B ⊕ 1 = B') 나오는 「켜고 끄는 NOT」이 됩니다.<br />
+  그림 읽는 법: 주황 선이 제어입력 S 입니다. S 는 네 XOR 에 모두 들어가고, 오른쪽 끝에서 내려가 전가산기 1 의 자리올림 입력 C0 으로도 들어갑니다. 그래서 S = 0 이면 A + B(덧셈), S = 1 이면 A + B' + 1 = A − B(뺄셈)입니다. B' + 1 은 2의 보수(= −B)이고(앞의 기호 읽는 법 5번), 4강의 R0 ← R1 + R2' + 1 이 바로 이 동작입니다. 전가산기 사이의 C1·C2·C3 는 자리올림이 윗자리로 넘어가는 선입니다.</li>
+</ul>
+<p><a class="zoom" href="img/02_adder_subtractor.png" target="_blank"><img alt="가·감산기 회로와 제어입력 S" src="img/02_adder_subtractor.png" /></a></p>
+<ul>
+<li><strong>MSI 장치 넷 — 입력 몇 개 → 출력 몇 개, 무엇을 하나</strong><br />
+  MSI(중간규모 집적회로)는 게이트 여러 개를 묶어 특정 기능 하나를 하도록 미리 만들어 둔 부품입니다. 처음부터 게이트를 하나씩 최적화해 설계하면 시간과 비용이 많이 드니, 이미 검증된 블록을 가져다 쓰면 설계가 빨라지고 유지보수도 쉽습니다. 대표가 아래 넷이고, 인코더 ↔ 디코더, MUX ↔ DEMUX 가 서로 거꾸로인 짝입니다. 이름의 「2×4」「4×1」은 입력 개수 × 출력 개수입니다. 아래 그림의 주황 선은 각 예에서 실제로 신호가 지나가는 길이고, 보라 화살표가 선택변수입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>장치</th>
+<th>입력 → 출력</th>
+<th>하는 일</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인코더(부호화기)</td>
+<td>2ⁿ개 → n개</td>
+<td>몇 번 입력선이 1인지를 2진 번호로 바꾼다</td>
+<td>입력선 4개 중 2번이 1 → 10</td>
+</tr>
+<tr>
+<td>디코더(복호화기)</td>
+<td>n개 → 최대 2ⁿ개</td>
+<td>2진 번호를 보고 그 번호의 출력선 하나만 1로 만든다</td>
+<td>2×4 디코더, AB = 10 → Y2 만 1</td>
+</tr>
+<tr>
+<td>멀티플렉서 MUX(데이터 선택기)</td>
+<td>2ⁿ개 → 1개 (선택변수 n개)</td>
+<td>선택변수가 가리키는 입력 하나를 출력으로 내보낸다</td>
+<td>4×1 MUX, S1S0 = 10 → D2 가 Y 로</td>
+</tr>
+<tr>
+<td>디멀티플렉서 DEMUX(데이터 분배기)</td>
+<td>1개 → 2ⁿ개 중 하나 (선택입력 n개)</td>
+<td>입력 하나를 선택신호가 가리키는 출력선으로 보낸다</td>
+<td>S1S0 = 10 → 입력 E 가 D2 로</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/02_msi_devices.png" target="_blank"><img alt="MSI 장치 4종의 동작 예" src="img/02_msi_devices.png" /></a></p>
+<ul>
+<li><strong>왜 2ⁿ 과 n 이 짝인가 — n 비트로 붙일 수 있는 번호가 2ⁿ 개</strong><br />
+  n 비트로 만들 수 있는 2진 번호는 2ⁿ 가지입니다(2비트면 00·01·10·11 의 4가지). 그래서 선 2ⁿ개에 번호를 붙이려면 n 비트가 필요하고, 이것이 인코더의 출력 n개, 디코더의 입력 n개, MUX 의 선택변수 n개입니다. 예: 입력이 8개인 MUX 는 8 = 2³ 이므로 선택변수 3개(000~111)가 필요합니다. 디코더의 출력 하나하나는 1강의 최소항입니다. 2×4 디코더의 Y2 = AB' 는 A = 1, B = 0 일 때만 1이므로 어떤 번호를 넣어도 출력선은 딱 하나만 켜지고, 선택신호로 출력선 하나를 정하는 DEMUX 도 그래서 디코더와 비슷하게 동작합니다. 4강에서는 이 둘로 내부버스를 만듭니다: MUX 는 내보낼 출발 레지스터를, 디코더는 결과를 받을 도착 레지스터를 고릅니다.</li>
+<li><strong>순서논리회로의 기억 소자는 플립플롭, 박자는 클럭</strong><br />
+  플립플롭은 1비트(0 또는 1)를 기억하는 소자로, 바꾸라는 지시가 올 때까지 지금 상태를 유지하고 클럭신호에 맞춰 출력 상태를 바꿉니다. 동기 순서논리회로는 시스템 전체에 주는 박자 신호(클럭펄스)가 오는 순간에만 저장요소의 내용을 바꿉니다. 모두 같은 박자에 맞춰 바뀌니 순서가 꼬이지 않고, 저장요소로 플립플롭을 쓰며 가장 많이 쓰이는 순서논리회로입니다. 비동기 순서논리회로는 공유하는 클럭이 없고, 신호가 전달되는 데 걸리는 시간을 기억처럼 쓰는 시간지연소자를 저장요소로 쓸 수 있습니다. 대신 여러 신호가 거의 동시에 바뀌면 예상치 못한 순서로 상태가 변할 수 있습니다.</li>
+<li><strong>플립플롭 넷은 「두 입력이 모두 1이면?」으로 구별한다</strong><br />
+  RS 플립플롭의 S(세트)는 「1로 만들어라」, R(리셋)은 「0으로 만들어라」입니다. 둘 다 1이면 반대 명령이 한꺼번에 온 것이라 다음 상태를 정할 수 없습니다(미정). JK 는 같은 경우를 「지금 값 뒤집기(보수)」로 쓰도록 고친 것이고, D 는 D 와 D' 를 RS 의 두 입력에 넣어 늘 반대 값이 들어가게 하므로 미정이 생기지 않고 D 값을 그대로 적습니다. 클럭 C = 0 이면 모두 그대로(무변화)입니다. 이름이 비슷한 SR 래치는 클럭 없이 구동입력이 1일 때 바뀌는 비동기 소자이고, RS·D·JK·T 플립플롭은 클럭으로 바뀌는 동기 소자입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>플립플롭</th>
+<th>클럭 C = 1 일 때 다음 상태</th>
+<th>주로 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RS</td>
+<td>S 만 1 → 1(세트), R 만 1 → 0(리셋), 둘 다 0 → 그대로, <strong>둘 다 1 → 미정</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>JK</td>
+<td>RS 와 같고 <strong>둘 다 1 → 보수(뒤집기)</strong></td>
+<td>카운터</td>
+</tr>
+<tr>
+<td>D</td>
+<td>D 값을 그대로 기억 (0 → 0, 1 → 1)</td>
+<td>데이터적재 레지스터</td>
+</tr>
+<tr>
+<td>T</td>
+<td>T = 0 → 그대로, T = 1 → 뒤집기</td>
+<td>카운터</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>플립플롭 → 레지스터 → 카운터 — 1비트 칸을 여러 개 이으면</strong><br />
+  플립플롭 하나는 1비트이므로 n비트 레지스터는 플립플롭 n개로 만듭니다(8비트 레지스터 = 플립플롭 8개). 레지스터에 데이터를 1비트씩 차례로 넣으면 직렬적재, 클럭펄스가 1일 때 여러 비트를 한꺼번에 넣으면 병렬적재이고, 병렬적재에서 클럭펄스가 0이면 내용이 그대로 유지됩니다. 카운터가 T·JK 플립플롭을 쓰는 까닭은 「세기」가 곧 비트를 뒤집는 일이기 때문입니다. 2진수로 0000 → 0001 → 0010 → 0011 … 로 셀 때 맨 아랫자리는 펄스마다 0 → 1 → 0 → 1 로 뒤집힙니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>부품</th>
+<th>무엇인가</th>
+<th>쓰는 플립플롭</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>플립플롭</td>
+<td>1비트를 기억하는 칸</td>
+<td>—</td>
+</tr>
+<tr>
+<td>레지스터</td>
+<td>플립플롭 n개 = n비트, 데이터를 잠시 저장하거나 전송</td>
+<td>데이터적재 레지스터는 D</td>
+</tr>
+<tr>
+<td>시프트 레지스터</td>
+<td>플립플롭을 한 줄로 잇고 모두 같은 클럭을 받아, 클럭마다 값이 한 칸씩 옆으로 이동</td>
+<td>D(강의록 그림)</td>
+</tr>
+<tr>
+<td>카운터</td>
+<td>외부 입출력 없이 클럭펄스마다 정해진 순서(0000 → 0001 → 0010 → …)로 값이 바뀌는 특수한 레지스터</td>
+<td>T, JK</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>조합 vs 순서 논리회로</td>
+<td>조합: 현재 입력만으로 출력, 저장요소 없음 (가산기·디코더·MUX)</td>
+<td>순서: 현재 입력 + 이전 상태, 저장요소 있음 (레지스터·카운터)</td>
+</tr>
+<tr>
+<td>반가산기 vs 전가산기</td>
+<td>두 비트 (X, Y)</td>
+<td>세 비트 (X, Y, 아랫자리 올림)</td>
+</tr>
+<tr>
+<td>가산기 vs 감산기의 출력</td>
+<td>S(합)·C(자리올림)</td>
+<td>D(차)·B(빌림수)</td>
+</tr>
+<tr>
+<td>인코더 vs 디코더</td>
+<td>2ⁿ → n: 켜진 선을 번호로 (부호화)</td>
+<td>n → 2ⁿ: 번호를 켜진 선으로 (복호화)</td>
+</tr>
+<tr>
+<td>MUX vs DEMUX</td>
+<td>2ⁿ → 1: 여럿 중 하나를 골라 내보냄 (데이터 선택기)</td>
+<td>1 → 2ⁿ 중 하나: 하나를 골라 보냄 (데이터 분배기)</td>
+</tr>
+<tr>
+<td>동기 vs 비동기 순서논리회로</td>
+<td>동기: 클럭펄스 + 플립플롭, 가장 많이 씀</td>
+<td>비동기: 클럭 없음, 시간지연소자 가능, 상태 순서가 꼬일 수 있음</td>
+</tr>
+<tr>
+<td>SR 래치 vs 플립플롭</td>
+<td>SR 래치: 클럭 없이 구동입력 1일 때 바뀜 (비동기)</td>
+<td>RS·D·JK·T 플립플롭: 클럭으로 바뀜 (동기)</td>
+</tr>
+<tr>
+<td>RS vs JK (두 입력 모두 1)</td>
+<td>RS: 미정상태</td>
+<td>JK: 보수(뒤집기)</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>조합논리회로의 출력을 정하는 것 = 현재 입력의 조합 (순서논리회로는 여기에 이전 상태까지)</li>
+<li>반가산기 = 두 비트, 전가산기 = 세 비트 / 1 + 1 → C = 1, S = 0 / 1 + 1 + 1 → C = 1, S = 1</li>
+<li>반감산기의 출력 D = 차, B = 빌림수 / 0 − 1 → B = 1, D = 1</li>
+<li>감산기 = 가산기 + NOT 게이트 / 가·감산기: S = 0 덧셈, S = 1 뺄셈(XOR 가 B 를 B' 로 바꾸고 C0 = 1)</li>
+<li>R0 ← R1 + R2' + 1 은 R1 − R2 를 R0 에 넣는다 — 가·감산기의 S = 1 동작이며 4강 문제로 나옴 (기출)</li>
+<li>2ⁿ개 입력 MUX 의 선택변수 = n개 (입력 8개 → 3개) / 인코더 2ⁿ → n, 디코더 n → 2ⁿ</li>
+<li>내부버스 = 멀티플렉서(출발 레지스터 선택) + 디코더(도착 레지스터 선택), 「멀티플렉서와 인코더」는 틀린 보기 — 4강 문제로 나옴 (기출)</li>
+<li>플립플롭 = 1비트 기억소자, n비트 레지스터 = 플립플롭 n개</li>
+<li>동기 순서논리회로 = 클럭펄스·플립플롭·가장 많이 쓰임 / 비동기 = 시간지연소자 / SR 래치 = 비동기 소자</li>
+<li>클럭 C = 1 에서 두 입력이 모두 1 → RS 는 미정, JK 는 보수</li>
+<li>데이터적재 레지스터 = D 플립플롭, 카운터 = T·JK 플립플롭 / 병렬적재는 클럭펄스 1 이면 적재, 0 이면 유지</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s5"><h2><span class="no">03강</span>컴퓨터 명령어<small>명령어 형식, 주소지정방식</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>명령어는 <strong>「무엇을 할지(연산코드) + 무엇을 가지고 할지(오퍼랜드)」를 적은 주문서</strong>입니다. 이 강이 묻는 것은 둘뿐입니다. ① 주문서에 재료(오퍼랜드)를 몇 개 적나(3·2·1·0-주소), ② 적힌 숫자를 어떻게 읽어 진짜 재료를 찾아가나(주소지정방식). 옛 시험에 가장 많이 나온 강이고, 특히 <strong>주소지정방식 계산과 1-주소 프로그램 읽기는 해마다</strong> 나왔습니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>명령어 = 연산코드(무엇을) + 오퍼랜드(무엇으로)</strong><br />
+  명령어는 비트 묶음이고, 역할별 칸(필드)으로 나뉩니다. 연산코드 필드는 처리할 연산의 종류(더하기·옮기기 …)를, 오퍼랜드 필드는 처리할 데이터 <strong>또는 그 데이터가 있는 곳의 주소</strong>를 담습니다. ADD B 에서 ADD 가 연산코드, B 가 오퍼랜드입니다. 주소지정방식을 쓰는 명령어에는 「오퍼랜드를 어떻게 읽을지」 알려 주는 주소지정방식 필드가 하나 더 있어서, 대표 필드는 연산코드·주소지정방식·오퍼랜드 셋입니다.</li>
+<li><strong>3·2·1·0-주소 = 명령어에 오퍼랜드를 몇 개 적나</strong><br />
+  덧셈 하나에는 재료 두 곳과 결과를 둘 곳, 모두 세 곳이 필요합니다. 그중 몇 곳을 명령어에 <strong>직접 적느냐</strong>가 3·2·1·0-주소이고, 적지 않은 곳은 미리 정해 둔 자리를 씁니다. <strong>적는 것이 적을수록 명령어 한 줄은 짧아지지만, 같은 계산에 드는 줄 수는 늘어납니다.</strong> 강의록 명령어는 <strong>맨 뒤에 적힌 것이 결과를 받는 자리</strong>라는 것도 알아 두면 읽기 쉽습니다(ADD A, B, R1 과 ADD B, R1 은 둘 다 결과가 R1 으로).</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>형식</th>
+<th>덧셈을 이렇게 쓴다</th>
+<th>적지 않고 정해 둔 자리</th>
+<th>X = (A+B)×C 줄 수</th>
+<th>쓰는 구조</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3-주소</td>
+<td>ADD A, B, R1 ; R1 ← M[A] + M[B]</td>
+<td>없음(재료 둘 + 결과 자리를 모두 적음)</td>
+<td>2</td>
+<td>다중 레지스터</td>
+</tr>
+<tr>
+<td>2-주소</td>
+<td>ADD B, R1 ; R1 ← R1 + M[B]</td>
+<td>결과 자리 = 둘째 재료 자리(R1 을 덮어씀)</td>
+<td>4</td>
+<td>다중 레지스터</td>
+</tr>
+<tr>
+<td>1-주소</td>
+<td>ADD B ; AC ← AC + M[B]</td>
+<td>나머지 재료와 결과 자리 = 누산기(AC)</td>
+<td>6</td>
+<td>누산기</td>
+</tr>
+<tr>
+<td>0-주소</td>
+<td>ADD ; TOS ← TOS + TOS-1</td>
+<td>재료 = 스택 맨 위 둘, 결과 = 맨 위</td>
+<td>6</td>
+<td>스택</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>누산기(AC)와 스택(TOS)이 주소를 줄여 주는 까닭: 「늘 같은 자리」로 약속해 두었다</strong><br />
+  1-주소 컴퓨터는 재료 하나와 결과를 <strong>언제나 누산기(AC, CPU 안의 계산용 레지스터)에 둔다</strong>고 정해 둡니다. 그래서 ADD B 만 써도 「AC 에 B 번지 값을 더해 다시 AC 에」로 뜻이 정해집니다. 계산기 화면(AC)에 숫자를 하나씩 더해 가는 것과 같습니다. 스택 컴퓨터는 값을 넣고 빼는 곳이 <strong>언제나 맨 위(TOS, Top Of Stack)</strong> 라서 ADD 하나로 「맨 위 두 값을 더해 맨 위에」가 정해집니다. 이렇게 오퍼랜드가 말없이 정해져 있는 것을 <strong>의미(implied) 주소지정방식</strong>이라고 합니다. 대신 재료를 그 자리로 가져오는 줄(LOAD·PUSH)과 결과를 내려놓는 줄(STORE·POP)이 따로 필요해 줄 수가 늘어납니다. 장단점도 이 맞바꿈 그대로입니다: 3-주소는 줄 수가 적지만 한 줄이 길고, 2·1-주소는 한 줄이 짧은 대신 경우에 따라 줄 수가 늘고, 0-주소는 연산코드만 있어 짧지만 스택과 기억장치 사이를 오가느라 비효율적입니다. 상업용 컴퓨터에서 가장 많이 쓰는 것은 2-주소입니다.</li>
+<li><strong>1-주소 프로그램 X = (A+B)×C 를 한 줄씩 읽기</strong><br />
+  A·B·C·X 는 기억장치 번지 이름이고 M[A] 는 그 번지에 든 값입니다(앞의 기호 읽는 법 참고). 각 줄이 끝난 뒤 AC 에 무엇이 들었는지 따라가면 식이 저절로 나옵니다. 기출은 이 여섯 줄을 주고 「무슨 식인가」와 「(a)~(f) 빈칸의 전송문」을 물었고, 둘째 줄이 SUB B(AC ← AC − M[B])로 바뀌면 답은 X = (A−B)×C 입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>명령어</th>
+<th>전송문</th>
+<th>한 줄씩 읽으면</th>
+<th>이 줄 뒤 AC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>LOAD A</td>
+<td>AC ← M[A]</td>
+<td>A 번지 값을 AC 로 읽어 온다</td>
+<td>A</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>ADD B</td>
+<td>AC ← AC + M[B]</td>
+<td>AC 에 B 번지 값을 더한다</td>
+<td>A+B</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>STORE X</td>
+<td>M[X] ← AC</td>
+<td>A+B 를 X 번지에 잠시 맡겨 둔다</td>
+<td>A+B</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>LOAD C</td>
+<td>AC ← M[C]</td>
+<td>C 를 AC 로 읽어 온다</td>
+<td>C</td>
+</tr>
+<tr>
+<td>(e)</td>
+<td>MUL X</td>
+<td>AC ← AC × M[X]</td>
+<td>맡겨 둔 A+B 를 곱한다</td>
+<td>C×(A+B)</td>
+</tr>
+<tr>
+<td>(f)</td>
+<td>STORE X</td>
+<td>M[X] ← AC</td>
+<td>결과를 X 번지에 쓴다</td>
+<td>끝: X = (A+B)×C</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>같은 식을 3·2·0-주소로 쓰면</strong><br />
+  3-주소는 2줄입니다: ADD A, B, R1 (R1 ← M[A] + M[B], A+B 를 R1 에) → MUL R1, C, X (M[X] ← R1 × M[C], 거기에 C 를 곱해 곧바로 X 에). 2-주소는 4줄입니다: LOAD A, R1 (R1 ← M[A]) → ADD B, R1 (R1 ← R1 + M[B]) → MUL C, R1 (R1 ← R1 × M[C]) → STORE R1, X (M[X] ← R1). 여기서는 R1 이 1-주소의 AC 노릇을 합니다. 0-주소는 스택에 쌓인 모양을 따라가며 읽습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>줄</th>
+<th>명령어 ; 전송문</th>
+<th>한 줄씩 읽으면</th>
+<th>스택(맨 위 → 아래)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>PUSH A ; TOS ← M[A]</td>
+<td>A 를 맨 위에 올린다</td>
+<td>A</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PUSH B ; TOS ← M[B]</td>
+<td>B 를 그 위에 올린다</td>
+<td>B, A</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ADD ; TOS ← TOS + TOS-1</td>
+<td>맨 위 두 값을 더해 맨 위에 둔다</td>
+<td>A+B</td>
+</tr>
+<tr>
+<td>4</td>
+<td>PUSH C ; TOS ← M[C]</td>
+<td>C 를 올린다</td>
+<td>C, A+B</td>
+</tr>
+<tr>
+<td>5</td>
+<td>MUL ; TOS ← TOS × TOS-1</td>
+<td>맨 위 두 값을 곱해 맨 위에 둔다</td>
+<td>(A+B)×C</td>
+</tr>
+<tr>
+<td>6</td>
+<td>POP X ; M[X] ← TOS</td>
+<td>맨 위 값을 X 번지로 내린다</td>
+<td>빔</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>주소지정방식 = 오퍼랜드 칸의 숫자를 「어떻게 읽을지」 정한 규칙</strong><br />
+  오퍼랜드 칸에 500 이 적혀 있어도, 500 을 <strong>값 그대로</strong> 쓸지, <strong>500번지</strong>에 가서 꺼낼지, 500번지에 적힌 번지로 <strong>한 번 더</strong> 갈지, 무엇을 <strong>더해서</strong> 번지를 만들지가 방식마다 다릅니다. 이렇게 해서 마지막에 찾아가는 데이터의 실제 번지를 <strong>유효주소</strong>라고 합니다. 계산 문제는 늘 「유효주소는?」 또는 「AC 에 들어가는 값은?」입니다. 강의록 예제는 LDA(값을 읽어 누산기 AC 에 넣는 명령어) 하나를 방식만 바꿔 가며 풀고, 조건은 PC = 250, R1 = 400, 기억장치는 아래와 같습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>번지</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>250</td>
+<td>LDA(연산코드) · 주소지정방식</td>
+</tr>
+<tr>
+<td>251</td>
+<td>500 ← 오퍼랜드 칸(ADRS, 즉치일 때는 NBR)</td>
+</tr>
+<tr>
+<td>252</td>
+<td>다음 명령어</td>
+</tr>
+<tr>
+<td>400</td>
+<td>700</td>
+</tr>
+<tr>
+<td>500</td>
+<td>800</td>
+</tr>
+<tr>
+<td>752</td>
+<td>600</td>
+</tr>
+<tr>
+<td>800</td>
+<td>300</td>
+</tr>
+<tr>
+<td>900</td>
+<td>200</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>일곱 방식을 위 숫자로 한 번씩 풀기</strong><br />
+  표의 「뜻」 칸 한 마디로 구분하면 됩니다. 전송문에서 M[ ] 가 몇 겹인지 세면 기억장치를 몇 번 찾아가는지 보입니다: 즉치·레지스터는 0번, 직접·레지스터 간접·상대·인덱스는 1번, 간접은 2번(주소의 주소)입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>방식</th>
+<th>표기 ; 전송문</th>
+<th>뜻(한 마디)</th>
+<th>유효주소</th>
+<th>AC 에 들어가는 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>즉치</td>
+<td>LDA #NBR ; AC ← NBR</td>
+<td>적힌 수가 <strong>곧 값</strong></td>
+<td>251 (값 500 이 들어 있는 명령어 칸 자신)</td>
+<td>500</td>
+</tr>
+<tr>
+<td>직접</td>
+<td>LDA ADRS ; AC ← M[ADRS]</td>
+<td>적힌 수가 <strong>데이터의 번지</strong></td>
+<td>500</td>
+<td>M[500] = 800</td>
+</tr>
+<tr>
+<td>간접</td>
+<td>LDA [ADRS] ; AC ← M[M[ADRS]]</td>
+<td>적힌 수가 <strong>번지의 번지</strong></td>
+<td>M[500] = 800</td>
+<td>M[800] = 300</td>
+</tr>
+<tr>
+<td>레지스터</td>
+<td>LDA R1 ; AC ← R1</td>
+<td>값이 <strong>레지스터 안에</strong></td>
+<td>없음(기억장치에 안 감)</td>
+<td>400</td>
+</tr>
+<tr>
+<td>레지스터 간접</td>
+<td>LDA (R1) ; AC ← M[R1]</td>
+<td>레지스터 안에 <strong>번지</strong></td>
+<td>R1 = 400</td>
+<td>M[400] = 700</td>
+</tr>
+<tr>
+<td>상대</td>
+<td>LDA $ADRS ; AC ← M[ADRS + PC]</td>
+<td>적힌 수 <strong>+ PC</strong></td>
+<td>500 + 252 = 752</td>
+<td>M[752] = 600</td>
+</tr>
+<tr>
+<td>인덱스</td>
+<td>LDA ADRS(R1) ; AC ← M[ADRS + R1]</td>
+<td>적힌 수 <strong>+ 인덱스 레지스터</strong></td>
+<td>500 + 400 = 900</td>
+<td>M[900] = 200</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/03_addr_imm_direct_indirect.png" target="_blank"><img alt="즉치·직접·간접 주소지정 비교" src="img/03_addr_imm_direct_indirect.png" /></a></p>
+<p><a class="zoom" href="img/03_addr_reg_relative_index.png" target="_blank"><img alt="레지스터·상대·인덱스 방식 예" src="img/03_addr_reg_relative_index.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법, 그리고 상대 주소에서 PC 를 252 로 놓는 까닭</strong><br />
+  위 그림에서 주황 화살표 하나가 「그 번지로 찾아가기」 한 번입니다. 즉치는 화살표가 기억장치를 거치지 않고 바로 AC 로 가고, 간접은 500번지 → 800번지로 두 번 꺾여 들어갑니다. 아래 그림의 상대·인덱스는 먼저 덧셈으로 번지를 만든 뒤 한 번 찾아갑니다. 기억장치 표에는 PC = 250 이라고 적혀 있지만, 이 명령어는 250·251 두 칸을 차지하므로 명령어를 읽어 오는 동안 PC 가 한 칸씩 넘어가(PC ← PC + 1, 8강 인출 사이클) 실행할 때는 <strong>다음 명령어 자리 252</strong> 를 가리킵니다. 그래서 상대 = 500 + 252 = 752 입니다. 기출도 숫자만 바꿔(PC = 200·256·300 …) 해마다 냈고, 늘 <strong>상대는 주소 칸 + (PC + 2)</strong>, <strong>즉치의 유효주소는 값이 들어 있는 PC + 1 번지</strong>로 계산합니다.</li>
+<li><strong>명령어의 종류는 「옮기기·바꾸기·순서 정하기」 셋</strong><br />
+  데이터 전송 명령어는 값을 다른 곳으로 <strong>옮기기만</strong> 합니다(LD·ST·MOVE·XCH·PUSH·POP, 입출력 IN·OUT 도 여기에 듭니다). 데이터 처리 명령어는 값을 <strong>바꿉니다</strong>: 산술(INC·DEC·ADD·SUB·MUL·DIV·NEG 등), 논리와 비트 처리(CLR·SET·COM·AND·OR·XOR 등), 시프트. 프로그램 제어 명령어는 <strong>다음에 실행할 순서</strong>를 바꿉니다(BR·JMP·SKP·CALL·RET, 그리고 두 값을 빼 보아 상태 레지스터를 바꾸는 CMP 와 AND 만 해 보는 TEST). 시프트는 빈 자리를 무엇으로 채우느냐로 셋입니다: 논리 시프트(SHR·SHL)는 0 으로, 산술 시프트는 부호비트를 지켜서(SHRA 는 왼쪽 빈 자리를 부호비트로), 회전(ROR·ROL)은 밀려난 비트를 반대쪽으로 다시 넣습니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>즉치 vs 직접</td>
+<td>즉치: 적힌 수 = 값 (AC ← NBR)</td>
+<td>직접: 적힌 수 = 번지 (AC ← M[ADRS])</td>
+</tr>
+<tr>
+<td>직접 vs 간접</td>
+<td>직접: 번지를 한 번 따라감, 유효주소 = 적힌 수</td>
+<td>간접: 두 번 따라감, 유효주소 = M[적힌 수]</td>
+</tr>
+<tr>
+<td>레지스터 vs 레지스터 간접</td>
+<td>레지스터: 값이 레지스터에, 유효주소 없음</td>
+<td>레지스터 간접: 번지가 레지스터에, 유효주소 = R1</td>
+</tr>
+<tr>
+<td>상대 vs 인덱스</td>
+<td>상대: 적힌 수 + PC, 분기(프로그램 흐름 제어)에 씀</td>
+<td>인덱스: 적힌 수 + 인덱스 레지스터, 배열 탐색·반복 연산에 씀(시작 번지는 고정, 레지스터 값만 바꿔 가며)</td>
+</tr>
+<tr>
+<td>의미 주소지정 vs 0-주소</td>
+<td>의미(implied): 주소지정 「방식」의 이름</td>
+<td>0-주소: 명령어 「형식」의 이름 (둘 다 예는 스택의 ADD)</td>
+</tr>
+<tr>
+<td>ADD R1, R2 vs ADD R1, R2, R3</td>
+<td>2개: R2 ← R1 + R2 (뒤의 R2 를 덮어씀)</td>
+<td>3개: R3 ← R1 + R2</td>
+</tr>
+<tr>
+<td>데이터 전송 vs 데이터 처리</td>
+<td>전송: 옮기기만 (입출력 명령어 포함)</td>
+<td>처리: 값을 바꿈 (산술 / 논리와 비트 처리 / 시프트)</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li><strong>주소지정방식 계산</strong> — PC·주소 칸·R1·기억장치 표를 주고 두 방식의 유효주소나 AC 값을 짝지어 고르게 함. 상대는 주소 칸 + (PC + 2), 즉치의 유효주소는 PC + 1, 레지스터만 유효주소가 없음 (기출, 해마다 3문항)</li>
+<li><strong>1-주소 6줄 프로그램</strong> — 무슨 식인가(ADD 면 (A+B)×C, SUB 면 (A−B)×C), 빈칸 전송문: (a) LOAD A 는 AC ← M[A], (e) MUL X 는 AC ← AC × M[X], (f) STORE X 는 M[X] ← AC (기출, 해마다)</li>
+<li><strong>형식 ↔ 구조 짝</strong> — 1-주소(ADD X, LOAD·STORE) = 누산기 구조, 0-주소 = 스택 구조(TOS ← M[X] 는 PUSH X), 2·3-주소 = 다중 레지스터 구조(AND R1, R2, R3 은 3-주소) (기출)</li>
+<li>2-주소 4줄 프로그램도 X = (A+B)×C (기출)</li>
+<li>연산코드 필드 = CPU 가 수행할 연산을 지정하는 필드. 명령어의 대표 필드는 연산코드·주소지정방식·오퍼랜드(주소) — 「인터럽트 요청 제어 필드」는 없음 (기출)</li>
+<li>형식별 장단점: 3-주소는 줄 수 감소·길이 증가, 2·1-주소는 길이 감소·경우에 따라 줄 수 증가, 0-주소는 스택과 기억장치 사이 이동으로 비효율. 2-주소는 상업용 컴퓨터에서 가장 많이 씀</li>
+<li>즉치는 레지스터·변수 초기화에 유용 (LDI 100, R1 ; R1 ← 100)</li>
+<li>명령어의 수행 기능 넷: 함수연산(산술·논리), 정보전달(레지스터·주기억장치 사이), 순서제어(조건·무조건 분기), 입출력</li>
+<li>명령어 집합은 ISA 마다 고유하고, 같은 계열 컴퓨터는 같은 명령어 집합을 씀 → 명령어 집합으로 컴퓨터 구조를 살펴볼 수 있음</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s6"><h2><span class="no">04강</span>처리장치<small>마이크로연산, 내부버스</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>CPU 안에서 실제로 계산하는 처리장치는 <strong>레지스터(재료와 결과를 담는 접시)와 ALU(계산만 하는 요리사)</strong> 로 되어 있습니다. 이 둘이 한 박자에 하는 가장 작은 일 하나가 <strong>마이크로연산</strong>이고, 어떤 마이크로연산이든 <strong>「레지스터에서 꺼내 → ALU·시프터를 거쳐 → 레지스터에 넣는다」</strong> 는 한 길로 움직입니다. R0 ← R1 + R2 같은 전송문은 이 길을 한 줄로 적은 것입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>CPU = 처리장치(실행) + 제어장치(순서), 처리장치 = ALU + 여러 레지스터</strong><br />
+  처리장치는 데이터를 처리하는 연산을 <strong>실행</strong>하고, 제어장치는 연산의 <strong>실행 순서를 결정</strong>합니다. 제어장치는 처리장치에 「이걸 해라」는 <strong>제어신호</strong>를 보내고, 처리장치는 결과가 어땠는지 <strong>상태신호</strong>를 돌려줍니다. 처리장치 안의 ALU(산술논리연산장치)는 <strong>계산만</strong> 하고, 계산할 데이터는 레지스터가 공급하며 결과도 레지스터에 저장됩니다.</li>
+<li><strong>마이크로연산 4종류는 「값에 무슨 일을 하나」로 구분한다</strong><br />
+  마이크로연산은 레지스터에 든 데이터에 하는 가장 기본적인 회로 단위 동작입니다. 3강의 ADD 같은 명령어 하나는 이런 동작 여러 개가 이어져 실행됩니다(8강). R1 ← R1 + 1 처럼 생긴 줄은 「지금 값에 1 을 더해 다시 넣기」입니다(앞의 기호 읽는 법 참고).</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>하는 일</th>
+<th>예(전송문)</th>
+<th>한 마디로</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>레지스터 전송</td>
+<td>값을 그대로 다른 레지스터로 보냄</td>
+<td>R2 ← R1</td>
+<td>옮기기</td>
+</tr>
+<tr>
+<td>산술</td>
+<td>값을 수로 보고 셈 (덧셈·뺄셈·1증가·1감소·보수)</td>
+<td>R0 ← R1 + R2, R1 ← R1 + 1</td>
+<td>셈하기</td>
+</tr>
+<tr>
+<td>논리</td>
+<td>비트 하나하나를 따로 조작 (AND·OR·XOR·NOT)</td>
+<td>R0 ← R1 ∧ R2</td>
+<td>비트 고치기</td>
+</tr>
+<tr>
+<td>시프트</td>
+<td>비트들을 한 칸씩 옆으로 밂</td>
+<td>R1 ← sl R2</td>
+<td>자리 옮기기</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>레지스터 전송은 「T1 이 1 인 박자에」 복사하는 것</strong><br />
+  R2 ← R1 을 회로로 보면, R1 의 출력선이 R2 의 입력에 이어져 있고 R2 에는 「받아라(적재)」 신호 T1 이 들어갑니다. T1 = 1 인 동안 클럭(박자 신호)이 올라가는 순간 R1 의 값이 R2 에 들어갑니다. 그래서 이 전송을 T1 : R2 ← R1 (= if (T1 = 1) then (R2 ← R1)) 로 씁니다. 값을 보내는 R1 이 출발 레지스터, 받는 R2 가 도착 레지스터이고, 보낸 R1 의 값은 그대로 남습니다(옮겨 적기). 전송문 기호를 더 보면, 쉼표는 동시에 하는 마이크로연산을 구분하고(R1 ← R2, R2 ← R1 은 두 값을 한 박자에 맞바꿈), 대괄호 M[AR] 은 기억장치의 번지, 괄호 R2(7:0) 은 레지스터의 일부(7~0번 비트)입니다.</li>
+<li><strong>뺄셈은 「2의 보수를 더하기」 — 덧셈 회로 하나로 끝내려고</strong><br />
+  R̄2(비트를 모두 뒤집은 1의 보수)에 1 을 더한 2의 보수는 −R2 처럼 행동합니다. 4비트로 R2 = 0011(3) 이면 R̄2 = 1100 이라 R2 + R̄2 = 1111 이고, 여기에 1 을 더하면 1 0000 인데 4칸에 남는 것은 0000 입니다. 즉 <strong>R2 + (R̄2 + 1) = 0</strong>, 더해서 0 이 되니 R̄2 + 1 은 −R2 입니다. 그래서 7 − 3 은 0111 + 1101 = 1 0100 → 넘친 맨 앞 1 을 버리면 0100 = 4 가 됩니다. 컴퓨터는 이렇게 뺄셈 회로를 따로 두지 않고 덧셈 회로에 「뒤집기 + 1」만 붙여 뺄셈을 합니다(5강 ALU 가 실제로 이렇게 합니다). 산술 마이크로연산 표를 한 줄씩 읽으면 이렇습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>전송문</th>
+<th>한 줄씩 읽으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R0 ← R1 + R2</td>
+<td>R1 과 R2 를 더해 R0 에 넣는다</td>
+</tr>
+<tr>
+<td>R2 ← R̄2</td>
+<td>R2 의 비트를 모두 뒤집어(1의 보수) R2 에 넣는다</td>
+</tr>
+<tr>
+<td>R2 ← R̄2 + 1</td>
+<td>뒤집고 1 을 더한 값(2의 보수 = −R2)을 R2 에 넣는다</td>
+</tr>
+<tr>
+<td>R0 ← R1 + R̄2 + 1</td>
+<td>R1 에 −R2 를 더한 것 = <strong>R1 − R2</strong> 를 R0 에 넣는다</td>
+</tr>
+<tr>
+<td>R1 ← R1 + 1</td>
+<td>1 증가(상승 카운트)</td>
+</tr>
+<tr>
+<td>R1 ← R1 − 1</td>
+<td>1 감소(하강 카운트)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>논리연산의 쓰임: AND = 지우기, OR = 켜기, XOR = 뒤집기</strong><br />
+  논리 마이크로연산은 값을 수로 보지 않고 같은 자리 비트끼리 따로 계산합니다. 그래서 한쪽을 「어느 자리를 건드릴지 표시한 비트열(마스크)」로 쓰면 원하는 자리만 고칠 수 있습니다. 강의록 표의 괄호 속 이름(비트 클리어·비트 세트·비트별 보수)이 바로 이 쓰임입니다. 아래는 1011 0110 을 마스크 0000 1111 로 고치는 예입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>전송문</th>
+<th>강의록 이름</th>
+<th>결과</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R0 ← R1 ∧ R2 (AND)</td>
+<td>비트 클리어</td>
+<td>0000 0110</td>
+<td>마스크가 0 인 자리를 <strong>0 으로 지움</strong>, 1 인 자리는 그대로</td>
+</tr>
+<tr>
+<td>R0 ← R1 ∨ R2 (OR)</td>
+<td>비트 세트</td>
+<td>1011 1111</td>
+<td>마스크가 1 인 자리를 <strong>1 로 켬</strong>, 0 인 자리는 그대로</td>
+</tr>
+<tr>
+<td>R0 ← R1 ⊕ R2 (XOR)</td>
+<td>비트별 보수</td>
+<td>1011 1001</td>
+<td>마스크가 1 인 자리만 <strong>뒤집음</strong></td>
+</tr>
+<tr>
+<td>R0 ← R̄1 (NOT)</td>
+<td>1의 보수</td>
+<td>0100 1001</td>
+<td>마스크 없이 <strong>모든 자리를 뒤집음</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>시프트: 한 칸 밀면 빈 자리엔 0 이 들어오고, 밀려난 비트는 버려진다</strong><br />
+  R1 ← sl R2 는 R2 를 왼쪽으로 한 칸 민 값을 R1 에 넣습니다. 강의록 예로 R2 = 1001 1110 이면 R1 = 0011 1100 입니다. 맨 왼쪽 1 은 밖으로 밀려나 <strong>버려지고</strong>, 비어 버린 맨 오른쪽 자리에는 <strong>0</strong> 이 들어옵니다. R1 ← sr R2 는 반대 방향이라 1110 0101 → 0111 0010 (맨 오른쪽 1 은 버리고 맨 왼쪽에 0) 입니다. 결과는 R1 에 들어가므로 <strong>출발지 R2 의 값은 변하지 않습니다.</strong> 밀려난 비트가 반대쪽으로 다시 들어오는 것은 회전(3강의 ROR·ROL)이지 sl·sr 이 아닙니다.</li>
+<li><strong>처리장치 안의 길: R0 ← R1 + R2 는 선택신호 A·B → F → H → D 순서로 움직인다</strong><br />
+  처리장치는 여러 레지스터(레지스터 세트), 내부버스, ALU 로 되어 있고, 마이크로연산은 「출발 레지스터 내용을 ALU 입력으로 → ALU 에서 연산 → 결과를 도착 레지스터로」 순서로 수행됩니다. 단계마다 무엇을 고를지는 <strong>선택신호</strong>가 정합니다. 아래 그림에서 주황 칸(R1·R2)이 출발, 초록 칸(R0)이 도착입니다. 시프터에서 나온 결과선은 모든 레지스터 입력으로 돌아가지만 왼쪽 디코더가 D 로 고른 R0 만 받습니다. 결과는 언제나 시프터를 지나 돌아오므로, 밀 필요가 없을 때도 H 로 「시프트 없음」을 골라 줍니다. 이 A·B·F·H·D 가 5강 제어단어의 다섯 칸 이름 그대로입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>선택신호</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>A</td>
+<td>R1 을 A 버스에 싣는다</td>
+</tr>
+<tr>
+<td>②</td>
+<td>B</td>
+<td>R2 를 B 버스에 싣는다</td>
+</tr>
+<tr>
+<td>③</td>
+<td>F</td>
+<td>ALU 가 A + B 를 계산한다</td>
+</tr>
+<tr>
+<td>④</td>
+<td>H</td>
+<td>결과가 시프터를 지난다(시프트 연산)</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>D</td>
+<td>결과를 R0 에 넣는다</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/04_datapath_r0_r1_r2.png" target="_blank"><img alt="R0 ← R1 + R2 의 실행 순서" src="img/04_datapath_r0_r1_r2.png" /></a></p>
+<ul>
+<li><strong>내부버스: 멀티플렉서(MUX) = 보낼 쪽 고르기, 디코더 = 받을 쪽 고르기</strong><br />
+  내부버스는 레지스터들 사이의 데이터 전송을 위한 <strong>공통선로</strong>입니다. 레지스터마다 길을 따로 놓지 않고 한 길을 같이 쓰므로, 한 번에 <strong>한 레지스터만</strong> 길에 값을 올리고 <strong>원하는 레지스터만</strong> 받아야 합니다. 그래서 여러 입력 가운데 하나를 골라 내보내는 <strong>멀티플렉서가 출발 레지스터</strong>를, 번호 하나에 해당하는 출력선 하나만 켜는 <strong>디코더가 도착 레지스터</strong>를 고릅니다. 강의록 예 R1 ← R0 (R0·R1 이 4비트): 버스가 4가닥이므로 <strong>가닥마다</strong> 「R0 의 그 비트냐, R1 의 그 비트냐」를 고를 2×1 MUX 가 하나씩, 모두 <strong>4개</strong> 필요하고, 받을 후보는 R0·R1 둘이라 <strong>1×2 디코더 1개</strong>면 됩니다. 아래 그림에서 R0 의 각 비트(주황 선)는 같은 번호 MUX 의 0번 입력, R1 의 각 비트(회색 선)는 1번 입력으로 들어갑니다. 아래쪽 선택신호 0 이 네 MUX 를 한꺼번에 0번 쪽으로 돌려 R0 값이 공통버스에 실리고, 위쪽 디코더는 선택신호 1 을 받아 R1 에만 적재 신호를 보냅니다.</li>
+</ul>
+<p><a class="zoom" href="img/04_bus_mux_decoder.png" target="_blank"><img alt="MUX와 디코더로 만든 내부버스" src="img/04_bus_mux_decoder.png" /></a></p>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>처리장치 vs 제어장치</td>
+<td>처리장치: 연산을 실행, 상태신호를 보냄</td>
+<td>제어장치: 실행 순서를 결정, 제어신호를 보냄</td>
+</tr>
+<tr>
+<td>출발 vs 도착 레지스터</td>
+<td>출발: 화살표 오른쪽, 값을 보냄(값은 그대로)</td>
+<td>도착: 화살표 왼쪽, 값을 받음</td>
+</tr>
+<tr>
+<td>1의 보수 vs 2의 보수</td>
+<td>R̄2: 비트만 뒤집기</td>
+<td>R̄2 + 1: 뒤집고 1 더하기 = −R2</td>
+</tr>
+<tr>
+<td>산술 vs 논리 마이크로연산</td>
+<td>산술: 수로 보고 셈 (덧셈·뺄셈·1증가·1감소·보수)</td>
+<td>논리: 비트마다 따로 (AND·OR·XOR·NOT)</td>
+</tr>
+<tr>
+<td>멀티플렉서 vs 디코더</td>
+<td>MUX: 보낼 쪽(출발) 고르기, 비트 단위로 버스에 싣기</td>
+<td>디코더: 받을 쪽(도착) 고르기</td>
+</tr>
+<tr>
+<td>sl·sr vs 회전</td>
+<td>sl·sr: 빈 자리엔 0, 밀려난 비트는 버림</td>
+<td>회전: 밀려난 비트가 반대쪽으로 다시 들어옴</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li><strong>조건이 붙은 보수 마이크로연산 읽기</strong> — T1 + T2 : R0 ← R̄2 + 1, R3 ← R4 ∧ R5 에서 R0 에는 <strong>2의 보수</strong>(「1의 보수」는 틀림). R0 ← R1 + R̄2 + 1 은 R1 − R2. Y T1 : R0 ← R0 + R1, Y' T1 : R0 ← R0 + R̄1 + 1 처럼 나오면 Y' 는 「Y 가 0 일 때」이므로 Y = 0·T1 = 1 이면 R0 ← R0 − R1 (기출, 해마다)</li>
+<li><strong>내부버스</strong> = CPU 안에서 레지스터들 사이에 정보를 전달하는 공통 통로이고 <strong>멀티플렉서와 디코더</strong>로 구성 — 「멀티플렉서와 인코더」「레지스터와 ALU 로 구성」은 틀림. 처리장치 블록도에서 D 로 도착 레지스터를 고르는 부품 = 디코더 (기출)</li>
+<li>제어장치 → 처리장치는 <strong>제어신호</strong>, 처리장치 → 제어장치는 <strong>상태신호</strong> (기출)</li>
+<li>시프트의 종류는 논리·산술·회전(순환) — 「가산 시프트·감산 시프트」 같은 것은 없음 (기출)</li>
+<li>sl·sr: 들어오는 비트는 0, 밀려난 비트는 버림, 출발 레지스터 R2 의 값은 그대로</li>
+<li>산술 마이크로연산은 덧셈·뺄셈·1증가·1감소·보수, 논리 마이크로연산은 AND·OR·XOR·NOT</li>
+<li>T1 : R2 ← R1 = T1 이 1 일 때 출발 R1 의 내용을 도착 R2 로 전송</li>
+<li>R0 ← R1 + R2 의 순서: A·B(버스에 싣기) → F(ALU 연산) → H(시프터) → D(R0 에 적재)</li>
+<li>R1 ← R0 (4비트 레지스터 2개): 2×1 MUX 4개 + 1×2 디코더 1개, MUX 선택신호 0·디코더 선택신호 1</li>
+<li>전송문 기호: 대괄호 = 메모리 어드레스, 쉼표 = 동시에 실행, 괄호 = 레지스터의 일부</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s7"><h2><span class="no">05강</span>ALU와 제어단어<small>산술논리연산장치, 상태레지스터, 시프터, 제어단어</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>4강 처리장치 그림 속 부품을 하나씩 열어 보는 강입니다. <strong>ALU 는 덧셈 회로 하나에 넣는 값만 바꿔 여러 연산을 하고, 상태레지스터는 결과에 무슨 일이 있었는지 깃발을 꽂고, 시프터는 결과를 밀어 줍니다.</strong> 그리고 이 부품들에게 한 박자 동안 할 일을 한꺼번에 알려 주는 16비트 <strong>작업 지시서가 제어단어</strong>입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>ALU 는 덧셈 회로 하나로 여러 산술연산을 한다 — 더할 값 Y 와 Cin 만 바꾼다</strong><br />
+  산술연산회로는 1비트 덧셈 회로(전가산기)를 비트 수만큼 이어 붙인 <strong>병렬가산기</strong>입니다. 이 회로가 하는 계산은 언제나 <strong>F = A + Y + Cin</strong> 하나뿐입니다. 대신 선택신호 S1·S0 로 더할 값 Y 를 「모두 0 / B / B̄ / 모두 1」 가운데 고르고, 맨 아래 자리로 들어가는 자리올림 Cin 을 0 이나 1 로 주면 같은 회로가 다른 연산이 됩니다. 「모두 1」이 −1 인 까닭은 4강의 2의 보수와 같습니다: 1111 + 1 = 1 0000 → 4칸에 남는 것은 0000 이니, 더해서 0 이 되는 1111 은 −1 입니다. 그래서 A + 1111 = A − 1 입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>S1 S0</th>
+<th>더할 값 Y</th>
+<th>Cin = 0</th>
+<th>Cin = 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>모두 0</td>
+<td>A + 0 = A (전송)</td>
+<td>A + 0 + 1 = A + 1 (증가)</td>
+</tr>
+<tr>
+<td>01</td>
+<td>B</td>
+<td>A + B (덧셈)</td>
+<td>A + B + 1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>B̄ (B 의 1의 보수)</td>
+<td>A + B̄</td>
+<td>A + B̄ + 1 = <strong>A − B (뺄셈)</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td>모두 1 (= −1)</td>
+<td>A − 1 (감소)</td>
+<td>A − 1 + 1 = A (전송)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>S2 로 산술이냐 논리냐를 고른다 — ALU 연산표 12줄 = 「S2 S1 S0 Cin」</strong><br />
+  ALU 안에는 산술회로와 논리회로(AND·OR·XOR·NOT)가 나란히 있고, 같은 입력이 두 회로에 함께 들어갑니다. 둘 중 어느 결과를 내보낼지는 2-to-1 MUX 가 <strong>S2(방식선택)</strong> 로 고릅니다: S2 = 0 이면 산술, 1 이면 논리. 논리회로는 각 비트를 독립된 2진 변수로 보고 자리마다 따로 계산해 자리올림이 없으므로 Cin 은 상관없습니다(표의 x). 그래서 ALU 연산표는 산술 8줄(위 표: S1 S0 4가지 × Cin 2가지) + 논리 4줄(S1 S0 = 00 AND, 01 OR, 10 XOR, 11 NOT A) = <strong>12가지</strong>이고, 하나를 고르는 데 S2 S1 S0 Cin 네 비트를 씁니다. 예: 0101 → S2 = 0(산술), S1 S0 = 10(Y = B̄), Cin = 1 → A + B̄ + 1 = 뺄셈. 강의록 연산표에서 F = A + B̄ 줄의 기능 칸에 「A의 1의 보수 더하기」라고 적혀 있지만, 식대로 <strong>B</strong> 의 1의 보수를 더하는 것입니다.</li>
+<li><strong>상태레지스터 C·S·Z·V = 방금 계산 결과에 「무슨 일이 있었다」고 꽂아 두는 깃발</strong><br />
+  ALU 에서 산술연산을 한 뒤 결과에 나타난 상태를 저장하는 레지스터입니다(flag = 깃발). 각 비트는 그 일이 일어났으면 1 이 됩니다. 4비트 예로 보면, 0111 + 0001 = 1000 (7 + 1 = 8 은 4비트 부호 있는 수의 범위 −8 ~ 7 을 넘음) 은 C = 0, S = 1, Z = 0, <strong>V = 1</strong> 이고, 1111 + 0001 = 1 0000 (−1 + 1 = 0) 은 <strong>C = 1</strong>, S = 0, <strong>Z = 1</strong>, V = 0 입니다. 제어장치는 이 깃발을 보고 분기할지 정합니다(4강의 상태신호, 7강의 「C = 1 이면 분기」). 강의록의 상태 비트는 이 넷뿐이고 P(패리티)는 없습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>깃발</th>
+<th>이름</th>
+<th>1 이 되는 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>carry (자리올림)</td>
+<td>덧셈·뺄셈 결과 최상위 자리에서 밖으로 자리올림(뺄셈이면 자리내림)이 생김</td>
+</tr>
+<tr>
+<td>S</td>
+<td>sign (부호)</td>
+<td>결과의 맨 왼쪽 비트(부호비트)가 1, 곧 음수</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>zero (영)</td>
+<td>결과가 모두 0</td>
+</tr>
+<tr>
+<td>V</td>
+<td>overflow (넘침)</td>
+<td>부호 있는 수 계산 결과가 비트 수로 나타낼 범위를 넘음(양수 + 양수가 음수로 나오는 따위)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>시프터: ALU 결과를 받아 밀거나 그대로 보낸다</strong><br />
+  시프터는 입력의 모든 비트를 이웃 자리로 옮기는 장치로, ALU 출력 F 를 받아 S 로 내보냅니다. 강의록 시프터 표(H1 H0 두 비트)는 00 S ← F (시프트 없이 전송), 01 S ← shr F (오른쪽으로 밀어 전송), 10 S ← shl F (왼쪽으로 밀어 전송), 11 S ← 0 (모든 출력비트에 0) 입니다. ALU 결과는 늘 시프터를 지나므로 「시프트 없음」도 하나의 선택이고, 「출력을 모두 0」은 레지스터를 0 으로 지울 때 씁니다(아래 R5 ← 0). 제어단어 예시의 시프터는 여기에 회전 ROR·ROL 을 더한 6가지라서 H 칸이 3비트가 됩니다.</li>
+<li><strong>제어단어 = 마이크로연산 하나를 시키는 16비트 작업 지시서</strong><br />
+  처리장치의 버스(MUX)·ALU·시프터·도착 레지스터에게 각각 「무엇을 고를지」 알려 주는 값이 <strong>제어변수(선택신호)</strong> 이고, 이것들을 한 줄로 이어 붙인 묶음이 <strong>제어단어</strong>입니다. 4강 R0 ← R1 + R2 의 선택신호 A·B·F·H·D 가 그대로 제어단어의 칸입니다. 선택신호는 「무엇을 할지 고르는」 값이지 처리장치를 움직이는 클럭(박자) 신호가 아닙니다. 제어단어를 제어장치 안의 <strong>제어기억장치</strong>에 차례로 저장해 두고 하나씩 읽어 선택신호로 보내면, 처리장치에서 마이크로연산이 순서대로 연속 수행됩니다(6강의 출발점). 강의록 예시 처리장치는 레지스터 R1~R7, 12가지 연산 ALU, 6가지 연산 시프터이고, 제어단어 칸은 이렇습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>A</th>
+<th>B</th>
+<th>D</th>
+<th>F</th>
+<th>H</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>고르는 것</td>
+<td>A 버스로 보낼 출발 레지스터</td>
+<td>B 버스로 보낼 출발 레지스터</td>
+<td>결과를 받을 도착 레지스터</td>
+<td>ALU 연산</td>
+<td>시프터 연산</td>
+</tr>
+<tr>
+<td>후보</td>
+<td>외부입력 + R1~R7 = 8</td>
+<td>외부입력 + R1~R7 = 8</td>
+<td>없음 + R1~R7 = 8</td>
+<td>12가지</td>
+<td>6가지</td>
+</tr>
+<tr>
+<td>비트</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td><strong>4</strong></td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/05_datapath_control_fields.png" target="_blank"><img alt="처리장치 구성과 제어단어 필드" src="img/05_datapath_control_fields.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법 — 기출 블록도는 이 그림에 ㉮~㉱ 를 붙여 낸다</strong><br />
+  빨간 글자가 그 부품을 맡은 제어단어 칸입니다. 레지스터 세트(R1~R7)와 입력데이터가 MUX A·MUX B 로 들어가 A·B 칸이 재료를 하나씩 고르고, ALU 는 F 칸이 고른 연산을 하며 옆의 S Z V C 상자(상태레지스터)에 깃발을 남깁니다. ALU 아래 시프터는 H 칸대로 결과를 밀고, 그 출력은 출력데이터로 나가면서 레지스터 세트로 돌아가는데, 왼쪽 디코더가 D 칸대로 받을 레지스터를 고릅니다. 기출은 D 로 제어되는 부품(디코더), ALU 옆 상자(상태레지스터), 가운데(ALU), H 로 제어되는 ALU 아래(시프터)의 이름과 역할을 물었습니다.</li>
+<li><strong>비트 수 = 후보를 모두 번호 매길 수 있는 자릿수 — F 만 4비트인 이유</strong><br />
+  n 비트로는 2ⁿ 가지를 구별합니다(3비트 8가지, 4비트 16가지). A·B·D·H 는 후보가 8가지 이하라 3비트면 되지만, ALU 연산은 12가지라 3비트(8가지)로는 모자라 <strong>4비트</strong>가 필요합니다. 실제로 F 칸 네 비트는 위 ALU 연산표의 S2 S1 S0 + Cin 입니다. 합계 3 + 3 + 3 + 4 + 3 = <strong>16비트</strong>. 레지스터 칸의 코드는 레지스터 번호의 2진수(R4 = 100)이고, 000 은 A·B 에서는 외부입력, D 에서는 「없음」(어느 레지스터에도 넣지 않음)입니다. 기출은 숫자만 바꿔 냅니다: 레지스터 15개, ALU 21가지, 시프터 7가지라면 A·B·D 는 15 + 1 = 16가지라 4비트씩, F 는 21가지라 5비트(16 &lt; 21 ≤ 32), H 는 7가지라 3비트, 합계 4 × 3 + 5 + 3 = <strong>20비트</strong>. 거꾸로 D 가 3비트면 000 이 「없음」이니 레지스터는 최대 7개입니다.</li>
+<li><strong>R1 ← R2 − R3 제어단어를 직접 만들어 보기</strong><br />
+  전송문을 「받는 곳 ← 재료1 (연산) 재료2」로 나눠 칸에 하나씩 넣고, 강의록 제어단어 표에서 코드를 찾습니다. 이어 붙이면 <strong>010 011 001 0101 000</strong> 이고, 이 16비트를 처리장치에 주면 R1 ← R2 − R3 이 한 번 수행됩니다. 아래 그림은 이 결과를 비트 번호 1~16 위에 펼친 것으로, 윗줄이 칸 이름과 비트 수, 아랫줄이 칸마다 들어간 코드와 그 뜻입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>칸</th>
+<th>전송문에서 찾을 것</th>
+<th>고른 것</th>
+<th>2진 코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>첫째 재료</td>
+<td>R2</td>
+<td>010</td>
+</tr>
+<tr>
+<td>B</td>
+<td>둘째 재료</td>
+<td>R3</td>
+<td>011</td>
+</tr>
+<tr>
+<td>D</td>
+<td>화살표 왼쪽(받는 곳)</td>
+<td>R1</td>
+<td>001</td>
+</tr>
+<tr>
+<td>F</td>
+<td>가운데 연산</td>
+<td>F = A − B (표의 010 줄, Cin = 1 칸)</td>
+<td>0101</td>
+</tr>
+<tr>
+<td>H</td>
+<td>밀기가 있나</td>
+<td>시프트 없음</td>
+<td>000</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/05_control_word_16bit.png" target="_blank"><img alt="16비트 제어단어와 작성 예" src="img/05_control_word_16bit.png" /></a></p>
+<ul>
+<li><strong>다른 예도 같은 방법으로 읽힌다</strong><br />
+  강의록의 제어단어 예시를 칸마다 끊어 읽으면 이렇습니다. 쓰지 않는 칸은 000(또는 0000)으로 채웁니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>마이크로연산</th>
+<th>A B D F H</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R4 ← shr(R5 + R6)</td>
+<td>101 110 100 0010 001</td>
+<td>R5 + R6(F 0010 = 001 줄 Cin 0)을 오른쪽으로 밀어(H 001 = SHR) R4 에</td>
+</tr>
+<tr>
+<td>R7 ← R7 + 1</td>
+<td>111 000 111 0001 000</td>
+<td>B 는 안 씀, F 0001 = 000 줄 Cin 1 = A + 1</td>
+</tr>
+<tr>
+<td>R1 ← R2</td>
+<td>010 000 001 0000 000</td>
+<td>F 0000 = A 를 그대로(전송)</td>
+</tr>
+<tr>
+<td>Output ← R3</td>
+<td>011 000 000 0000 000</td>
+<td>D 000 = 레지스터에 넣지 않고 밖으로 내보냄</td>
+</tr>
+<tr>
+<td>R4 ← rol R4</td>
+<td>100 000 100 0000 110</td>
+<td>F 는 그대로 통과, H 110 = 왼쪽 회전(ROL)</td>
+</tr>
+<tr>
+<td>R5 ← 0</td>
+<td>000 000 101 0000 011</td>
+<td>H 011 = 출력을 모두 0 으로(bus = 0)</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>제어변수(선택신호) vs 제어단어</td>
+<td>제어변수: 부품 하나에게 무엇을 할지 고르는 값</td>
+<td>제어단어: 그 값들을 이어 붙인 묶음(16비트)</td>
+</tr>
+<tr>
+<td>A·B 칸 vs D 칸</td>
+<td>A·B: 출발(재료) 레지스터, 000 = 외부입력</td>
+<td>D: 도착(받는) 레지스터, 000 = 없음</td>
+</tr>
+<tr>
+<td>F 칸 vs H 칸</td>
+<td>F: ALU 연산 12가지 → 4비트</td>
+<td>H: 시프터 연산 6가지 → 3비트</td>
+</tr>
+<tr>
+<td>S1 S0 vs S2</td>
+<td>S1 S0(연산선택): 더할 값 Y, 또는 논리연산 종류</td>
+<td>S2(방식선택): 산술이냐 논리냐</td>
+</tr>
+<tr>
+<td>산술연산회로 vs 논리연산회로</td>
+<td>산술: 전가산기를 이은 병렬가산기, 자리올림이 옆 자리로 넘어감</td>
+<td>논리: 각 비트를 독립된 2진 변수로, 자리올림 없음</td>
+</tr>
+<tr>
+<td>C vs V</td>
+<td>C: 최상위 자리 밖으로 자리올림·자리내림</td>
+<td>V: 부호 있는 수의 범위를 넘음</td>
+</tr>
+<tr>
+<td>시프터 표 vs 제어단어 H 칸</td>
+<td>시프터 표: H1 H0 두 비트, 4가지(없음·shr·shl·0)</td>
+<td>H 칸: 회전 ROR·ROL 을 더한 6가지, 3비트</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li><strong>처리장치 블록도 읽기</strong> — D 로 제어되는 것 = 디코더(도착 레지스터 선택), ALU 옆 = 상태레지스터(상태비트 보관), 가운데 = ALU(산술논리연산), H 로 제어되는 ALU 아래 = 시프터(ALU 결과를 비트 단위로 이동), A·B = MUX 선택(출발 레지스터 내용을 ALU 로) (기출, 해마다)</li>
+<li><strong>제어단어 비트 수</strong> — A·B·D 는 (레지스터 수 + 1) 가지, F 는 ALU 연산 수, H 는 시프터 연산 수를 담을 비트를 구해 더함. 강의록 3·3·3·4·3 = 16, 레지스터 15개·ALU 21·시프터 7 → 20, D 가 3비트면 레지스터는 최대 7개 (기출, 해마다)</li>
+<li><strong>칸의 역할</strong> — A·B 는 출발 레지스터, D 는 도착 레지스터, F 는 ALU 연산, H 는 시프터 연산 하나를 선택 (「H 는 상태레지스터 값 선택」은 틀림) (기출)</li>
+<li><strong>상태 깃발</strong> — 가감산 결과 최상위 비트의 자리올림·자리내림 = C(carry), 결과 자릿수가 모자라 생기는 에러 = V(overflow) (기출)</li>
+<li>선택신호(제어변수) = 처리장치에서 수행할 마이크로연산을 고르는 변수 — 「처리장치를 구동하는 클럭 신호」는 틀림 (기출)</li>
+<li>산술연산회로 = 전가산기를 연속 연결한 병렬가산기, 논리연산회로 = 각 비트를 독립된 2진 변수로 간주</li>
+<li>상태레지스터 비트는 C·S·Z·V 넷 (P 는 없음)</li>
+<li>제어단어 2진 코드 쓰기: R1 ← R2 − R3 = 010 011 001 0101 000, R6 ← R4 ∨ R5 라면 A = 100, B = 101, D = 110</li>
+<li>시프터 = 입력 데이터의 모든 비트를 이웃한 비트로 옮기는 장치, S ← shr F 는 우측 시프트하여 전송</li>
+<li>제어단어 = 제어변수의 묶음, 제어장치 안의 제어기억장치에 저장되어 차례로 읽힘</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s8"><h2><span class="no">06강</span>제어장치(1)<small>제어장치가 하는 일, 마이크로프로그램에 의한 제어</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>처리장치(4~5강)는 제어단어를 받아야 움직이는데, <strong>어느 박자에 어떤 제어단어를 보낼지 정하는 것이 제어장치</strong>입니다. 이 강은 그 순서를 <strong>「순서표를 ROM 에 적어 두고 한 줄씩 읽는」</strong> 방식(마이크로프로그램 제어)으로 만드는 법을 봅니다. 주방장이 레시피 카드를 한 장씩 넘기며 요리사에게 지시하는 모습입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>제어장치는 연산코드를 해독해 제어신호를 낸다</strong><br />
+  제어장치는 기억장치에서 명령어를 차례로 읽어 와 연산코드(무슨 일을 할지 적힌 부분)를 해독(뜻을 풀어냄)하고, 그 결과에 맞춰 각 장치를 움직이는 제어신호를 냅니다. 읽어 온 명령어는 둘로 갈라져 연산코드는 명령어 해독기로(무엇을 할지), 오퍼랜드는 주소처리기로(재료가 있는 번지 계산) 갑니다. 명령어 하나는 한 박자(클럭)짜리 마이크로연산 여러 개로 이루어지므로, 제어장치는 박자마다 알맞은 제어신호를 보내 그 마이크로연산들을 차례로 일으킵니다. 제어장치 → 처리장치로는 제어신호가, 처리장치 → 제어장치로는 상태신호(결과가 0 인지, 자리올림이 났는지 등)가 갑니다.</li>
+<li><strong>만드는 법 두 가지 — 순서표를 ROM 에 적어 두느냐, 회로로 박아 두느냐</strong><br />
+  마이크로프로그램 제어는 「어느 박자에 어떤 제어신호를 낼지」를 마이크로명령어로 적어 제어기억장치(ROM)에 넣어 두고, 한 줄씩 읽어 제어신호를 만듭니다. 하드와이어드(hardwired, 「배선으로 고정된」) 제어는 같은 일을 논리게이트·플립플롭·디코더 회로가 직접 합니다. 그래서 장단점이 정반대입니다. 순서표는 내용만 고쳐 적으면 되니 <strong>수정에 융통성이 크지만</strong>, 줄마다 ROM 에서 꺼내 오는 시간이 따로 들어 <strong>느립니다</strong>. 회로는 <strong>빠르지만</strong> 명령어 집합을 바꾸거나 기능을 더하려면 회로를 고쳐야 합니다.</li>
+<li><strong>마이크로명령어 = 「지금 할 일」 + 「다음에 읽을 줄」</strong><br />
+  5강의 제어단어(16비트, A·B·D·F·H)는 처리장치에 한 박자 동안 할 일을 알려 주는 비트열입니다. 제어단어를 박자 순서대로 ROM 에 줄줄이 적어 두면 읽기만 해도 마이크로연산이 차례로 일어납니다. 다만 한 줄을 실행한 뒤 다음에 어느 줄을 읽을지도 정해야 하므로, 한 줄 안에 다음 주소 정보를 함께 적습니다. 이 한 줄이 마이크로명령어입니다.</li>
+<li><strong>제어장치의 네 부품은 8강의 PC·기억장치·IR 과 같은 짝이다</strong><br />
+  명령어를 읽을 때 PC 가 번지를 가리키고 → 기억장치에서 꺼내 → IR 에 담듯, 마이크로명령어도 같은 구조로 읽습니다. 제어장치 안에 한 단계 아래의 작은 컴퓨터가 하나 더 들어 있다고 보면 됩니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>제어장치 부품</th>
+<th>8강에서 같은 역할</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>제어주소 레지스터(CAR)</td>
+<td>PC</td>
+<td>다음에 읽을 마이크로명령어의 번지</td>
+</tr>
+<tr>
+<td>제어기억장치(ROM)</td>
+<td>기억장치</td>
+<td>마이크로명령어를 늘 저장해 둠(읽기 전용)</td>
+</tr>
+<tr>
+<td>제어데이터 레지스터(CDR)</td>
+<td>IR</td>
+<td>방금 읽은 마이크로명령어를 다음 줄을 읽을 때까지 들고 있음(보통 생략)</td>
+</tr>
+<tr>
+<td>다음주소 생성기(순서기)</td>
+<td>PC 를 +1 하거나 분기 번지로 바꾸는 일</td>
+<td>다음 번지를 만들어 다음 클럭에 CAR 로 넘김</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/06_microprogram_cu.png" target="_blank"><img alt="마이크로프로그램 제어장치 구성도" src="img/06_microprogram_cu.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법 — 한 클럭에 한 바퀴</strong><br />
+  왼쪽부터 순서기가 번지를 만들고 → CAR 에 담기고 → ROM 에서 그 번지의 줄을 읽고 → CDR 을 거쳐 제어단어가 나갑니다. 아래 빨간 선은 방금 읽은 줄에 적힌 「다음 주소 정보」가 순서기로 되돌아가는 길입니다. 이 바퀴가 클럭마다 한 번씩 돌면서 마이크로명령어가 한 줄씩 실행됩니다.</li>
+<li><strong>26비트 한 줄 = 할 일 16비트 + 다음 주소 10비트</strong><br />
+  강의록 예의 제어기억장치는 64×26 ROM, 곧 26비트짜리 줄이 64개입니다(처리장치는 R1~R7, ALU, 시프터, 상태레지스터 C·Z·S·V).</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>비트</th>
+<th>크기</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1~16</td>
+<td>16비트</td>
+<td>제어단어 — 처리장치로 보냄</td>
+</tr>
+<tr>
+<td>17</td>
+<td>1비트</td>
+<td>MUX1 선택 — 0 이면 내부주소(이 줄의 21~26비트), 1 이면 외부주소</td>
+</tr>
+<tr>
+<td>18~20</td>
+<td>3비트</td>
+<td>MUX2 선택 — 8개 입력(0, 1, C, C̄, Z, Z̄, S, V) 가운데 하나</td>
+</tr>
+<tr>
+<td>21~26</td>
+<td>6비트</td>
+<td>점프할 번지 — 6비트라 64줄 어디든 가리킴</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/06_cu_mux.png" target="_blank"><img alt="MUX1과 MUX2로 다음 주소를 정하는 연결" src="img/06_cu_mux.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법 — MUX1 은 「번지를 어디서 가져올까」, MUX2 는 「다음 줄이냐 점프냐」</strong><br />
+  MUX(멀티플렉서)는 여러 입력 가운데 하나를 골라 내보내는 스위치입니다. 주황 선은 이 줄의 21~26비트(점프할 번지)가 MUX1 의 0번 입력으로, 파란 선은 17비트가 MUX1 의 선택으로 가는 길이고, MUX1 은 고른 번지를 CAR 로 보냅니다. 초록 선은 18~20비트가 MUX2 의 선택으로, 빨간 선은 처리장치의 상태비트가 MUX2 입력으로 들어오는 길입니다. MUX2 가 고른 값이 1 이면 CAR 에 MUX1 의 번지를 적재(점프)하고, 0 이면 CAR 를 1 증가(다음 줄)시킵니다. 보라 선은 1~16비트 제어단어가 처리장치로 가는 길입니다.<br />
+  기출 그림은 이와 같은 모양에 이름을 가려 놓고 묻습니다: ㉮ 제어주소 레지스터(CAR), ㉯ 제어기억장치(ROM), ㉰ 처리장치, ㉱ 처리장치로 가는 16비트 = 제어단어, ㉲ 처리장치에서 MUX2 로 가는 것 = 상태비트.</li>
+<li><strong>제어기억장치 크기 = 줄 수 × 한 줄의 비트 수</strong><br />
+  CAR 의 번지가 k비트면 가리킬 수 있는 줄이 2ᵏ 개이고, 한 줄의 폭은 16(제어단어) + 1(MUX1) + 3(MUX2) + k(점프할 번지)입니다. 점프할 번지도 모든 줄을 가리킬 수 있어야 하므로 번지 비트가 늘면 줄 폭도 같이 늘어납니다. 강의록 숫자로 풀면 k = 6 → 2⁶ = 64줄, 16 + 1 + 3 + 6 = 26비트 → 64×26 입니다. 기출처럼 「MUX1 에서 CAR 로 가는 번지가 7비트로 바뀌면」 2⁷ = 128줄, 16 + 1 + 3 + 7 = 27비트 → 128×27, 8비트면 256×28 입니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>마이크로프로그램 제어 vs 하드와이어드 제어</td>
+<td>순서표를 ROM 에 적어 두고 읽음 → 고치기 쉽고 느림, CISC 에 씀</td>
+<td>회로가 직접 만듦 → 빠르고 고치기 어려움, RISC 에 씀</td>
+</tr>
+<tr>
+<td>PC vs CAR</td>
+<td>다음 <strong>명령어</strong>의 번지(기억장치)</td>
+<td>다음 <strong>마이크로명령어</strong>의 번지(제어기억장치)</td>
+</tr>
+<tr>
+<td>CAR vs CDR</td>
+<td>몇 번째 줄인가(번지)</td>
+<td>그 줄에 적힌 것(마이크로명령어)</td>
+</tr>
+<tr>
+<td>MUX1 vs MUX2</td>
+<td>번지를 어디서: 0 내부, 1 외부 (선택 1비트, 17번)</td>
+<td>점프냐 다음 줄이냐: 상태비트로 정함 (선택 3비트, 18~20번)</td>
+</tr>
+<tr>
+<td>제어신호 vs 상태신호</td>
+<td>제어장치 → 처리장치</td>
+<td>처리장치 → 제어장치</td>
+</tr>
+<tr>
+<td>명령어 해독기 vs 주소처리기</td>
+<td>연산코드를 받아 해독</td>
+<td>오퍼랜드를 받아 번지 계산</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li><strong>「마이크로프로그램 제어는 하드웨어 방식보다 처리속도가 향상된다」는 틀림</strong> — 느린 대신 명령어 집합을 바꾸기 쉽고, 비교적 복잡한 명령어 집합 컴퓨터(CISC)에 알맞음 (기출, 3회)</li>
+<li><strong>제어기억장치 크기</strong> — 번지 6비트 → 64×26, 7비트 → 128×27, 8비트 → 256×28 (기출, 해마다)</li>
+<li><strong>그림 빈칸</strong> — ㉮ = 제어주소 레지스터, ㉰ = 처리장치(받는 16비트는 제어단어), ㉱ = 제어단어, ㉲ = 상태비트 (기출, 해마다)</li>
+<li>MUX1 은 내부·외부 주소 가운데 하나를 고르고, 선택신호는 1비트(0 내부, 1 외부), 출력은 CAR 로 감 — 「MUX1 의 출력은 디코더와 연결된다」는 틀림 (기출)</li>
+<li>두 장치 사이의 신호: 제어장치 → 처리장치 = 제어신호, 처리장치 → 제어장치 = 상태신호 (기출)</li>
+<li>제어장치가 해독하는 것은 연산코드, 오퍼랜드는 주소처리기로</li>
+<li>순서기가 다음 번지를 정하는 넷: CAR 1 증가, 제어기억장치의 번지(현재 줄에 적힌 번지)를 CAR 에 적재, 외부 번지를 CAR 에 적재, 시작할 때 초기번지 적재 — 「PC 값을 CAR 에 적재」는 없음</li>
+<li>제어기억장치는 ROM, CDR 은 보통 생략</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s9"><h2><span class="no">07강</span>제어장치(2)<small>마이크로명령어 형식, 마이크로프로그램 작성, 하드웨어 제어</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>6강의 ROM 한 줄(마이크로명령어)을 칸별로 읽고, 그 줄들을 엮어 명령어 하나를 처리하는 <strong>작은 프로그램(마이크로프로그램 루틴)</strong> 을 짜 보는 강입니다. 핵심은 <strong>「한 줄 = 지금 할 일(A·B·D·F·H) + 다음에 갈 곳(MUX1·MUX2·ADRS)」</strong> 이고, 다음에 갈 곳을 상태비트에 따라 바꾸면 프로그래밍의 if 문이 됩니다. 레시피 카드마다 「할 일」과 「다음에 볼 카드 번호」가 적혀 있고, 「간이 싱거우면 12번 카드로」 같은 갈림길도 적을 수 있는 셈입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>한 줄은 8칸 — 앞 다섯 칸은 「할 일」, 뒤 세 칸은 「다음 갈 곳」</strong><br />
+  A·B 는 재료를 꺼낼 출발 레지스터, D 는 결과를 넣을 도착 레지스터, F 는 ALU 연산, H 는 시프트 연산을 고릅니다(5강 제어단어 그대로, 16비트). 뒤의 MUX1(1비트)은 점프할 번지를 이 줄 안(INT = 0)에서 가져올지 바깥(EXT = 1)에서 가져올지, MUX2(3비트)는 다음 줄로 갈지 점프할지, ADRS(6비트)는 점프할 번지입니다.</li>
+</ul>
+<p><a class="zoom" href="img/07_micro_fields.png" target="_blank"><img alt="26비트 마이크로명령어의 8개 필드" src="img/07_micro_fields.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법 — 전송문 한 줄을 칸에 나눠 담기</strong><br />
+  아래 예 「R3 ← R3 − 1, CAR ← 43」 에서 앞부분 R3 ← R3 − 1 은 A = R3(꺼낼 곳), D = R3(넣을 곳), F = DEC(1 감소), H = NSH(시프트 없음)가 됩니다. 재료가 하나뿐이라 B 는 비어(-) 있습니다. 뒷부분 CAR ← 43 은 「무조건 43번지로」이므로 MUX2 = LAD(무조건 점프), MUX1 = INT(번지는 이 줄 안에), ADRS = 43(2진수 101011)입니다. 쉼표로 이어진 두 동작은 한 박자에 같이 일어납니다.</li>
+<li><strong>MUX2 의 8가지 = 「점프할까?」를 무엇으로 정할까</strong><br />
+  MUX2 가 고른 입력이 1 이면 점프(CAR 에 번지 적재), 0 이면 다음 줄(CAR + 1)입니다(6강 그림). 그래서 MUX2 코드의 번호가 곧 고르는 입력의 번호입니다. 0 을 고르면 늘 다음 줄, 1 을 고르면 늘 점프, C 를 고르면 캐리가 1 일 때만 점프하는 식입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>기호</th>
+<th>고르는 입력</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>000</td>
+<td>NEXT</td>
+<td>0</td>
+<td>늘 다음 줄 — CAR ← CAR + 1</td>
+</tr>
+<tr>
+<td>001</td>
+<td>LAD</td>
+<td>1</td>
+<td>늘 점프 — 무조건 분기</td>
+</tr>
+<tr>
+<td>010 / 011</td>
+<td>LC / LNC</td>
+<td>C / C̄</td>
+<td>캐리가 있으면(C = 1) / 없으면(C = 0) 점프</td>
+</tr>
+<tr>
+<td>100 / 101</td>
+<td>LZ / LNZ</td>
+<td>Z / Z̄</td>
+<td>결과가 0 이면(Z = 1) / 0 이 아니면(Z = 0) 점프</td>
+</tr>
+<tr>
+<td>110</td>
+<td>LS</td>
+<td>S</td>
+<td>S = 1 이면 점프</td>
+</tr>
+<tr>
+<td>111</td>
+<td>LV</td>
+<td>V</td>
+<td>오버플로우가 났으면(V = 1) 점프</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>다음 주소의 네 가지 꼴 — 강의록 예 네 줄이 하나씩 보여 준다</strong><br />
+  CAR ← CAR + 1 은 「다음 줄로」, CAR ← 43 은 「43번지로 점프」(goto), if 줄은 「상태비트를 보고 점프하거나 다음 줄로」, CAR ← 외부주소는 「이 루틴은 끝, 바깥에서 정해 주는 번지로」입니다. 어느 꼴인지는 MUX2·MUX1·ADRS 세 칸의 조합으로 정해집니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>번지</th>
+<th>한 줄</th>
+<th>MUX2</th>
+<th>MUX1</th>
+<th>ADRS</th>
+<th>다음 갈 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>36</td>
+<td>R1 ← R1 ∧ R2, CAR ← CAR + 1</td>
+<td>NEXT</td>
+<td>-</td>
+<td>-</td>
+<td>37 (다음 줄)</td>
+</tr>
+<tr>
+<td>40</td>
+<td>R3 ← R3 − 1, CAR ← 43</td>
+<td>LAD</td>
+<td>INT</td>
+<td>43</td>
+<td>43 (무조건)</td>
+</tr>
+<tr>
+<td>52</td>
+<td>R4 ← 0, if (S = 1) then (CAR ← 37) else (CAR ← CAR + 1)</td>
+<td>LS</td>
+<td>INT</td>
+<td>37</td>
+<td>S = 1 이면 37, 아니면 53</td>
+</tr>
+<tr>
+<td>59</td>
+<td>R2 ← R6 + R7, CAR ← 외부주소</td>
+<td>LAD</td>
+<td>EXT</td>
+<td>-</td>
+<td>바깥에서 준 번지</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>루틴 하나 = 명령어 하나를 처리하는 if 문</strong><br />
+  마이크로프로그램 루틴은 CPU 명령어 하나를 실행하는 데 필요한 마이크로명령어 묶음입니다. 강의록 예가 할 일은 「R1 − R2 를 R3 에 넣고, R1·R2 가운데 작은 수를 R4 에 더하되 두 수가 같으면 R4 를 1 늘린 뒤, R4 를 출력한다」입니다. 흐름은 <strong>빼 보고(20번지) → 상태비트로 누가 큰지 판단(21·23) → 경우마다 다른 일(22·24·25) → 출력(26)</strong> 으로, 프로그래밍의 if … else if … else 와 같습니다. R4 ← R4 + 1 은 「두 수가 같으면 R4 를 1 늘린다」고 예제가 정한 동작일 뿐 숨은 뜻은 없습니다.</li>
+<li><strong>왜 R1 &lt; R2 이면 C = 0 인가 — 뺄셈은 「2의 보수 더하기」라서</strong><br />
+  5강 ALU 는 뺄셈을 R1 + R̄2 + 1, 곧 R2 의 2의 보수를 더하는 덧셈으로 합니다. 20번지 F 칸의 SUB 를 2진으로 적은 0101 이 바로 5강 ALU 표의 「F = A + B̄ + 1 (뺄셈)」입니다. 4비트로 보면 R̄2 + 1 은 16 − R2 이므로 결국 R1 + (16 − R2) 를 계산합니다. 두 수를 부호 없는 수로 볼 때 이 합이 16 이상이면(R1 ≥ R2) 맨 윗자리 밖으로 자리올림이 생겨 C = 1, 16 에 못 미치면(R1 &lt; R2) C = 0 입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>R1, R2</th>
+<th>R1 + (16 − R2)</th>
+<th>캐리 C</th>
+<th>남은 4비트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5, 3</td>
+<td>5 + 13 = 18</td>
+<td>16 을 넘음 → 1</td>
+<td>0010 = 2 (5 − 3 의 답)</td>
+</tr>
+<tr>
+<td>3, 5</td>
+<td>3 + 11 = 14</td>
+<td>16 에 못 미침 → 0</td>
+<td>1110</td>
+</tr>
+<tr>
+<td>5, 5</td>
+<td>5 + 11 = 16</td>
+<td>딱 16 → 1</td>
+<td>0000 → Z = 1</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/07_routine_flow.png" target="_blank"><img alt="20번지부터 26번지까지 루틴의 흐름" src="img/07_routine_flow.png" /></a></p>
+<ul>
+<li><strong>그림·표 읽는 법 — 20~26번지를 한 줄씩</strong><br />
+  그림의 노란 상자가 if 줄(계산 없이 조건만 보고 갈 곳을 정함), 파란 상자가 계산하는 줄입니다. 위 표에서 보듯 R1 &gt; R2 와 R1 = R2 는 둘 다 C = 1 이라 C 하나로는 갈리지 않습니다. 그래서 21번지에서 C 로 「R1 &lt; R2 인가」를 먼저 가르고, 23번지에서 Z 로 「같은가」를 한 번 더 가릅니다. 강의록의 정리(R1 &lt; R2 이면 C = 0, R1 &gt; R2 이면 C = 1·Z = 0, R1 = R2 이면 Z = 1)와 그대로 맞습니다. 화살표를 따라가면 R1 &lt; R2 는 20 → 21 → 22 → 26, R1 = R2 는 20 → 21 → 23 → 24 → 26, R1 &gt; R2 는 20 → 21 → 23 → 25 → 26 입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>번지</th>
+<th>전송문</th>
+<th>한 줄씩 읽으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20</td>
+<td>R3 ← R1 − R2, CAR ← CAR + 1</td>
+<td>빼서 R3 에 넣는다. 이때 C·Z 가 정해진다. 다음 줄 21 로</td>
+</tr>
+<tr>
+<td>21</td>
+<td>if (C = 1) then (CAR ← 23) else (CAR ← CAR + 1)</td>
+<td>C = 1(R1 ≥ R2)이면 23 으로, C = 0(R1 &lt; R2)이면 다음 줄 22 로</td>
+</tr>
+<tr>
+<td>22</td>
+<td>R4 ← R4 + R1, CAR ← 26</td>
+<td>작은 쪽인 R1 을 더하고 23~25 를 건너뛰어 26 으로</td>
+</tr>
+<tr>
+<td>23</td>
+<td>if (Z = 0) then (CAR ← 25) else (CAR ← CAR + 1)</td>
+<td>같지 않으면(R1 &gt; R2) 25 로, 같으면 다음 줄 24 로</td>
+</tr>
+<tr>
+<td>24</td>
+<td>R4 ← R4 + 1, CAR ← 26</td>
+<td>같으면 R4 를 1 늘리고 25 를 건너뛰어 26 으로</td>
+</tr>
+<tr>
+<td>25</td>
+<td>R4 ← R4 + R2, CAR ← CAR + 1</td>
+<td>작은 쪽인 R2 를 더한다. 다음 줄이 마침 26 이라 + 1</td>
+</tr>
+<tr>
+<td>26</td>
+<td>출력 ← R4, CAR ← 외부주소</td>
+<td>R4 를 내보내고 루틴 끝, 바깥에서 준 번지로</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>짜는 순서와 펌웨어</strong><br />
+  위처럼 ① 레지스터 전송문으로 적고 → ② 칸마다 기호를 채운 기호 마이크로프로그램(예: 21번지 = MUX2 LC·ADRS 23, 26번지 = MUX1 EXT·MUX2 LAD) → ③ 0 과 1 로 바꾼 2진 마이크로프로그램 순서로 짭니다. 형식만 정해 두면 이 과정이 보통 프로그램을 짜는 과정과 비슷해서 마이크로프로그램을 <strong>펌웨어(firmware)</strong> 라고도 부릅니다.</li>
+<li><strong>하드웨어 제어 — 같은 순서를 회로로 박아 둔 것</strong><br />
+  하드웨어에 의한 제어장치는 「제어상태를 갖는 순서회로」입니다. IR 의 명령어를 해독기가 풀어 낸 신호(D1~Dn)와 시간 발생기의 박자 신호(T1~Tn)를 받아 제어신호(C1~Cn)를 냅니다. 설계는 각 제어신호를 부울식(AND·OR 식)으로 적어 회로로 옮기는 순서회로 설계이고, 보통 제어순서의 상태도를 씁니다. 구현은 두 가지입니다. 상태 플립플롭 방식은 결정논리가 C0·C1·C2 상태를 정하고 한 번에 한 상태씩 차례로 동작합니다. 순서 레지스터와 디코더 방식은 레지스터가 지금 몇 번째 상태인지 담고 디코더가 상태마다 출력 하나만 켭니다(2비트 레지스터 = 플립플롭 2개, 2×4 디코더 → 상태 4개). 부품 수는 최소, 속도는 최대지만 복잡해지면 설계가 어렵고 한번 만들면 바꾸기 어려워 RISC 에 씁니다. 9강의 간단한 컴퓨터가 이 방식으로 설계한 예입니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>마이크로명령어 vs 루틴</td>
+<td>ROM 의 한 줄 — 마이크로연산 하나 이상 + 다음 주소</td>
+<td>명령어 하나를 처리하는 여러 줄 묶음(예: 20~26번지). 이것들을 모두 모은 것이 마이크로프로그램</td>
+</tr>
+<tr>
+<td>MUX1 칸 vs MUX2 칸</td>
+<td>점프할 번지의 출처: INT(0) 이 줄의 ADRS / EXT(1) 외부</td>
+<td>점프할지 말지: NEXT·LAD·LC·LNC …</td>
+</tr>
+<tr>
+<td>CAR ← CAR + 1 vs CAR ← 26</td>
+<td>다음 줄로 (MUX2 = NEXT)</td>
+<td>26번지로 점프 (MUX2 = LAD, ADRS = 26)</td>
+</tr>
+<tr>
+<td>LC vs LNC</td>
+<td>C = 1 이면 점프</td>
+<td>C = 0 이면 점프</td>
+</tr>
+<tr>
+<td>R1 − R2 뒤 C = 0 vs C = 1</td>
+<td>R1 &lt; R2</td>
+<td>R1 ≥ R2 (같은지는 Z 로 가림)</td>
+</tr>
+<tr>
+<td>순서 레지스터 vs 디코더</td>
+<td>상태의 순서를 정함(n비트 = 플립플롭 n개)</td>
+<td>상태마다 출력 하나만 켬</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li><strong>마이크로명령어 비트 해석</strong> — 「R5 ← R6 + R3, if (C = 0) then (CAR ← 62) else (CAR ← CAR + 1)」: 1~16비트 = 마이크로연산 R5 ← R6 + R3 의 제어단어, 17비트 = 0(내부주소 — 62 는 이 줄에 적힌 번지), 18~20비트 = LNC(캐리 상태에 따라 결정), 21비트부터 끝까지 = 번지 62. <strong>「21~ 비트가 조건문 if (C = 0) 을 수행한다」는 틀림</strong> — 조건은 18~20비트 (기출, 3회)</li>
+<li>같은 꼴 「R4 ← 0, if (S = 1) then (CAR ← 37) else (CAR ← CAR + 1)」에서 「17번 비트는 1 이어야 한다」는 틀림 — 번지 37 이 이 줄 안에 있으니 0(INT), 18~20비트는 LS (기출)</li>
+<li>루틴 추적 — R1 &lt; R2 이면 20 → 21 → 22 → 26 (22번지의 CAR ← 26 을 놓치지 말 것)</li>
+<li>26비트 마이크로명령어는 8개 필드, F = ALU 연산 선택, H = 시프트 연산 선택</li>
+<li>마이크로프로그램 = 펌웨어 (작성과정이 프로그램 작성과 비슷해서) (기출)</li>
+<li>CPU 명령어 하나를 실행하는 마이크로명령어들의 집합 = 마이크로프로그램 루틴</li>
+<li>하드웨어 제어 = 제어상태를 갖는 순서회로, 상태도로 설계, 부품 수 최소·속도 최대, RISC 에 사용 — 「펌웨어」는 하드웨어 제어가 아님</li>
+<li>n비트 순서 레지스터는 플립플롭 n개(2ⁿ 개 아님), 디코더는 상태마다 출력 하나</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s10"><h2><span class="no">08강</span>중앙처리장치<small>레지스터, 명령어 사이클</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>CPU 가 명령어 하나를 처리하는 한 바퀴(명령어 사이클)를 레지스터 이름으로 따라가는 강입니다. <strong>「번지는 MAR 에 적고 → 기억장치에서 읽은 것은 MBR 로 오고 → 명령어면 IR, 데이터면 AC 로 간다」</strong> 이 흐름 하나만 잡으면 이 강의 표가 전부 읽힙니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>레지스터는 이름보다 「무엇을 담나」로 묶어 기억한다</strong><br />
+  CPU 안의 작은 저장 칸들입니다. 이름이 많아 보이지만 담는 것이 번지(주소)·명령어·데이터 셋 중 하나입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>담는 것</th>
+<th>레지스터</th>
+<th>한 마디로</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>번지</td>
+<td>PC (프로그램 카운터)</td>
+<td><strong>다음에</strong> 실행할 명령어의 번지 — 책갈피</td>
+</tr>
+<tr>
+<td>번지</td>
+<td>MAR (기억장치 주소 레지스터)</td>
+<td>지금 읽거나 쓸 기억장치 번지 — 택배 송장</td>
+</tr>
+<tr>
+<td>번지</td>
+<td>SP (스택 포인터)</td>
+<td>스택 맨 위(Top)의 번지. 스택 자체는 기억장치에 있음</td>
+</tr>
+<tr>
+<td>번지</td>
+<td>CAR (제어 주소 레지스터)</td>
+<td>다음 <strong>마이크로명령어</strong>의 번지(6·7강)</td>
+</tr>
+<tr>
+<td>번지</td>
+<td>XR / BR</td>
+<td>주소 계산에 쓰는 변위값(XR) / 기준주소(BR)</td>
+</tr>
+<tr>
+<td>명령어</td>
+<td>IR (명령어 레지스터)</td>
+<td><strong>방금</strong> 꺼내 온 명령어</td>
+</tr>
+<tr>
+<td>데이터</td>
+<td>MBR (기억장치 버퍼 레지스터)</td>
+<td>기억장치와 주고받는 데이터가 잠깐 머무는 곳 — 택배 상자</td>
+</tr>
+<tr>
+<td>데이터</td>
+<td>AC (누산기)</td>
+<td>계산 결과가 쌓이는 곳 — 계산기 화면</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>CPU 와 기억장치는 MAR·MBR 두 창구로만 주고받는다</strong><br />
+  CPU 가 기억장치에 「몇 번지 것 줘」 할 때 번지는 MAR 에 적고, 오가는 내용물은 MBR 을 거칩니다. 그래서 기억장치를 <strong>읽을</strong> 때는 늘 MAR ← (번지) 다음 박자에 MBR ← M[MAR], <strong>쓸</strong> 때는 MBR ← (값) 다음에 M[MAR] ← MBR 입니다. 아래 표들이 모두 이 두 꼴의 조합입니다.</li>
+<li><strong>인출 사이클 = 다음 명령어를 IR 로 가져오기(3박자)</strong><br />
+  어느 명령어든 맨 처음은 똑같이 이 세 박자입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>박자</th>
+<th>하는 일</th>
+<th>왜 이렇게 하나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T0</td>
+<td>MAR ← PC</td>
+<td>PC 에 적힌 「다음 명령어 번지」를 기억장치 창구(MAR)에 적는다</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>MBR ← M[MAR], PC ← PC + 1</td>
+<td>그 번지의 명령어를 MBR 로 받는다. <strong>같은 박자에</strong> PC 를 한 칸 넘겨 그다음 명령어를 가리키게 한다</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>IR ← MBR</td>
+<td>받아 온 명령어를 IR 로 옮겨 해독할 준비를 한다</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/08_fetch_cycle.png" target="_blank"><img alt="인출 사이클 T0 T1 T2 레지스터 이동" src="img/08_fetch_cycle.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법과 PC ← PC + 1 의 뜻</strong><br />
+  위 그림에서 화살표 하나가 ← 한 줄입니다. 화살표가 들어가는 쪽이 ← 의 왼쪽(받는 쪽)입니다. PC 위의 둥근 화살표는 PC 가 자기 값에 1 을 더해 자기에게 다시 넣는다(PC ← PC + 1)는 뜻입니다. T1 에 하는 이유는, T0 에서 번지를 이미 MAR 에 넘겨 두었으니 PC 는 이제 다음 번지로 미리 넘어가도 되기 때문입니다. 그래야 이 명령어가 끝나자마자 다음 명령어를 바로 가져올 수 있습니다.</li>
+<li><strong>실행 사이클은 명령어마다 끝부분만 다르다</strong><br />
+  LOAD·ADD·STORE 는 모두 「명령어에 적힌 번지(IR(adrs))」의 데이터를 다루므로 T0 은 똑같이 MAR ← IR(adrs) 입니다. 무엇을 하느냐에 따라 T1·T2 만 달라집니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>명령어</th>
+<th>T0</th>
+<th>T1</th>
+<th>T2</th>
+<th>결국</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LOAD</td>
+<td>MAR ← IR(adrs)</td>
+<td>MBR ← M[MAR]</td>
+<td>AC ← MBR</td>
+<td>기억장치 → AC 로 읽기</td>
+</tr>
+<tr>
+<td>ADD</td>
+<td>MAR ← IR(adrs)</td>
+<td>MBR ← M[MAR]</td>
+<td>AC ← AC + MBR</td>
+<td>읽어 온 값을 AC 에 더하기</td>
+</tr>
+<tr>
+<td>STORE</td>
+<td>MAR ← IR(adrs)</td>
+<td>MBR ← AC</td>
+<td>M[MAR] ← MBR</td>
+<td>AC → 기억장치로 쓰기(방향이 반대)</td>
+</tr>
+<tr>
+<td>분기(JUMP)</td>
+<td>PC ← IR(adrs)</td>
+<td>—</td>
+<td>—</td>
+<td>다음에 실행할 번지를 바꾸기</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>분기는 왜 한 줄로 끝나나</strong><br />
+  「다음에는 이 번지로 가라」는 PC 만 바꾸면 됩니다. PC 를 바꿔 두면 다음 인출 사이클이 알아서 그 번지의 명령어를 가져옵니다.</li>
+<li><strong>간접 사이클 — 「주소의 주소」일 때 한 번 더 읽기</strong><br />
+  간접 주소지정(3강)이면 명령어 주소 부분에 적힌 것은 진짜 데이터 번지가 아니라 「진짜 번지가 적혀 있는 번지」입니다. 그래서 실행하기 전에 한 번 더 읽어서 진짜 번지(유효주소)를 IR 주소 부분에 덮어씁니다: T0 MAR ← IR(adrs) → T1 MBR ← M[MAR] → T2 IR(adrs) ← MBR. 진짜 번지를 알아야 실행할 수 있으니 간접 사이클은 실행 사이클보다 <strong>먼저</strong> 옵니다.</li>
+<li><strong>인터럽트 사이클 — 책갈피 꽂고 급한 일부터</strong><br />
+  실행 사이클이 끝난 직후, 인터럽트(다른 장치의 끼어들기 요청)가 왔는지 검사합니다. 왔으면 돌아올 자리인 PC 를 스택에 저장하고, PC 에 인터럽트 처리 프로그램(ISR)의 시작 번지를 넣습니다. PC 는 「다음에 할 일」이므로 이것만 저장해 두면 ISR 이 끝난 뒤 하던 일로 돌아올 수 있습니다.<br />
+  T0 MBR ← PC(돌아올 번지를 상자에 담기) → T1 MAR ← SP, PC ← ISR(adrs)(보낼 곳은 스택 맨 위, PC 는 ISR 로) → T2 M[MAR] ← MBR(스택에 실제로 저장).</li>
+</ul>
+<p><a class="zoom" href="img/08_instruction_cycle.png" target="_blank"><img alt="인출 간접 실행 인터럽트 사이클의 흐름" src="img/08_instruction_cycle.png" /></a></p>
+<ul>
+<li><strong>PC 의 비트 수 = 기억장치 번지를 모두 셀 수 있는 자릿수</strong><br />
+  PC 는 번지를 담으니, 번지가 2ⁿ 개면 n 비트가 필요합니다. 256MByte 는 2⁸ × 2²⁰ = 2²⁸ 바이트이므로 PC 는 28비트입니다(1K = 2¹⁰, 1M = 2²⁰ 만 알면 계산됩니다).</li>
+<li><strong>ALU 는 다섯 부품</strong><br />
+  산술연산장치(덧셈·뺄셈), 논리연산장치(AND·OR), 시프터(비트 밀기), 상태레지스터(결과 표시 깃발 C·S·Z·V), 보수기(비트 뒤집기 — 뺄셈을 덧셈으로 바꿀 때 씀).</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC vs IR</td>
+<td>PC: <strong>다음</strong> 명령어의 번지</td>
+<td>IR: <strong>방금</strong> 꺼낸 명령어 자체</td>
+</tr>
+<tr>
+<td>MAR vs MBR</td>
+<td>MAR: 어디(번지)</td>
+<td>MBR: 무엇(내용)</td>
+</tr>
+<tr>
+<td>LOAD vs STORE</td>
+<td>T1 MBR ← M[MAR], T2 AC ← MBR (기억장치 → AC)</td>
+<td>T1 MBR ← AC, T2 M[MAR] ← MBR (AC → 기억장치)</td>
+</tr>
+<tr>
+<td>간접 vs 인터럽트 사이클</td>
+<td>간접: 실행 <strong>전</strong>, 진짜 번지를 구함</td>
+<td>인터럽트: 실행 <strong>후</strong>, PC 를 스택에 저장</td>
+</tr>
+<tr>
+<td>내부버스 vs 시스템버스</td>
+<td>내부: CPU 안, 데이터 + 제어</td>
+<td>시스템: CPU 밖(기억장치·입출력), 데이터 + 주소 + 제어</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li><strong>전송문 서너 줄을 주고 「어떤 명령어인가」</strong> — 마지막 줄만 보면 됩니다. AC ← MBR 이면 LOAD, AC ← AC + MBR 이면 ADD, MBR ← AC → M[MAR] ← MBR 이면 STORE, MAR ← PC … IR ← MBR 이면 인출 사이클 (기출, 해마다)</li>
+<li>기억장치에서 명령어를 가져오는 것은 인출 사이클이고, 그 번지는 <strong>PC</strong> 에 있고, 가져온 명령어는 <strong>IR</strong> 로 간다 (기출, 해마다)</li>
+<li>레지스터 역할 고르기 — 다음에 수행할 명령어의 번지 = PC, 연산코드(명령어)를 보관 = IR, 데이터를 기억하는 특수 레지스터 = AC, 기억장치 번지를 임시 저장 = MAR (기출)</li>
+<li><strong>PC 와 SP 바꿔치기 함정</strong> — 「PC 는 스택의 최상위 주소」, 「SP 는 다음 수행할 명령어 주소」는 둘 다 틀림. 「SP 는 스택의 데이터를 가진다」도 틀림(SP 는 데이터가 아니라 Top 의 <strong>번지</strong>를 가짐) (기출)</li>
+<li>명령어 사이클은 인출·간접·실행·인터럽트 넷 — 「저장 사이클」 같은 것은 없음 (기출)</li>
+<li>레지스터는 기억장치 가운데 액세스가 가장 빠른 임시 저장 장소 (기출)</li>
+<li>간접 사이클은 실행 사이클 <strong>전</strong>, 인터럽트 검사는 실행 사이클 <strong>직후</strong></li>
+<li>PC 비트 수 계산(256MByte → 28비트)</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s11"><h2><span class="no">09강</span>중앙처리장치(2)<small>간단한 컴퓨터 설계, 명령어 파이프라이닝, CISC와 RISC</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>세 이야기입니다. 8강의 명령어 사이클을 레지스터 6개짜리 <strong>간단한 컴퓨터</strong>로 직접 설계하며 「언제 : 무엇을」 전송문을 회로로 바꾸는 법, 명령어 여러 개를 <strong>겹쳐 실행해 빨라지는 파이프라이닝</strong>, 명령어가 많고 복잡한 CISC 와 적고 단순한 RISC 의 비교입니다. 파이프라이닝은 빨래 하나로 잡힙니다 — <strong>첫 빨래를 건조기에 돌리는 동안 다음 빨래를 세탁기에 돌립니다.</strong></p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>레지스터 6개 — 8강 레지스터와 짝지으면 새로 외울 것이 거의 없다</strong><br />
+  이름만 다를 뿐 하는 일은 8강과 같습니다. 기억장치는 256×8(8비트짜리 칸 256개)이고, 레지스터도 TC 만 빼고 모두 8비트입니다. TC 가 3비트인 이유는 2³ = 8 이라 T0~T7 여덟 박자를 셀 수 있어서입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>9강</th>
+<th>비트</th>
+<th>담는 것</th>
+<th>8강에서 같은 역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC</td>
+<td>8</td>
+<td>수행할 명령어의 번지</td>
+<td>PC</td>
+</tr>
+<tr>
+<td>AR</td>
+<td>8</td>
+<td>오퍼랜드(데이터)의 번지</td>
+<td>MAR</td>
+</tr>
+<tr>
+<td>DR</td>
+<td>8</td>
+<td>기억장치에서 읽은 내용, 또는 쓸 내용</td>
+<td>MBR</td>
+</tr>
+<tr>
+<td>IR</td>
+<td>8</td>
+<td>명령어의 연산코드</td>
+<td>IR</td>
+</tr>
+<tr>
+<td>AC</td>
+<td>8</td>
+<td>데이터 처리가 이루어지는 곳(누산기)</td>
+<td>AC</td>
+</tr>
+<tr>
+<td>TC</td>
+<td>3</td>
+<td>지금 몇 번째 박자인지(T0~T7)</td>
+<td>8강의 T0·T1·T2 박자를 세는 시계</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>인출은 2박자 — T0 : DR ← M[PC], T1 : IR ← DR, PC ← PC + 1</strong><br />
+  T0 에 PC 가 가리키는 번지의 내용(연산코드)을 DR 로 읽고, T1 에 그것을 IR 로 옮기면서 같은 박자에 PC 를 다음 칸으로 넘깁니다. 8강의 「MAR ← PC → MBR ← M[MAR] → IR ← MBR」과 같은 흐름인데, 이 컴퓨터는 기억장치 번지로 PC 나 AR 을 골라 바로 쓰게 만들어 「MAR ← PC」에 해당하는 박자가 없습니다. 어느 명령어든 T0·T1 은 똑같고, T2 부터 켜진 D 에 따라 길이 갈립니다.</li>
+<li><strong>D5T3 은 「LDA 명령어이면서 T3 박자일 때」 — LDA ADRS 를 한 줄씩</strong><br />
+  D 는 「어떤 명령어인가」로, IR 의 연산코드를 연산 디코더가 풀어 D1~D6 가운데 하나만 켭니다(INA 는 D1, LDI 는 D3, LDA 는 D5 …). T 는 「몇 번째 박자인가」로, TC 의 값을 타이밍 디코더가 풀어 T0~T7 가운데 하나만 켭니다. 콜론 앞에 붙여 쓴 D5T3 은 둘의 AND(앞의 기호 읽는 법 4번)이고, 콜론 뒤가 그때 할 일입니다. LDA 는 「ADRS 번지에 있는 데이터를 AC 로」라는 명령어로, 연산코드 바로 다음 칸에 번지 ADRS 가 적혀 있습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>언제</th>
+<th>무엇을</th>
+<th>한 줄씩 읽으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D5T2</td>
+<td>DR ← M[PC]</td>
+<td>연산코드 다음 칸에 적힌 번지(ADRS)를 DR 로 읽는다 (PC 는 T1 에서 이미 그 칸을 가리킴)</td>
+</tr>
+<tr>
+<td>D5T3</td>
+<td>AR ← DR, PC ← PC + 1</td>
+<td>그 번지를 AR 로 옮기고, PC 는 번지 칸을 지나 다음 명령어를 가리키게 한다</td>
+</tr>
+<tr>
+<td>D5T4</td>
+<td>DR ← M[AR]</td>
+<td>그 번지에 있는 데이터를 DR 로 읽는다</td>
+</tr>
+<tr>
+<td>D5T5</td>
+<td>AC ← DR, TC ← 0</td>
+<td>데이터를 AC 에 넣고, 이 명령어는 끝</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>TC ← 0 = 「이 명령어 끝, 다음 명령어 인출로 돌아가라」</strong><br />
+  TC 는 클럭마다 1 씩 올라가며 T0, T1, T2 … 를 차례로 켭니다. 그대로 두면 계속 T6, T7 로 올라가 버리므로, 명령어 실행을 끝낼 때는 항상 TC 를 0 으로 되돌립니다. 그러면 다음 박자가 T0 이 되어 다음 명령어를 인출합니다. 명령어마다 필요한 박자 수가 달라 끝나는 박자도 다릅니다: INA·CMA 는 T2, LDI·ADI 는 T3, LDA·STA 는 T5.</li>
+</ul>
+<p><a class="zoom" href="img/09_instruction_flow.png" target="_blank"><img alt="명령어 전체 수행과정과 TC 리셋" src="img/09_instruction_flow.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법 — 세로는 박자, 가로는 명령어 여섯 개</strong><br />
+  맨 위 T0·T1 두 칸은 모든 명령어가 함께 지나는 인출이고, T1 에서 해독한 결과(D1~D6)를 따라 한 칸씩 내려갑니다. 빨간 TC ← 0 이 있는 칸이 그 명령어의 마지막 박자이고, 빨간 선을 따라 맨 위 T0 으로 돌아갑니다. INA(AC + 1)·CMA(AC 의 보수)는 AC 안에서 끝나 실행이 한 박자, LDI·ADI 는 다음 칸의 값을 가져와야 해서 두 박자, LDA·STA 는 번지를 읽은 뒤 그 번지로 한 번 더 가야 해서 네 박자입니다.</li>
+<li><strong>제어함수 = 그 동작이 일어나는 모든 경우를 OR 로 모은 식</strong><br />
+  하드웨어 제어(7강)는 「이 동작을 언제 하나」를 회로로 만들어야 합니다. 그래서 위 그림 전체에서 같은 마이크로연산이 나오는 칸을 모두 찾아 + (OR, 또는)로 잇습니다. PC ← PC + 1 이 나오는 칸은 T1(모든 명령어의 인출)과, T3 의 LDI(D3)·ADI(D4)·LDA(D5)·STA(D6)입니다. 모으면 T1 + D3T3 + D4T3 + D5T3 + D6T3 이고, 공통인 T3 을 묶으면 <strong>T1 + (D3 + D4 + D5 + D6)T3 : PC ← PC + 1</strong> 입니다. 이 식은 그대로 회로가 됩니다: D3~D6 을 OR → 그 결과와 T3 을 AND → 그 결과와 T1 을 OR → PC 의 「증가」 입력.<br />
+  D3~D6 만 T3 에서 PC 를 한 번 더 올리는 까닭은, 이 넷은 연산코드 다음 칸에 값이나 번지가 하나 더 있어 T2 에 그 칸을 읽은 뒤 PC 를 그 칸 너머로 넘겨야 하기 때문입니다. INA·CMA 는 그런 칸이 없습니다. 같은 방법으로 AR ← DR 은 (D5 + D6)T3, TC ← 0 은 (D1 + D2)T2 + (D3 + D4)T3 + (D5 + D6)T5 입니다.</li>
+<li><strong>파이프라이닝 — 앞 명령어를 실행하는 동안 다음 명령어를 인출한다</strong><br />
+  하나의 일을 여러 단계로 나누어 겹쳐 실행해 성능을 높이는 방법입니다. 빨래로 치면 세탁(인출)과 건조(실행)를 나누어, 첫 빨래를 건조기에 돌리는 동안 다음 빨래를 세탁기에 돌리므로 노는 기계가 없어집니다. 2단계는 두 단계의 처리시간이 항상 같아야 한다는 제약이 있습니다(세탁 30분, 건조 60분이면 세탁기는 매번 기다려야 함). 그래서 단계를 더 잘게 나누어 단계마다 시간 차이를 줄인 것이 4단계(IF 인출·ID 해독·OF 오퍼랜드 인출·EX 실행)와 6단계(FI·DI·CO 오퍼랜드 계산·FO·EI·WO 결과 저장)입니다. 단계가 많을수록 동시에 겹치는 명령어가 많아져(최대 단계 수만큼) 더 빨라질 수 있습니다.</li>
+</ul>
+<p><a class="zoom" href="img/09_pipeline_2stage.png" target="_blank"><img alt="2단계 파이프라인 6클럭과 4클럭 비교" src="img/09_pipeline_2stage.png" /></a></p>
+<ul>
+<li><strong>속도향상비 = 파이프라인 없이 걸린 시간 ÷ 파이프라인으로 걸린 시간</strong><br />
+  강의록 그림 숫자로 풀면, 명령어 3개를 2단계로 처리할 때 파이프라인 없이 3 × 2 = 6클럭, 파이프라인으로 4클럭이므로 6 ÷ 4 = 1.5 입니다. 4단계 그림(명령어 5개)도 같은 방법으로 없이 5 × 4 = 20클럭, 있으면 8클럭이라 20 ÷ 8 = 2.5 입니다. 파이프라인 시간은 그림에서 세어 보면 「첫 명령어가 단계 수만큼 걸려 끝나고, 그 뒤로는 한 클럭에 하나씩 끝난다」, 곧 단계 수 + (명령어 수 − 1) 입니다(2 + 2 = 4, 4 + 4 = 8).<br />
+  강의록은 2단계가 「2배」 빨라질 수 있다고 하는데 위 계산은 1.5 입니다. 처음에 단계를 채우는 시간이 있기 때문이고, 명령어가 많을수록 2배에 다가갑니다(100개면 200 ÷ 101 ≈ 1.98). 그래서 속도향상 조건이 셋입니다: ① 모든 단계의 실행시간이 같아야 한다(한 단계만 느리면 나머지가 기다림) ② 래치(단계 사이에서 결과를 잠시 붙잡아 넘기는 회로) 시간이 각 단계 실행시간에 비해 무시할 만큼 작아야 한다 ③ 실행할 명령어 수가 많아야 한다.</li>
+<li><strong>CISC 와 RISC — 명령어가 많고 길이가 제각각 vs 적고 길이가 같음</strong><br />
+  명령어 집합이 얼마나 복잡한가로 나눕니다. 두 가지 「왜」만 잡으면 표가 저절로 외워집니다. 첫째, RISC 는 명령어 길이가 모두 같아 파이프라인 단계마다 처리시간을 맞추기 쉽고(위 조건 ①), CISC 는 길이가 제각각이라 어렵습니다. 둘째, 6·7강의 장단점과 맞물립니다. 명령어가 200개 넘게 많고 복잡한 CISC 는 고치기 쉬운 마이크로프로그램 제어를, 명령어가 30여 개로 단순한 RISC 는 빠른 하드웨어 제어를 씁니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>CISC (복잡한 명령어 집합)</th>
+<th>RISC (줄인 명령어 집합)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명령어 수</td>
+<td>약 200여 개 이상</td>
+<td>약 30여 개</td>
+</tr>
+<tr>
+<td>명령어 길이</td>
+<td>명령어마다 다름(가변길이)</td>
+<td>모두 1워드(고정길이)</td>
+</tr>
+<tr>
+<td>명령어 하나의 수행시간</td>
+<td>1클럭 ~ 수백 클럭</td>
+<td>1클럭</td>
+</tr>
+<tr>
+<td>제어장치</td>
+<td>마이크로프로그램 제어</td>
+<td>하드웨어 제어</td>
+</tr>
+<tr>
+<td>범용 레지스터</td>
+<td>적음 → 기억장치를 자주 오가 성능 저하</td>
+<td>많음(약 32개 ~ 200여 개 이상) → 데이터를 미리 레지스터로</td>
+</tr>
+<tr>
+<td>파이프라인</td>
+<td>비효율적</td>
+<td>효율적</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8강 인출 vs 9강 인출</td>
+<td>T0 MAR ← PC, T1 MBR ← M[MAR]·PC ← PC + 1, T2 IR ← MBR (3박자)</td>
+<td>T0 DR ← M[PC], T1 IR ← DR·PC ← PC + 1 (2박자)</td>
+</tr>
+<tr>
+<td>AR vs DR</td>
+<td>번지 (8강 MAR)</td>
+<td>내용 (8강 MBR)</td>
+</tr>
+<tr>
+<td>LDI vs LDA</td>
+<td>다음 칸의 값 자체를 AC 로(즉치값, T2~T3)</td>
+<td>다음 칸의 번지로 한 번 더 가서 가져옴(AR 거침, T2~T5)</td>
+</tr>
+<tr>
+<td>콜론 앞 + vs 콜론 뒤 +</td>
+<td>OR(또는) — T1 + (D3 + D4 + D5 + D6)T3</td>
+<td>덧셈 — PC + 1, AC + DR</td>
+</tr>
+<tr>
+<td>4단계 vs 6단계 파이프라인</td>
+<td>IF·ID·OF·EX</td>
+<td>FI·DI·CO·FO·EI·WO — CO(오퍼랜드 계산)·WO(결과 저장)이 더해짐</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>레지스터 역할 — TC 만 3비트이고 T0~T7 을 셈, AR = 오퍼랜드의 번지, PC = 수행할 명령어의 번지, IR = 연산코드, DR = 읽어 오거나 쓸 단어의 내용</li>
+<li>인출 T0 : DR ← M[PC], T1 : IR ← DR, PC ← PC + 1 / 실행을 끝낼 때는 항상 TC ← 0 (인출로 돌아감)</li>
+<li>제어함수 고르기 — 수행과정 그림에서 그 동작이 나오는 칸을 모두 찾아 OR: PC ← PC + 1 = T1 + (D3 + D4 + D5 + D6)T3, AR ← DR = (D5 + D6)T3</li>
+<li>주의: 강의록 제어함수 표에는 AC ← AC + 1 이 「C4 = D1T1」로 적혀 있지만, INA 설명과 수행과정 그림은 D1T2 입니다(T1 은 아직 인출 중인 박자)</li>
+<li>연산이 2ⁿ 가지면 연산코드는 최소 n비트 (예: 8가지 → 3비트)</li>
+<li>2단계 파이프라인의 문제 = 두 단계의 처리시간이 항상 같아야 하는 제약 → 단계를 세분화해 해결</li>
+<li>속도향상 조건 셋(단계 실행시간이 같음, 래치시간이 무시할 만큼 작음, 명령어 수가 많음) — 반대로 바꾼 보기가 오답</li>
+<li>속도향상비 = 파이프라인 없을 때 ÷ 파이프라인일 때 (분자·분모를 뒤집은 보기 주의)</li>
+<li>6단계에서 4단계에 없던 것 = CO(오퍼랜드 계산), WO(결과 오퍼랜드 저장)</li>
+<li>CISC·RISC 바꿔치기 — 범용 레지스터 많음·고정길이·1클럭·하드웨어 제어·파이프라인에 효율적 = RISC, 그 반대 = CISC</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s12"><h2><span class="no">10강</span>기억장치(1)<small>계층과 지역성, 복수모듈, 연관기억장치, 캐시의 원리</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>기억장치는 빠르면 비싸고 작으며, 크면 싸고 느립니다. 이 강의 줄거리는 <strong>「자주 쓰는 것만 빠른 곳에 가까이 두면, 싼 값으로도 빠르고 큰 기억장치처럼 쓸 수 있다」</strong> 이고, 이게 통하는 이유가 <strong>지역성</strong>(프로그램은 방금 쓴 것과 그 옆을 곧 또 쓴다)입니다. 공부할 때 자주 보는 책만 책상에 올려 두고 나머지는 책장과 창고에 두는 것과 같습니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>지역성 — 프로그램은 「방금 쓴 것」과 「그 옆」을 곧 또 쓴다</strong><br />
+  프로그램이 실행되는 동안 기억장치 접근은 고르게 퍼지지 않고 특정 영역에 몰립니다. <strong>시간적 지역성</strong>은 최근에 쓴 데이터·명령어를 곧 다시 쓰는 성질로, 반복문(루프)이 같은 변수를 계속 쓰는 것이 대표 예입니다. <strong>공간적 지역성</strong>은 방금 쓴 주소의 가까운 주소를 곧 쓰는 성질로, 명령어가 대개 순서대로 실행되고 배열 요소를 차례로 읽기 때문에 생깁니다.<br />
+  이것이 <strong>캐시가 통하는 이유</strong>입니다. 캐시는 작아서 모든 것을 담을 수 없으니 「곧 쓸 것」을 미리 골라 넣어야 합니다. 지역성 덕분에 최근에 쓴 것과 그 이웃을 보고 곧 쓸 것을 예측할 수 있습니다.</li>
+<li><strong>기억장치 계층 — 위로 갈수록 빠르고 비싸고 작다</strong><br />
+  위에서부터 레지스터 → 캐시 → 주기억장치 → 보조기억장치 순으로 쌓습니다. 위로 갈수록 접근시간이 짧고 비트당 값이 비싸서 용량이 작습니다. 손에 쥔 메모(레지스터), 책상(캐시), 책장(주기억장치), 창고(보조기억장치)를 떠올리면 됩니다. 이렇게 층을 나누는 목적은 <strong>가격은 최소로 하면서 빠른 접근속도와 큰 용량을 함께 얻는 것</strong>입니다.<br />
+  그림 읽는 법: 아래층에는 모든 데이터가 있고 위층에는 그 일부만 담아 둡니다. CPU 가 찾는 데이터가 위층에 있으면 히트(hit), 없으면 미스(miss)이고, 두 층 사이에 데이터를 옮기는 단위를 블록이라 합니다. 오른쪽 괄호처럼 레지스터·캐시·주기억장치는 CPU 가 직접 접근하지만, 보조기억장치의 자료는 <strong>먼저 주기억장치에 올라와야</strong> CPU 가 쓸 수 있습니다.</li>
+</ul>
+<p><a class="zoom" href="img/10_memory_hierarchy.png" target="_blank"><img alt="기억장치 계층구조 피라미드" src="img/10_memory_hierarchy.png" /></a></p>
+<ul>
+<li><strong>성능을 재는 다섯 가지 — 접근시간·사이클시간·대역폭을 구분한다</strong><br />
+  기억장치 성능은 기억용량, 접근시간, 사이클시간, 대역폭, 가격으로 평가합니다. <strong>접근시간</strong>(access time)은 읽기·쓰기를 요청한 뒤 그 일이 <strong>끝날 때까지</strong>, <strong>사이클시간</strong>(cycle time)은 한 번의 접근을 <strong>시작한 때부터 다음 접근을 시작할 때까지</strong>의 시간입니다. <strong>대역폭</strong>(bandwidth)은 시간이 아니라 데이터 처리속도(데이터 전송률)입니다. 식당에 견주면 접근시간은 주문하고 음식이 나올 때까지, 사이클시간은 한 손님 주문을 받기 시작해서 다음 손님 주문을 받기 시작할 때까지입니다.</li>
+<li><strong>주기억장치의 두 고민 — 속도는 캐시 쪽, 용량은 가상기억장치</strong><br />
+  주기억장치는 CPU 보다 훨씬 느리고(속도 차이), 아무리 커도 용량이 모자랍니다. 강의록은 처방을 둘로 나눕니다. <strong>속도 차이</strong>를 줄이는 것은 복수모듈 기억장치·연관기억장치·캐시기억장치이고, <strong>용량 부족</strong>을 메우는 것은 가상기억장치(11강)입니다. 그래서 「캐시 = 접근 속도 증가, 가상기억장치 = 기억 공간 확대」로 짝짓습니다.</li>
+<li><strong>복수모듈 기억장치와 인터리빙 — 창구를 여러 개 두고 번갈아 일 시킨다</strong><br />
+  모듈(따로 움직이는 작은 주기억장치)이 하나뿐이면 단어 3개를 읽는 데 기억장치 사이클이 적어도 3번 걸립니다. CPU 가 아무리 빨라도 결국 기억장치를 기다리게 됩니다. 모듈을 여러 개 두면 모듈 수만큼 단어를 동시에 다룰 수 있습니다.<br />
+  그런데 CPU 는 여러 모듈에 주소를 <strong>한꺼번에</strong> 보낼 수 없습니다. 그래서 <strong>연속된 번지를 서로 다른 모듈에 번갈아 배치</strong>하고(0번지는 U0, 1번지는 U1, 2번지는 U2, 3번지는 다시 U0) 주소를 차례로 보냅니다. 이것이 메모리 인터리빙입니다. 프로그램은 연속된 번지를 차례로 읽는 일이 많으므로, 한 모듈이 일하는 동안 다음 번지는 이미 다른 모듈로 보낼 수 있습니다.</li>
+</ul>
+<p><a class="zoom" href="img/10_interleaving.png" target="_blank"><img alt="세 모듈에 주소를 교대로 배치" src="img/10_interleaving.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법 — 왜 빨라지나</strong><br />
+  오른쪽 표의 A 는 모듈에 주소 보내기, M 은 주소를 해독해 기억장소에 접근하기, D 는 읽은 데이터를 버스로 내보내기입니다. 3번 칸을 세로로 보면 U0 은 D1, U1 은 M2, U2 는 A3 을 <strong>같은 때</strong> 하고 있습니다. 그래서 단어 6개를 8칸 만에 읽습니다. 모듈이 하나였다면 단어마다 A·M·D 세 칸씩 18칸이 걸립니다. A 와 D 는 모듈마다 한 칸씩 엇갈려 있어서 하나뿐인 주소버스·데이터버스를 두고 다투지 않습니다(버스 경합·충돌 해결). 세 단계 시간이 같을 때(A = M = D) 칸이 빈틈없이 맞물려 3-모듈 기억장치가 가장 빠르게 돕니다.</li>
+<li><strong>연관기억장치 — 주소가 아니라 내용으로 찾는다</strong><br />
+  보통 기억장치는 번지를 알아야 꺼낼 수 있습니다. 그래서 「나이가 21세 이상인 학생」처럼 내용으로 찾으려면 0번지부터 한 단어씩 읽어 비교해야 합니다. 연관기억장치(내용주소화 기억장치, CAM)는 저장된 <strong>모든 단어를 한꺼번에(병렬로) 비교</strong>해 내용이 맞는 단어를 바로 찾습니다. 찾을 값은 검색데이터 레지스터 C 에 넣습니다. 마스크 레지스터 M 은 비교할 칸만 1 로 열고 나머지는 0 으로 가립니다. 단어마다 맞았는지는 일치지시기 I 에 1·0 으로 표시됩니다.<br />
+  32K×16(16비트 단어 약 32,000개)에서 찾는다면, 보통 RAM 은 한 단어씩 비교하니 <strong>최대 32,000 사이클</strong>이 걸립니다. 연관기억장치는 모든 단어의 1번째 비트를 한꺼번에, 다음엔 2번째 비트를 한꺼번에 비교하니 <strong>16 사이클</strong>이면 끝납니다. 이렇게 모든 단어의 같은 자리 비트를 세로로 모은 줄을 비트 슬라이스라고 합니다. 대신 병렬 판독 회로가 들어가 <strong>값이 매우 비쌉니다</strong>. 캐시의 태그 비교처럼 내용으로 빨리 찾아야 하는 곳에 쓰입니다(11강 연관사상).</li>
+<li><strong>캐시의 동작 — 히트면 바로, 미스면 블록째 가져오고, 자리가 없으면 희생블록</strong><br />
+  캐시는 CPU 와 주기억장치 사이에 둔 작고 빠른 기억장치로, 둘의 속도 차이를 줄입니다. CPU 가 찾는 단어가 캐시에 있으면 <strong>캐시 히트</strong>라서 캐시에서 바로 가져옵니다. 없으면 <strong>캐시 미스</strong>라서 주기억장치에서 캐시로 옮긴 다음 캐시에서 가져옵니다.<br />
+  옮길 때는 그 단어 하나가 아니라 그 단어가 든 <strong>블록</strong>(주기억장치에 연속으로 놓인 일정 수의 단어)을 통째로 옮깁니다. 공간적 지역성 때문에 옆 단어도 곧 쓸 테니 미리 가져다 두는 것입니다. 캐시에 빈자리가 없으면 캐시의 블록 하나를 주기억장치로 내보내는데, 이것이 <strong>희생블록</strong>이고 <strong>최근에 사용되지 않은 블록</strong>을 고릅니다. 최근에 쓴 블록은 시간적 지역성 때문에 곧 또 쓸 가능성이 높으니 남겨 둡니다.</li>
+<li><strong>적중률 — 캐시가 제 몫을 하는지 보는 점수</strong><br />
+  적중률 = 캐시 히트 수 ÷ 전체 메모리 참조 횟수 입니다. 예를 들어 전체 2,000번 참조 가운데 미스가 60번이면 히트는 2,000 − 60 = 1,940번이고, 적중률은 1,940 ÷ 2,000 = <strong>0.97</strong> 입니다. 보통 0.95~0.99 면 우수하다고 봅니다. 60 ÷ 2,000 = 0.03 은 미스율이니 적중률과 헷갈리면 안 됩니다. 블록교환이 잦을수록 느린 주기억장치에 자주 가야 하므로, 적중률을 높여 블록교환을 줄이는 것이 목표입니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시간적 vs 공간적 지역성</td>
+<td>시간적: 방금 쓴 <strong>그것</strong>을 또 씀 (반복문의 같은 변수)</td>
+<td>공간적: 방금 쓴 곳의 <strong>옆</strong>을 곧 씀 (순서대로 실행되는 명령어, 배열)</td>
+</tr>
+<tr>
+<td>접근시간 vs 사이클시간</td>
+<td>접근시간: 요청 → 그 일이 <strong>끝날</strong> 때까지</td>
+<td>사이클시간: 한 접근 <strong>시작</strong> → 다음 접근 <strong>시작</strong>까지</td>
+</tr>
+<tr>
+<td>복수모듈 vs 인터리빙</td>
+<td>복수모듈: 모듈을 여러 개 둔 <strong>구조</strong></td>
+<td>인터리빙: 연속 번지를 모듈에 <strong>번갈아 배치</strong>해 병행 접근하는 <strong>방법</strong></td>
+</tr>
+<tr>
+<td>일반 기억장치 vs 연관기억장치</td>
+<td>일반: 번지로 찾음, 한 단어씩 차례로 비교</td>
+<td>연관(CAM): 내용으로 찾음, 모든 단어를 병렬 비교 — 빠르지만 매우 비쌈</td>
+</tr>
+<tr>
+<td>마스크 M vs 일치지시기 I</td>
+<td>M: 비교 <strong>전</strong>, 어느 칸을 볼지 정함</td>
+<td>I: 비교 <strong>후</strong>, 어느 단어가 맞았는지 표시</td>
+</tr>
+<tr>
+<td>적중률 vs 미스율</td>
+<td>히트 수 ÷ 전체 참조 (예: 0.97)</td>
+<td>미스 수 ÷ 전체 참조 (예: 0.03)</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>「어떤 내용을 참조하면 그 가까운 곳의 다른 내용을 참조하기 쉽다」 = <strong>공간적</strong> 지역성 (기출). 반복문에서 같은 변수를 또 쓰는 것은 시간적 지역성</li>
+<li>기억용량이 큰 순서: 보조기억장치 &gt; 주기억장치 &gt; 캐시 &gt; 레지스터 (기출). 속도·값은 정반대 순서</li>
+<li>성능 평가 요인은 용량·접근시간·사이클시간·대역폭·가격 — 「기억 소자」는 아님 (기출)</li>
+<li>「데이터를 판독하거나 기록하는 데 걸리는 시간」 = 접근시간(access time) (기출)</li>
+<li>기억장치와 특성 짝: 캐시 = 접근 속도 증가, 가상기억장치 = 기억 공간 확대 (기출, 2회). 복수모듈·연관기억장치도 속도 쪽이지 공간 확대가 아님</li>
+<li><strong>설명 상자에서 기억장치 고르기</strong> — 「저장된 데이터의 내용으로 검색해 읽는다」 = 연관기억장치, 「주기억장치보다 빠른 소자로 CPU 와 주기억장치의 속도 차이를 줄인다」 = 캐시, 「한 기억장치 사이클 동안 여러 단어를 읽어 읽는 속도를 높인다」 = 복수모듈 기억장치 (기출, 2회)</li>
+<li>지역성을 충분히 이용하는 기억장치 둘 = 캐시와 가상기억장치 (기출). 둘 다 자주·최근 쓰는 것을 빠른 쪽에 둠</li>
+<li>내용주소화 기억장치(CAM) = 연관기억장치 (기출)</li>
+<li>32K×16 검색: 보통 RAM 최대 32,000 사이클, 연관기억장치 16 사이클</li>
+<li>인터리빙 = 연속 번지를 서로 다른 모듈에 번갈아 배치해 버스 경합·충돌을 해결. A = M = D 이면 3-모듈이 최대 속도</li>
+<li>캐시 미스인데 빈자리가 없으면 최근에 사용되지 않은 블록을 희생블록으로 골라 교환. 캐시와 주기억장치는 단어가 아니라 블록 단위로 주고받음</li>
+<li>적중률 = 히트 수 ÷ 전체 참조 횟수, 0.95~0.99 면 우수. 미스 수로 나눈 값(미스율)을 오답으로 냄</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s13"><h2><span class="no">11강</span>기억장치(2)<small>캐시 사상 방식, 가상기억장치, 보조기억장치</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>10강의 캐시와 가상기억장치를 실제로 어떻게 굴리는지 보는 강입니다. 캐시 쪽 질문은 <strong>「주기억장치의 블록이 작은 캐시의 어느 칸에 들어갈 수 있나」</strong>(사상), 가상기억장치 쪽 질문은 <strong>「프로그램이 쓰는 주소를 실제 주기억장치 주소로 어떻게 바꾸나」</strong>(주소변환)입니다. 캐시 사상 세 방식은 극장 좌석에 견주면 지정석·자유석·구역만 정해진 자유석의 차이이고, 뒷부분 보조기억장치는 용어 구분만 잡으면 됩니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>사상(mapping) — 블록이 캐시의 어느 칸에 들어갈지 정하는 규칙</strong><br />
+  캐시는 주기억장치보다 훨씬 작습니다. 그래서 캐시 미스가 나서 주기억장치 블록을 가져올 때, 캐시의 어느 칸(캐시 라인)에 놓을지 정한 규칙이 있어야 합니다. 그래야 나중에 찾을 때도 어디를 보면 되는지 압니다. 이 규칙이 사상이며 세 가지입니다. 직접사상은 <strong>한 칸만</strong>, 연관사상은 <strong>아무 칸이나</strong>, 집합-연관사상은 <strong>정해진 묶음 안의 아무 칸</strong>에 넣습니다.</li>
+<li><strong>주소를 Tag 와 Index 로 쪼갠다 — 강의록 예제로 비트 수 나누기</strong><br />
+  강의록 예는 주기억장치 32K×12, 캐시 512×12 입니다(×12 는 단어 하나가 12비트라는 뜻). 주기억장치 단어가 32K = 2¹⁵ 개이니 주소는 <strong>15비트</strong>, 캐시 칸이 512 = 2⁹ 개이니 캐시 칸 번호는 <strong>9비트</strong>입니다. 그래서 CPU 주소 15비트 가운데 뒤 9비트를 <strong>Index</strong>(캐시의 몇 번 칸인지)로, 남은 15 − 9 = <strong>6비트를 Tag</strong> 로 씁니다. 주기억장치에 갈 때는 15비트 주소 전체를 그대로 씁니다.<br />
+  주소를 8진수로 쓰면 한 자리가 3비트라서, 5자리 주소의 <strong>앞 2자리가 Tag, 뒤 3자리가 Index</strong> 입니다. 01002 번지는 Tag 01, Index 002 입니다. 캐시 칸은 512개뿐이라 00002, 01002, 02002 … 처럼 뒤 3자리가 같은 번지 2⁶ = 64개가 모두 002번 칸을 나눠 써야 합니다. 그래서 칸마다 「지금 든 것이 그중 누구인지」 알려 주는 이름표로 Tag 를 함께 적어 둡니다.</li>
+<li><strong>직접사상 — 블록마다 들어갈 칸이 딱 한 곳</strong><br />
+  Index 가 곧 캐시 칸 번호라서 블록이 들어갈 자리는 한 곳뿐입니다. 찾을 때는 Index 로 칸을 고른 뒤 그 칸의 Tag 가 주소의 Tag 와 같은지 한 번만 비교하면 되어 <strong>간단</strong>합니다. 대신 Index 가 같고 Tag 가 다른 번지(00002 와 01002)를 번갈아 쓰면 한 칸을 두고 서로 밀어내느라 미스가 계속 나서 <strong>실패율이 높아집니다</strong>. 강의록 예를 한 줄씩 따라가면 아래와 같습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>요청 번지</th>
+<th>Tag · Index</th>
+<th>캐시 그 칸의 상태</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00002</td>
+<td>00 · 002</td>
+<td>002번 칸에 Tag 00, 데이터 8598</td>
+<td>Tag 같음 → <strong>히트</strong>, 8598 을 가져옴</td>
+</tr>
+<tr>
+<td>00003</td>
+<td>00 · 003</td>
+<td>003번 칸이 비어 있음</td>
+<td><strong>미스</strong> → 주기억장치에서 2541 을 가져와 003번 칸에 Tag 00 과 함께 넣음</td>
+</tr>
+<tr>
+<td>01002</td>
+<td>01 · 002</td>
+<td>002번 칸의 Tag 는 00</td>
+<td>Tag 다름 → <strong>미스</strong> → 그 칸을 Tag 01, 데이터 7548 로 바꿔 넣음</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>연관사상 — 아무 칸에나, 대신 주소를 통째로 적어 둔다</strong><br />
+  블록을 캐시의 빈 칸 어디에나 넣습니다. 자리가 정해져 있지 않으니 데이터와 함께 <strong>주기억장치 주소 전체</strong>를 적어 둡니다. 찾을 때는 캐시에 적힌 주소들을 요청 주소와 비교해 같은 것을 찾습니다(강의록 예: 01002 를 찾아 7548). 같은 칸을 두고 다투는 일이 없어 직접사상의 단점을 메우지만, 최악의 경우 캐시의 모든 주소를 다 비교해야 합니다. 그래서 한꺼번에 비교하는 <strong>병렬 비교기 회로가 복잡하고 비쌉니다</strong>. 10강의 연관기억장치(내용으로 찾기)와 같은 원리입니다.</li>
+<li><strong>집합-연관사상 — Index 로 묶음을 고르고, 묶음 안에서는 Tag 로 찾는다</strong><br />
+  직접사상과 연관사상을 섞은 방식입니다. 한 Index 에 블록을 두 개 이상 넣을 수 있게 해서 하나의 집합(세트)을 만듭니다. 찾을 때는 직접사상처럼 Index 로 집합을 고르고, 그 안에서 연관사상처럼 Tag 가 같은 것을 찾습니다. 강의록 예(집합 크기 2)에서 01002 를 찾으면 002번 집합으로 가서, Tag 00(8598)과 Tag 01(7548) 가운데 Tag 01 인 7548 을 가져옵니다. 직접사상이라면 서로 밀어냈을 00002 와 01002 가 여기서는 함께 들어 있을 수 있습니다. 집합을 크게 하면 적중률이 올라가지만, 캐시 단어가 커지고 Tag 비교 회로가 더 필요합니다.<br />
+  그림 읽는 법: 아래 그림은 같은 주소 01002 를 세 방식으로 찾는 모습입니다. ① 은 002번 칸의 Tag 가 00 이라 미스, ② 는 주소 칸을 하나하나 비교해서 찾고, ③ 은 002번 집합 안의 두 번째 Tag 01 에서 찾습니다.</li>
+</ul>
+<p><a class="zoom" href="img/11_cache_mapping.png" target="_blank"><img alt="캐시 사상 세 방식 비교" src="img/11_cache_mapping.png" /></a></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>직접사상</th>
+<th>연관사상</th>
+<th>집합-연관사상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>블록이 들어갈 수 있는 칸</td>
+<td>한 칸만 (Index 가 정함)</td>
+<td>아무 칸이나</td>
+<td>Index 가 정한 집합 안의 아무 칸</td>
+</tr>
+<tr>
+<td>캐시에 데이터와 함께 적는 것</td>
+<td>Tag</td>
+<td>주소 전체</td>
+<td>칸마다 Tag</td>
+</tr>
+<tr>
+<td>찾는 법</td>
+<td>Index 로 칸 → Tag 한 번 비교</td>
+<td>적힌 주소 모두와 비교</td>
+<td>Index 로 집합 → 집합 안에서 Tag 비교</td>
+</tr>
+<tr>
+<td>좋은 점</td>
+<td>간단하고 쌈</td>
+<td>유연함 (자리 다툼 없음)</td>
+<td>둘의 절충</td>
+</tr>
+<tr>
+<td>나쁜 점</td>
+<td>같은 Index 끼리 밀어내 실패율 높음</td>
+<td>병렬 비교기가 복잡하고 비쌈</td>
+<td>집합이 클수록 단어가 커지고 비교 회로가 늘어남</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>가상기억장치 — 보조기억장치를 주기억장치처럼 쓴다</strong><br />
+  주기억장치 용량이 모자란 문제를 푸는 방법입니다. 프로그램을 블록(보통 페이지) 단위로 나눠, 지금 실행에 필요한 블록만 주기억장치에 올리고 나머지는 보조기억장치에 두었다가 필요할 때 불러옵니다. 자주 쓰는 부분을 주기억장치에 두므로 보조기억장치 값으로 주기억장치에 가까운 성능을 내고, <strong>주기억장치보다 큰 프로그램도 실행</strong>할 수 있습니다. 이 일은 운영체제가 맡아서, CPU 는 프로그램 전체가 주기억장치에 올라와 있는 것처럼 씁니다.<br />
+  CPU(프로그램의 명령어)가 내는 주소는 모두 <strong>가상주소</strong>이고, 주기억장치의 실제 칸을 가리키는 주소는 <strong>물리주소</strong>입니다. 그래서 주기억장치에 가려면 먼저 주소변환표(매핑표)로 가상주소를 물리주소로 바꾼 뒤 접근합니다. 바꾸는 방법이 페이징과 세그먼트입니다.</li>
+<li><strong>페이징과 세그먼트 — 같은 크기로 자르나, 뜻대로 자르나</strong><br />
+  페이징은 가상주소 공간과 주기억장치를 <strong>같은 고정 크기</strong>로 자릅니다. 가상 쪽 조각이 페이지, 주기억장치 쪽 조각이 프레임입니다. 세그먼트는 프로그램을 <strong>논리적 의미 단위</strong>로 나누므로 조각마다 <strong>크기가 다릅니다(가변 길이)</strong>. 책을 20쪽씩 자르면 페이징, 장(章)별로 나누면 세그먼트입니다.<br />
+  그림 읽는 법(페이징): 가상주소는 페이지 번호 101 과 상대위치 0101010011 로 나뉩니다. 변환표의 101번 줄을 보면 프레임 번호 01, 존재 유무 1(주기억장치에 있음)이므로 물리주소는 01 과 0101010011, 곧 <strong>프레임 1 의 0101010011 번지</strong>입니다. 페이지 번호만 프레임 번호로 바뀌고 상대위치는 그대로입니다. 페이지와 프레임의 크기가 같아서 상대위치를 그대로 쓸 수 있습니다. 존재 유무가 0 인 페이지는 아직 보조기억장치에 있어서 먼저 주기억장치로 불러와야 합니다.</li>
+</ul>
+<p><a class="zoom" href="img/11_paging.png" target="_blank"><img alt="페이징 주소 변환 흐름" src="img/11_paging.png" /></a></p>
+<ul>
+<li><strong>보조기억장치 ① — 접근 방법과 디스크 용어</strong><br />
+<strong>순차접근</strong>은 처음부터 차례로 훑어 찾는 방식(자기테이프, 일괄처리), <strong>직접접근</strong>은 원하는 레코드로 바로 가는 방식(실시간 처리)입니다. 자기디스크 판(플래터)의 동심원 하나가 <strong>트랙</strong>, 트랙을 나눈 조각이 <strong>섹터</strong>로 실제 입출력 단위입니다(전통적으로 512B, 4KB 로 전환). 판이 여러 장일 때 같은 번호 트랙을 위아래로 묶은 것이 <strong>실린더</strong>입니다. 디스크를 돌리는 방식은 등각속도(CAV, 회전수가 늘 같음, 주로 HDD)와 등선속도(CLV, 트랙을 지나는 속도가 늘 같아 회전수가 바뀜, 주로 CD-ROM)로 나뉩니다. 자세한 차이는 아래 표에 있습니다.</li>
+<li><strong>보조기억장치 ② — SSD 와 RAID</strong><br />
+  SSD 는 회전하는 자기디스크 대신 반도체(NAND 플래시)를 써서 빠르고, 움직이는 부품이 없어 소음이 없고 전력이 적게 듭니다. 쓰기는 <strong>페이지</strong>(보통 4KB) 단위, 지우기는 여러 페이지를 묶은 <strong>블록</strong> 단위입니다. 이 구조를 파일시스템이 그대로 쓸 수 없어서, SSD 컨트롤러의 <strong>FTL(플래시 변환 계층)</strong> 이 논리 섹터 주소를 물리 블록·페이지 주소로 바꿔 SSD 를 하드디스크처럼 보이게 합니다.<br />
+<strong>RAID</strong> 는 비싼 대용량 디스크 하나(SLED) 대신 싸고 작은 디스크 여러 개를 묶어 하나처럼 쓰는 방식입니다. 데이터를 여러 디스크에 나눠 병렬로 처리해 전송률을 높이지만, 운영체제는 디스크 하나로 인식합니다. 디스크가 많을수록 고장도 잦아져 오류 검출용 패리티를 담을 여분 디스크가 필요합니다. 0~6 레벨 7종류는 서로 특성이 다를 뿐 위아래(계층) 관계가 없습니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>캐시 vs 가상기억장치</td>
+<td>캐시: CPU 와 주기억장치의 <strong>속도 차이</strong>를 줄임, 블록 단위로 주고받음</td>
+<td>가상: 주기억장치의 <strong>용량 부족</strong>을 메움, 페이지(또는 세그먼트) 단위</td>
+</tr>
+<tr>
+<td>가상주소 vs 물리주소</td>
+<td>가상: 프로그램(CPU)이 쓰는 주소</td>
+<td>물리: 주기억장치의 실제 칸 주소</td>
+</tr>
+<tr>
+<td>페이징 vs 세그먼트</td>
+<td>페이징: 같은 고정 크기, 페이지 ↔ 프레임</td>
+<td>세그먼트: 논리적 의미 단위, 크기가 제각각(가변 길이)</td>
+</tr>
+<tr>
+<td>연관사상 vs 연관기억장치(10강)</td>
+<td>연관사상: 블록을 캐시 아무 칸에나 넣는 <strong>규칙</strong></td>
+<td>연관기억장치: 내용으로 병렬 검색하는 <strong>기억장치</strong> (연관사상의 주소 비교가 이 원리)</td>
+</tr>
+<tr>
+<td>순차접근 vs 직접접근</td>
+<td>순차: 처음부터 차례로, 자기테이프, 일괄처리</td>
+<td>직접: 원하는 곳으로 바로, 검색이 빨라 실시간 처리</td>
+</tr>
+<tr>
+<td>트랙 vs 실린더</td>
+<td>트랙: 판 한 장 위의 동심원 하나(섹터로 나뉨)</td>
+<td>실린더: 여러 판에서 같은 번호 트랙을 위아래로 묶은 것</td>
+</tr>
+<tr>
+<td>등각속도(CAV) vs 등선속도(CLV)</td>
+<td>CAV: 회전수(RPM) 일정, 안쪽·바깥쪽 트랙에 같은 양을 담아 바깥쪽 밀도가 낮음, 제어가 단순하고 빠름, 주로 HDD</td>
+<td>CLV: 선속도 일정, 트랙마다 담는 양이 달라 회전수가 바뀜, 주로 CD-ROM</td>
+</tr>
+<tr>
+<td>SSD 페이지 vs 블록</td>
+<td>페이지: <strong>쓰기</strong> 단위(보통 4KB)</td>
+<td>블록: 여러 페이지의 묶음, <strong>삭제</strong> 단위</td>
+</tr>
+<tr>
+<td>IRG vs IBG (자기테이프)</td>
+<td>IRG: 레코드 하나씩 기록할 때 레코드 사이 간격</td>
+<td>IBG: 여러 레코드를 블록으로 묶어 기록할 때 블록 사이 간격</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>캐시와 주기억장치 사이에서 블록을 어디에 둘지 정하는 규칙 = 사상(mapping) (기출). blocking·paging·buffering 이 아님</li>
+<li>사상 세 방식의 차이: 직접 = 한 칸만, 연관 = 아무 칸(주소와 데이터를 함께 저장), 집합-연관 = 한 Index 에 여러 블록(집합)</li>
+<li>Tag·Index 비트 수: 주기억장치 32K(2¹⁵) → 주소 15비트, 캐시 512(2⁹) → Index 9비트, Tag = 15 − 9 = 6비트</li>
+<li>직접사상에서 Index 는 같고 Tag 가 다르면 미스 → 그 칸의 Tag 와 데이터를 교체. 이런 번지를 번갈아 쓰면 실패율이 높아짐</li>
+<li>연관사상의 단점 = 모든 주소를 비교해야 해서 병렬 비교기가 복잡하고 비쌈. 집합-연관에서 적중률을 높이려면 집합 크기를 늘림(대가: 단어 크기와 비교 회로 증가)</li>
+<li>「물리주소·페이지·세그먼트」 같은 낱말과 가장 관계 깊은 기억장치 = 가상기억장치 (기출)</li>
+<li>「프로그램이 쓸 수 있는 주소 공간보다 주기억장치가 작아서 보조기억장치의 일부까지 포함하는 기억장치」 = 가상기억장치 (기출)</li>
+<li>페이징은 페이지와 같은 크기의 프레임, 세그먼트는 가변 길이. 변환표의 세 칸 = 페이지 번호·프레임 번호·존재 유무</li>
+<li>실린더 = 여러 판에서 같은 번호 트랙의 모음, 섹터 = 물리적 입출력 단위</li>
+<li>CAV(회전수 일정, HDD) vs CLV(선속도 일정, 회전수가 바뀜, CD-ROM)</li>
+<li>SSD: 쓰기 = 페이지, 삭제 = 블록, FTL = 논리 섹터 주소를 물리 블록·페이지 주소로 변환</li>
+<li>RAID: 싼 디스크 여럿을 하나처럼(SLED 대체), 운영체제는 하나로 인식, 0~6 레벨 7종은 계층 관계 없음, 패리티용 여분 디스크가 필요</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s14"><h2><span class="no">12강</span>입출력시스템 구성요소<small>입출력장치, 제어기, 인터페이스</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>입출력장치는 CPU·기억장치와 속도도, 한 번에 다루는 데이터 크기도, 오류가 나는 정도도 달라서 그냥 이어 붙일 수 없습니다. 그래서 둘 사이에 차이를 메워 주는 부품을 끼웁니다. <strong>「입출력장치 → 장치 제어기 → 인터페이스 → 입출력버스 → 컴퓨터」 로 이어지고, 그 가운데 인터페이스가 속도·처리단위·에러율 세 가지 차이를 메우는 통역사</strong> 라는 것만 잡으면 이 강이 정리됩니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>입출력장치는 CPU 와 「말이 다른」 장치라 바로 이을 수 없다</strong><br />
+  입출력장치(키보드·모니터·디스크 등)는 사용자나 바깥 매체와 컴퓨터 사이에서 정보를 옮기는 장치입니다. CPU·기억장치에 비해 ① 속도가 느리고 ② 다루는 데이터 단위가 다르며(기억장치는 단어, 입출력장치는 문자 1바이트) ③ 오류가 더 잘 나고 ④ CPU 박자와 상관없이 스스로 움직입니다(동작의 자율성). 이 차이 때문에 기억장치와 입출력장치를 직접 연결해 입출력할 수 없고, 사이에 제어기와 인터페이스가 필요합니다.</li>
+<li><strong>부품은 장치 쪽에서 컴퓨터 쪽으로 차례로 이어진다</strong><br />
+  입출력장치 → 입출력장치 제어기(장치를 실제로 움직임) → 입출력장치 인터페이스(차이를 메움) → 입출력버스(인터페이스와 컴퓨터를 잇는 길), 이 넷이 기본 입출력시스템입니다. 기본 시스템은 입출력 제어를 CPU 가 직접 하느라 하던 프로그램이 늦어지므로 키보드·모니터 같은 느린 장치에만 씁니다. 여기에 입출력제어기를 하나 더 두어 CPU 대신 입출력을 맡기면 「입출력제어기를 사용한 입출력시스템」이 됩니다. 아래 두 그림은 아래에서 위로 입출력버스 → 인터페이스 → 장치 제어기 → 입출력장치가 똑같이 쌓여 있고, 왼쪽은 중앙처리장치가 입출력버스에 바로 붙어 직접 챙기며 오른쪽은 주황색 입출력제어기가 그 사이에서 대신 맡는다는 점만 다릅니다.</li>
+</ul>
+<p><a class="zoom" href="img/12_io_system.png" target="_blank"><img alt="기본 시스템과 입출력제어기 사용 시스템" src="img/12_io_system.png" /></a></p>
+<ul>
+<li><strong>장치 제어기는 「그 장치 전담」, 입출력제어기는 「여러 장치 공통 업무」</strong><br />
+  입출력장치 제어기는 장치마다 다른 고유 기능, 곧 모터를 돌리거나 매체를 입출력 위치에 맞추는 일로 장치를 직접 구동합니다. 그래서 다른 부품이 모두 논리회로인 것과 달리 아날로그 회로를 포함합니다. 입출력제어기는 여러 장치에 공통인 일, 곧 인터페이스와 컴퓨터 사이의 데이터 전송을 제어하며, CPU 개입 없이 일하도록 자체 프로그램 수행 능력을 갖습니다. 입출력제어기는 성능에 따라 CPU, DMA 제어기, 채널, 입출력 프로세서 등으로 만들어지는데, 이 방식들이 14강의 주제입니다.</li>
+<li><strong>인터페이스(입출력포트)는 세 가지 차이를 메운다</strong><br />
+  인터페이스는 입출력포트(I/O port)라고도 하며, 컴퓨터 내부장치(CPU·주기억장치)와 입출력장치의 차이를 해결하는 하드웨어입니다. 메우는 차이는 딱 셋이고, 차이마다 해결 도구가 정해져 있습니다. 이 강의 나머지는 모두 아래 표의 오른쪽 칸을 하나씩 풀어 쓴 것입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>차이</th>
+<th>무엇이 문제인가</th>
+<th>인터페이스의 해결 도구</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터 전송속도</td>
+<td>CPU 는 빠르고 장치는 느림</td>
+<td>입출력 데이터 버퍼 + B·D 플래그</td>
+</tr>
+<tr>
+<td>데이터 처리단위</td>
+<td>기억장치는 단어, 장치는 문자(1바이트)</td>
+<td>1바이트 버퍼, 직렬·병렬 전송, 시프트 레지스터, 계수기, 장치번호 디코더</td>
+</tr>
+<tr>
+<td>에러율</td>
+<td>장치 쪽은 잡음·매체 노후화로 오류가 잘 남</td>
+<td>패리티 비트, 되울림, 입출력반복, 오류검사/수정코드</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>속도 차이 → 버퍼에 맡겨 두고 깃발 두 개로 상태를 알린다</strong><br />
+  빠른 쪽과 느린 쪽 사이에 데이터를 잠깐 맡아 두는 버퍼를 두고, 그 상태를 깃발(플래그) 두 개로 표시합니다. B(busy)는 「장치가 일하는 중」(1 이면 동작 중), D(done)는 「버퍼 쪽 준비가 끝났다」(1 이면 입력은 새 데이터가 들어와 읽을 수 있음, 출력은 버퍼에 다음 데이터를 넣을 수 있음)입니다. CPU 는 장치를 붙잡고 기다리지 않고 다른 일을 하다가 D=1 이 되면 확인하면 됩니다. 속도 차이를 제어 신호(깃발)로 조정하는 것입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>B</th>
+<th>D</th>
+<th>강의록의 뜻</th>
+<th>이렇게 읽으면 쉽다</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>입출력장치 휴지 상태</td>
+<td>장치가 쉬는 중</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>금지 상태</td>
+<td>장치를 안 쓰는데(B=0) 버퍼 준비가 끝났다(D=1)는, 앞뒤가 안 맞는 조합</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>입출력 작업 중</td>
+<td>장치가 일하는 중이니 기다린다</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>입력버퍼에서 읽거나 출력버퍼에 넣을 수 있음</td>
+<td>버퍼가 준비됐으니 지금 옮긴다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>입력 한 바이트를 깃발로 따라가 보기</strong><br />
+  B←1 은 B 에 1 을 넣는다는 뜻입니다(앞의 기호 읽는 법 참고). 입력제어기가 B←1(시작) → D=0 이면 입력장치가 버퍼에 데이터를 넣고 D←1(채웠다) → 입력제어기가 (B, D) = (1, 1) 을 확인하고 데이터를 가져감(다른 값이면 보류) → D←0(비웠다, 다음 데이터 받을 준비) → 마지막 데이터면 B←0(끝), 아니면 둘째 단계부터 되풀이. 출력도 같은 B·D 깃발로 진행하며, 출력제어기가 버퍼에 넣고 출력장치가 꺼내 가는 차례입니다.</li>
+<li><strong>단위 차이 → 1바이트 버퍼, 그리고 직렬·병렬 전송</strong><br />
+  기억장치는 단어 단위, 입출력장치는 문자(1바이트) 단위라서 인터페이스의 버퍼 크기는 1바이트입니다. 인터페이스와 입출력제어기 사이는 늘 병렬(8비트를 한꺼번에)로 주고받고, 입출력장치와 인터페이스 사이는 장치 종류에 따라 직렬 또는 병렬입니다. 직렬은 선 한 가닥으로 한 비트씩 보내므로 멀어도 선값이 싸서 키보드·모니터 같은 느린 장치에 쓰고, 병렬은 한 바이트를 한꺼번에 보내느라 선이 최소 8가닥 필요해 가까울 때만 씁니다(디스크, 거리를 줄이려 본체 안에 둠).</li>
+<li><strong>인터페이스 안의 나머지 부품: 시프트 레지스터·계수기·장치번호 디코더</strong><br />
+  직렬로 주고받는 장치라면 버퍼는 시프트 레지스터입니다. 장치 쪽에서는 한 비트씩 밀어 넣고(직렬) 제어기 쪽에서는 8비트를 한꺼번에 읽을 수 있어(병렬), 직렬과 병렬을 이어 줍니다. 계수기는 0~7 을 세는 카운터라 7 이면 8비트, 곧 한 바이트가 다 지나갔다는 뜻이므로 입력 인터페이스는 D 를 1 로(새 데이터 도착), 출력 인터페이스는 D 를 0 으로(내보내기 끝) 바꿉니다. 장치번호 디코더는 장치번호 버스로 온 장치번호를 해독해 여러 장치 가운데 「나를 부른 것」인지 가립니다. 아래 그림의 점선 상자가 인터페이스 하나로, 왼쪽 빠른 컴퓨터 쪽과 오른쪽 느린 장치 쪽 사이에서 데이터는 가운데 1바이트 버퍼를 지나고 B·D 가 그 상태를 알립니다.</li>
+</ul>
+<p><a class="zoom" href="img/12_interface_parts.png" target="_blank"><img alt="입출력장치 인터페이스 안의 구성" src="img/12_interface_parts.png" /></a></p>
+<ul>
+<li><strong>에러율 차이 → 오류 검사 네 가지, 쓰이는 곳과 짝지어 기억한다</strong><br />
+  입출력장치는 전압 잡음, 매체 노후화, 정전기·습도 같은 이유로 오류가 날 가능성이 늘 있어 오류 검출·복구 기능을 갖춥니다. 패리티 비트는 1 의 개수를 짝수(짝수 패리티)나 홀수(홀수 패리티)로 맞추려고 붙이는 비트 하나입니다. 예를 들어 데이터 1011001 은 1 이 4개라서 짝수 패리티면 0, 홀수 패리티면 1 을 붙여 보냅니다. 오는 길에 한 비트가 뒤집히면 1 의 개수의 짝·홀이 바뀌어 받는 쪽이 오류를 알아챕니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>하는 일</th>
+<th>주로 쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>패리티 비트</td>
+<td>바이트마다 검사용 비트 1개를 붙여 보내고, 받는 쪽이 맞춰 봄</td>
+<td>입출력되는 바이트</td>
+</tr>
+<tr>
+<td>되울림(echo back)</td>
+<td>친 글자를 화면(CRT)에 다시 보여 눈으로 확인</td>
+<td>키보드</td>
+</tr>
+<tr>
+<td>입출력반복(retry)</td>
+<td>잘못 읽으면 옳게 읽힐 때까지 다시 읽음. 정한 횟수를 넘기면 타임아웃</td>
+<td>자기디스크·자기테이프</td>
+</tr>
+<tr>
+<td>오류검사/수정코드</td>
+<td>비트를 여러 개 붙여 오류를 찾고(검사), 고치기까지(수정)</td>
+<td>코드가 길어 주기억장치 정보</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기본 vs 입출력제어기 사용 시스템</td>
+<td>기본: 입출력제어기 없음, CPU 가 직접 제어 → 프로그램 지연, 느린 장치용</td>
+<td>입출력제어기 사용: 제어기가 CPU 대신 입출력 → 지연 해결</td>
+</tr>
+<tr>
+<td>입출력장치 제어기 vs 입출력제어기</td>
+<td>장치 고유 기능(모터·매체 정렬), 아날로그 회로 포함</td>
+<td>장치 공통 기능(데이터 전송 제어), 자체 프로그램 수행 능력</td>
+</tr>
+<tr>
+<td>B vs D 플래그</td>
+<td>B(busy): 장치가 동작 중이면 1</td>
+<td>D(done): 버퍼에 새 데이터가 있으면 1</td>
+</tr>
+<tr>
+<td>직렬 vs 병렬 전송</td>
+<td>직렬: 회선 1개, 멀어도 저렴, 키보드·모니터</td>
+<td>병렬: 회선 8개 이상, 가까울 때만, 디스크</td>
+</tr>
+<tr>
+<td>계수기가 7일 때</td>
+<td>입력 인터페이스: D ← 1</td>
+<td>출력 인터페이스: D ← 0</td>
+</tr>
+<tr>
+<td>되울림 vs 입출력반복</td>
+<td>되울림: 키보드, 화면으로 확인</td>
+<td>입출력반복: 디스크·테이프, 다시 읽기</td>
+</tr>
+<tr>
+<td>오류검사코드 vs 오류수정코드</td>
+<td>오류가 있는지 검사만</td>
+<td>검사 + 찾은 오류를 고침</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>인터페이스가 해결하는 차이 = 데이터 전송속도·데이터 처리단위·에러율. 「데이터 신호 종류의 차이」는 아니다 (기출)</li>
+<li>인터페이스에 들어가는 하드웨어 = 데이터 버퍼, 장치 상태 플래그(B·D), 장치번호 디코더. 멀티플렉서는 아니다 (기출)</li>
+<li>입출력장치 인터페이스의 다른 이름 = 입출력포트(I/O port)</li>
+<li>입출력장치의 특성: 느림, 데이터 단위가 다름, 오류율 높음, 그러나 동작의 자율성 보장</li>
+<li>기본 입출력시스템은 CPU 가 직접 제어해 비효율적이라 느린 장치(키보드·모니터)에만 쓴다</li>
+<li>B·D 네 상태: 00 휴지, 01 금지, 10 작업 중, 11 읽기·넣기 가능</li>
+<li>직렬 = 회선 1개·멀어도 저렴·키보드와 모니터 / 병렬 = 최소 8회선·가까울 때만·디스크</li>
+<li>비트 계수기 7 → 입력 인터페이스는 D←1, 출력 인터페이스는 D←0</li>
+<li>오류 대응 짝: 되울림–키보드, 입출력반복–디스크·테이프(타임아웃), 오류검사/수정코드–주기억장치 정보</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s15"><h2><span class="no">13강</span>입출력버스와 비동기 전송<small>버스 중재, 스트로브·핸드셰이킹</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>버스는 여러 장치가 함께 쓰는 길 하나입니다. 1차선 다리 하나를 여러 차가 나눠 건너는 것과 같아서 규칙이 두 가지 필요합니다. <strong>「누가 먼저 쓰나」를 정하는 것이 버스 중재(BR → BG → BB), 「언제 보냈고 제대로 받았나」를 맞추는 것이 비동기 전송의 제어 신호(스트로브·핸드셰이킹)</strong> 입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>버스는 「주장치가 부르고 종장치가 응한다」 — 그래서 주소선만 한 방향</strong><br />
+  버스는 CPU·기억장치·입출력장치 등이 정보를 주고받는 공용 통신회선입니다. 버스 사용권을 따내 전송을 지휘하는 쪽이 주장치, 주장치가 시키는 대로 데이터를 주고받는 쪽이 종장치입니다. 선은 셋입니다. 제어회선은 읽기(R)·쓰기(W) 신호와 상태정보를 주고받아 양방향, 주소회선은 주장치가 상대 종장치의 주소를 보낼 때만 쓰여 단방향, 데이터회선은 읽을 때와 쓸 때 흐름이 반대라 양방향입니다. 주소는 주장치만 보내니 한 방향, 나머지는 서로 오가니 양방향이라고 이해하면 됩니다.</li>
+<li><strong>입출력버스도 데이터·주소·제어 세 갈래</strong><br />
+  입출력데이터버스는 데이터를 나르고, 입출력주소버스는 입출력제어기가 장치번호를 보내 「이번엔 이 장치」를 고르며, 입출력제어버스는 입출력 개시(시작) 신호를 보냅니다. 주소버스는 장치번호를 그대로 싣는 길이라 비트 수가 장치번호의 비트 수와 같습니다(장치번호가 4비트면 주소버스도 4비트). 입출력버스는 데이터 폭이 1바이트, 주기억장치버스는 1단어라서 둘을 직접 잇지 못하고 입출력제어기를 사이에 둡니다. 두 버스를 따로 쓰면 독립 입출력버스, 주기억장치버스를 입출력에도 같이 쓰면 주기억장치-입출력 공용버스입니다.</li>
+<li><strong>길은 하나, 쓰려는 장치는 여럿 → 요청하고 허락받는다(BR → BG → BB)</strong><br />
+  버스는 회선 하나를 여러 장치가 시간을 나눠 번갈아 씁니다(멀티플렉싱). 여러 장치가 동시에 쓰겠다고 하면 다툼(버스경합)이 생기므로, 기준을 정해 순서대로 쓰게 하는 것이 버스중재이고 그 하드웨어가 버스중재기입니다. 절차는 손들기 → 허락 → 사용 중 팻말입니다. ① BR(Bus Request, 버스요청): 장치 → 중재기, 「쓰고 싶어요」 ② BG(Bus Grant, 버스허용): 중재기 → 장치, 「쓰세요」 ③ BB(Bus Busy, 버스사용중): 허락받은 장치 → 중재기, 「지금 쓰는 중」을 알리고 버스를 씀. 중재기가 보내는 것은 BG 하나뿐이고 BR·BB 는 장치가 보냅니다.</li>
+<li><strong>중재 방식 셋은 「허락 신호(BG)가 어떻게 전달되나」로 갈린다</strong><br />
+  BG 를 보내는 방법이 다르니 우선순위를 정하는 주체도 달라집니다. 아래 그림에서 주황 선이 BR(요청), 초록 선이 BG(허락)입니다. ①은 장치마다 초록 선이 중재기까지 따로 있어 중재기가 모두 보고 고르고, ②는 초록 선 하나가 장치0 → 1 → 2 로 이어져 허락이 가까운 장치부터 지나가며, ③은 파란 폴링선으로 장치번호를 차례로 불러 봅니다. 데이지 체인에서는 요청한 장치가 BG 를 다음으로 넘기지 않고 자기가 쓰므로, 줄 앞쪽(중재기에 가까운 쪽)이 언제나 먼저입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>방식</th>
+<th>연결</th>
+<th>우선순위는 누가·어떻게</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>중앙집중식 병렬중재</td>
+<td>장치마다 BR·BG 선이 따로 중재기까지</td>
+<td>중재기 <strong>안의</strong> 논리회로</td>
+<td>높은 순위 장치의 독점을 막는 알고리즘이 있어야 공평</td>
+</tr>
+<tr>
+<td>데이지 체인(직렬중재)</td>
+<td>BG 선 하나가 장치들을 줄줄이 이음</td>
+<td>중재기에 <strong>가까울수록</strong> 높음. 중재기 <strong>밖의</strong> 데이지 체인 하드웨어가 정함</td>
+<td>앞 장치가 요청하지 않았으면 BG 를 다음 장치로 넘김</td>
+</tr>
+<tr>
+<td>폴링</td>
+<td>모든 장치에 공통인 폴링선 하나</td>
+<td>중재기가 장치번호를 정해진 순서로 폴링선에 보냄(폴링계수)</td>
+<td>순위를 마음대로 바꿀 수 있지만, 하나씩 불러 보느라 절차가 김</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/13_bus_arbitration.png" target="_blank"><img alt="버스중재 세 방식 비교" src="img/13_bus_arbitration.png" /></a></p>
+<ul>
+<li><strong>입출력장치는 제 박자로 움직이니(비동기) 「언제 보냈는지」를 신호로 알려야 한다</strong><br />
+  동기식 전송은 두 장치가 같은 클럭(박자) 신호에 맞춰 보내는 것이고, 비동기식은 각자 자기 클럭으로 움직이는 것입니다. 입출력장치는 CPU 와 상관없이 자율적으로 동작하므로 비동기 장치입니다. 박자가 다르면 받는 쪽은 데이터가 언제 오는지 모르고, 일방적으로 보내면 받지 못했는데도 받은 것으로 착각할 수 있습니다. 그래서 데이터선과 따로 「지금 보낸다」를 알리는 제어 신호를 주고받는데, 그 방법이 스트로브와 핸드셰이킹입니다.</li>
+<li><strong>스트로브: 제어선 1개, 한쪽만 「지금이야」 하고 알린다</strong><br />
+  송신 쪽이 데이터를 데이터버스에 안정적으로 올린 뒤 스트로브 신호를 보내면, 수신 쪽이 그 신호를 보고 데이터를 받습니다(데이터는 받을 만큼 충분히 오래 버스에 있어야 합니다). 거꾸로 수신 쪽이 먼저 스트로브로 「보내 줘」 하면 송신 쪽이 데이터를 올리는 방식도 있습니다. 어느 쪽이든 신호가 한 방향뿐이라, 송신 쪽은 상대가 확실히 받았는지, 수신 쪽은 데이터가 정확히 버스에 실렸는지 알 수 없습니다. 이것이 스트로브의 단점입니다.</li>
+<li><strong>핸드셰이킹: 제어선 2개, 「보냈어」 「받았어」 서로 답한다 → 더 믿을 만하다</strong><br />
+  송신 쪽과 수신 쪽이 서로에게 제어 신호를 보내므로 신호선이 두 개입니다. 송신 쪽이 데이터를 올리고 「보냈어」(데이터 활성 신호) → 수신 쪽이 받고 「받았어」(데이터 수신 신호) → 둘 다 신호를 거두고 다음 데이터로 넘어갑니다. 상대의 답을 확인해야 다음 단계로 가므로 어느 한쪽이 잘못되면 전송이 이루어지지 않고, 그래서 신뢰성이 높습니다. 일정 시간 기다려도 완전한 전송이 안 되면 에러로 인정하고 인터럽트를 일으켜 검사하며, 송신 장치 하나에서 수신 장치 여럿으로 보낼 수도 있습니다. 아래 그림에서 세로 점선은 시간(위 → 아래), 가로 화살표는 신호입니다. 왼쪽 스트로브는 되돌아오는 답이 없고(빨간 X), 오른쪽 핸드셰이킹은 ②「보냈어」와 ④「받았어」가 오갑니다.</li>
+</ul>
+<p><a class="zoom" href="img/13_strobe_handshake.png" target="_blank"><img alt="스트로브와 핸드셰이킹 신호 순서" src="img/13_strobe_handshake.png" /></a></p>
+<ul>
+<li><strong>비동기 직렬 전송: 쉬는 회선은 1, 시작비트 0 으로 「시작」, 정지비트 1 로 「끝」</strong><br />
+  직렬 전송에는 두 장치가 공통 클럭 박자에 맞추는 동기식과, 문자마다 표시 비트를 끼워 넣는 비동기식이 있습니다. 비동기 직렬 전송은 문자 하나를 시작비트 + 데이터비트 + 정지비트로 묶어 보냅니다. 아무것도 안 보낼 때 회선은 1 이므로, 시작비트는 반드시 0 이어야 「바뀌었다 = 시작」이 눈에 띕니다. 문자가 끝나면 정지비트가 회선을 최소 1비트 이상 1 로 되돌려 끝을 알리고, 그래야 다음 문자의 시작비트(0)도 다시 알아볼 수 있습니다. 회선 모양으로 쓰면 「1 1 1(쉬는 중) → 0(시작) → 데이터비트 → 1(정지) → 1 1(쉬는 중)」입니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>주장치 vs 종장치</td>
+<td>버스 사용권을 얻어 전송을 지휘</td>
+<td>주장치의 요구대로 데이터 전달</td>
+</tr>
+<tr>
+<td>회선 방향</td>
+<td>제어회선·데이터회선: 양방향</td>
+<td>주소회선: 단방향(주장치 → 종장치)</td>
+</tr>
+<tr>
+<td>버스 중재 vs 전송 제어</td>
+<td>중재: 누가 버스를 쓸지(병렬중재·데이지 체인·폴링)</td>
+<td>전송 제어: 데이터를 언제 보냈고 받았는지(스트로브·핸드셰이킹)</td>
+</tr>
+<tr>
+<td>중앙집중식 병렬 vs 데이지 체인</td>
+<td>장치마다 독립 BR·BG 선, 우선순위는 중재기 내부 논리회로</td>
+<td>BG 를 가까운 장치부터 차례로, 우선순위는 외부 데이지 체인 하드웨어</td>
+</tr>
+<tr>
+<td>데이지 체인 vs 폴링</td>
+<td>순위 = 중재기와의 거리(고정)</td>
+<td>순위를 임의로 바꿀 수 있음, 대신 절차가 김</td>
+</tr>
+<tr>
+<td>동기 vs 비동기 전송</td>
+<td>같은 클럭에 맞춰 전송</td>
+<td>각자 독립된 클럭, 입출력장치가 해당</td>
+</tr>
+<tr>
+<td>스트로브 vs 핸드셰이킹</td>
+<td>제어선 1개, 상대가 받았는지 모름</td>
+<td>제어 신호선 2개, 서로 확인 → 신뢰성 높음</td>
+</tr>
+<tr>
+<td>병렬 vs 직렬 전송</td>
+<td>n비트를 n개 회선으로 동시에, 빠름, 단거리·고속</td>
+<td>한 회선으로 한 비트씩, 느리지만 저렴, 입출력장치와 주로 사용</td>
+</tr>
+<tr>
+<td>동기 직렬 vs 비동기 직렬</td>
+<td>공통 클럭, 동기 신호를 주기적으로 보냄</td>
+<td>문자마다 시작비트·정지비트 삽입</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>버스 중재 방법 = 중앙집중식 병렬중재·데이지 체인·폴링. 「우선순위 인코더 방법」은 아니다 (기출)</li>
+<li>외부 하드웨어 회로로 우선순위를 정하는 중재 = 데이지 체인. 오답 보기였던 핸드셰이킹·입출력 제어방식·프로그램 제어방식은 중재 방법이 아니다 (기출)</li>
+<li>중재기에서 가까운 순으로 우선순위가 주어지는 중재 = 데이지 체인 (기출)</li>
+<li>버스 사용 신호 순서와 방향: BR(장치 → 중재기) → BG(중재기 → 장치) → BB(장치 → 중재기)</li>
+<li>여러 장치가 동시에 버스를 요청해 생기는 경쟁 = 버스경합</li>
+<li>주소회선만 단방향, 제어·데이터회선은 양방향</li>
+<li>입출력주소버스의 비트 수 = 장치번호의 비트 수, 입출력제어버스 = 입출력 개시 신호</li>
+<li>입출력버스(1바이트)와 주기억장치버스(1단어)는 입출력제어기로 연결</li>
+<li>스트로브의 단점(받았는지 모름)을 핸드셰이킹이 보완, 핸드셰이킹은 신호선 2개</li>
+<li>핸드셰이킹: 일정 시간 안에 전송이 안 되면 에러로 보고 인터럽트 발생, 하나의 송신 → 여러 수신 가능</li>
+<li>비동기 직렬: 쉬는 회선 1, 시작비트 항상 0, 정지비트는 회선을 1비트 이상 1 로 유지</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s16"><h2><span class="no">14강</span>입출력 제어<small>프로그램·인터럽트, DMA, 채널</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>느린 입출력 때문에 CPU 가 시간을 버리지 않게 하려는 방법들이 차례로 나옵니다. 사장(CPU)이 택배 일을 점점 남에게 맡기는 과정과 같습니다. <strong>「CPU 가 계속 확인하며 기다림(프로그램 입출력) → 장치가 준비되면 알려 줌(인터럽트) → CPU 를 거치지 않고 기억장치와 직접 주고받음(DMA) → 입출력 전용 처리기에 통째로 맡김(채널)」, 뒤 방식이 앞 방식의 낭비를 고친다</strong> 는 흐름 하나로 이 강이 정리됩니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>입출력 제어는 세 방식, 뒤 방식이 앞 방식의 낭비를 고친다</strong><br />
+  입출력은 CPU 보다 훨씬 느리고, 장치가 자율적으로 움직여 CPU 와 박자를 맞춰 일률적으로 제어할 수 없으며, 전체 처리시간에서 차지하는 비중도 큽니다. 그래서 입출력을 누가 맡느냐에 따라 중앙처리장치에 의한 제어, DMA 에 의한 제어, 채널에 의한 제어 세 방식이 있고, 중앙처리장치에 의한 제어 안에 다시 프로그램에 의한 입출력과 인터럽트에 의한 입출력이 있습니다. 아래 표를 위에서 아래로 읽으면 CPU 가 입출력에서 점점 손을 뗍니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>방식</th>
+<th>CPU 는 무엇을 하나</th>
+<th>남는 낭비 → 다음 방식이 고침</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>프로그램에 의한 입출력</td>
+<td>D 플래그가 1 이 될 때까지 계속 확인하며 기다림</td>
+<td>기다리는 시간 전부 → 인터럽트</td>
+</tr>
+<tr>
+<td>인터럽트에 의한 입출력</td>
+<td>다른 일을 하다가 장치가 알려 오면 데이터를 옮김</td>
+<td>옮길 때마다 인터럽트 처리 → DMA</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>처음에 정보만 넘기고, 끝날 때 INT 를 한 번 받음</td>
+<td>DMA 제어기가 지능적이지 않음 → 채널</td>
+</tr>
+<tr>
+<td>채널</td>
+<td>채널프로그램을 준비해 두고 통째로 맡김</td>
+<td>하드웨어 비용이 늘어남</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/14_cpu_time_compare.png" target="_blank"><img alt="프로그램 인터럽트 DMA의 CPU 시간 비교" src="img/14_cpu_time_compare.png" /></a></p>
+<ul>
+<li><strong>프로그램에 의한 입출력 — CPU 가 D 플래그를 계속 확인하며 기다린다</strong><br />
+  CPU 가 입출력제어기 노릇까지 하는 기본 입출력시스템의 방식으로, 데이터는 인터페이스의 버퍼와 CPU 안 레지스터(R) 사이를 오갑니다. B=1 이면 입출력이 진행 중이라 새 입출력은 기다려야 하고, D=1 이면 버퍼와 레지스터 사이로 데이터를 옮길 수 있습니다(입력은 버퍼 → R, 출력은 R → 버퍼). 장치가 느리니 CPU 는 「D 가 1 인가?」를 묻는 조건부 분기 명령어를 되풀이하며 기다려야 하고, 입력과 출력 모두 이렇습니다. 위 그림의 가로축은 CPU 의 시간이고, 맨 윗줄의 빗금 칸이 이 기다림(낭비)입니다. 초록은 CPU 가 직접 데이터를 옮기는 시간, 파랑은 CPU 가 다른 일을 하는 시간입니다.</li>
+<li><strong>인터럽트에 의한 입출력 — 장치가 준비되면 CPU 를 부른다</strong><br />
+  낭비의 원인은 D 를 확인하는 조건부 분기 명령어였습니다. 인터페이스가 자기 D 가 1 이 되는 순간 CPU 에 알려 주면(인터럽트) 이 확인이 필요 없어서, CPU 는 입출력을 시작시킨 뒤 입출력과 무관한 명령어를 수행할 수 있습니다. 그래서 CPU 가 입출력에 관여하는 시점을 정하는 것은 입출력 인터페이스입니다. 다만 데이터를 옮길 때마다 하던 일을 멈추고 인터럽트를 처리하는 추가 작업(8강의 인터럽트 사이클)을 해야 해서 여전히 CPU 시간이 많이 듭니다. 그림 가운데 줄에서 빗금은 사라지고 파랑이 생겼지만 초록(옮김)은 그대로 남은 것이 이것입니다.</li>
+<li><strong>DMA — CPU 를 거치지 않고 기억장치와 직접 주고받는다</strong><br />
+  DMA(Direct Memory Access, 직접 기억장치 접근)는 CPU 개입 없이 주기억장치에 직접 접근해 입출력하는 방식입니다. CPU 는 처음에 할 일을 알려 주고, DMA 제어기가 버스를 넘겨받아 데이터를 옮긴 뒤, 끝나면 INT 로 한 번만 알립니다. MCR → MCG 는 13강의 BR → BG 와 같은 「요청 → 허락」 꼴을 기억장치 사이클에 대해 하는 것입니다. 그림 맨 아랫줄처럼 CPU 는 처음과 끝에만 관여하고, 그사이 전송은 DMA 제어기가 맡습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>누가 → 누구</th>
+<th>신호·일</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>CPU → DMA 제어기</td>
+<td>입출력 명령어와 정보</td>
+<td>시작 주소, 옮길 단어 수, 읽기/쓰기, 장치번호를 알려 줌</td>
+</tr>
+<tr>
+<td>2</td>
+<td>DMA 제어기 → CPU</td>
+<td>MCR(주기억장치 사이클 요청)</td>
+<td>「기억장치를 쓰게 해 주세요」</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CPU → DMA 제어기</td>
+<td>MCG(주기억장치 사이클 허용)</td>
+<td>지금 명령어 실행을 끝낸 뒤 주소버스·데이터버스·읽기/쓰기 제어선 사용권을 넘김</td>
+</tr>
+<tr>
+<td>4</td>
+<td>DMA 제어기 ↔ 주기억장치</td>
+<td>데이터 전송</td>
+<td>CPU 개입 없이 옮김, 남은 데이터가 있으면 되풀이</td>
+</tr>
+<tr>
+<td>5</td>
+<td>DMA 제어기 → CPU</td>
+<td>INT(인터럽트)</td>
+<td>「끝났어요」, 버스 제어권을 CPU 에 돌려줌</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>DMA 제어기는 CPU 에게 받은 정보를 담아 두는 칸들로 이루어진다</strong><br />
+  CPU 가 넘겨주는 정보는 넷입니다: 읽기/쓰기할 주기억장치 시작 주소, 전송할 데이터 단어 수, 읽기/쓰기(전송 모드) 신호, 입출력할 장치번호. 받은 시작 주소는 주소 레지스터에, 옮길 단어 수는 단어계수 레지스터에 두고 셉니다. 데이터 레지스터는 오가는 주기억장치 워드를 잠깐 담고, 제어회로는 MCR·INT 를 내보내고 MCG·읽기/쓰기 신호를 받습니다. 그래서 내부 구조는 제어회로·주소 레지스터·데이터 레지스터·단어계수 레지스터 넷입니다.</li>
+<li><strong>대량전송 vs 사이클 스틸 — 버스를 통째로 빌리나, 한 칸씩 끼어드나</strong><br />
+  DMA 제어기와 CPU 는 같은 주기억장치 버스를 쓰는데, CPU 도 프로그램을 수행하며 매 사이클 기억장치에 접근하려 하므로 둘이 경쟁합니다. 대량전송(burst transfer)은 DMA 제어기가 버스 제어권을 쥔 동안 여러 워드로 된 블록을 연달아 보내는 방식으로, 자기디스크 같은 고속 장치에 씁니다. 사이클 스틸(cycle steal)은 DMA 제어기가 MCR 로 요청하면 CPU 가 다음 기억장치 사이클 하나를 내주는 방식으로, 그 한 사이클 동안 CPU 명령어는 쉬었다가(휴지) 다시 진행합니다. 아래 그림은 칸 하나가 기억장치 사이클 하나입니다. 위 줄은 DMA 가 여섯 칸을 몰아 쓰고, 아래 줄은 CPU 칸 사이사이에 DMA 가 한 칸씩 끼어듭니다.</li>
+</ul>
+<p><a class="zoom" href="img/14_burst_cycle_steal.png" target="_blank"><img alt="대량전송과 사이클 스틸 비교" src="img/14_burst_cycle_steal.png" /></a></p>
+<ul>
+<li><strong>DMA 의 한계 → 채널(입출력 전용 처리기)</strong><br />
+  DMA 는 CPU 가 전송에 관여하지 않아 지능적이지 않습니다. 전송 크기를 다양하게 할 수 없고 가상주소나 여러 계층의 캐시를 제대로 쓸 수 없으며, DMA 채널을 정확히 설정해야 하고 도중에 멈추면 데이터 일관성이 깨집니다. 이를 해결하는 것이 채널로, 입출력만 전담하는 일종의 입출력 프로세서입니다. CPU 와 비슷해서 데이터 전송 말고도 산술·논리·분기 연산을 하고, 일을 시작하면 CPU 와 독립적으로 움직이다가 전송이 끝나면 인터럽트로 알립니다. CPU 이용 효율은 높아지지만 하드웨어 비용이 늘어나는 것이 단점입니다.</li>
+<li><strong>채널프로그램: CCW·CAW·CSW 는 가운데 글자로 구분</strong><br />
+  채널이 따라 하는 작업 순서표가 채널프로그램이며, 일반 프로그램이 명령어로 이뤄지듯 채널명령어(CCW)들로 이뤄집니다. CPU 가 채널프로그램을 주기억장치에 넣어 두고 시작 주소를 채널에 알려 주면, 채널은 줄줄이 이어진(링크드 리스트) CCW 를 차례로 수행하고 결과를 남깁니다. 세 약어는 가운데 글자만 보면 됩니다. CCW 는 Command(채널이 할 명령), CAW 는 Address(채널프로그램이 시작하는 주소), CSW 는 Status(입출력 결과 상태)입니다.</li>
+<li><strong>채널 종류와 연결 형태 — 한 장치 전용인가, 나눠 쓰나</strong><br />
+  선택기 채널은 입출력이 일어나는 동안 한 장치의 전용처럼 운영되어, 그 연결을 끊을 때까지 다른 장치는 입출력을 못 합니다. 주로 고속 장치에 씁니다. 멀티플렉서 채널은 여러 장치가 시간을 잘게 나눠(시분할) 채널을 번갈아 쓰며, 그 기능을 장치마다 붙은 서브채널 제어기가 나눠 맡습니다. 채널제어기와 장치를 잇는 방식에는 장치가 한 채널제어기에 묶인 고정 연결과, 모든 장치가 모든 채널제어기에 닿는 크로스바 연결이 있습니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>프로그램 vs 인터럽트 입출력</td>
+<td>CPU 가 상태 플래그를 늘 확인(조건부 분기), D=1 까지 기다림</td>
+<td>인터페이스가 D=1 을 알림, 관여 시점은 인터페이스가 정함, 그동안 다른 명령어 수행</td>
+</tr>
+<tr>
+<td>B vs D 플래그</td>
+<td>B=1: 입출력 진행 중, 새 입출력은 대기</td>
+<td>D=1: 버퍼 ↔ CPU 레지스터 사이로 옮길 수 있음</td>
+</tr>
+<tr>
+<td>인터럽트 vs DMA</td>
+<td>데이터를 옮길 때마다 CPU 가 인터럽트 처리</td>
+<td>DMA 제어기가 직접 옮기고, 끝날 때 INT 한 번</td>
+</tr>
+<tr>
+<td>MCR·MCG vs INT</td>
+<td>MCR: DMA → CPU 사이클 요청 / MCG: CPU → DMA 허용</td>
+<td>INT: DMA → CPU 전송 끝, 버스 제어권 반환</td>
+</tr>
+<tr>
+<td>대량전송 vs 사이클 스틸</td>
+<td>버스를 쥔 동안 블록을 연달아, 고속 장치(자기디스크)</td>
+<td>한 사이클씩 빼앗아 씀, 그동안 CPU 명령어는 한 사이클 휴지</td>
+</tr>
+<tr>
+<td>DMA vs 채널</td>
+<td>CPU 개입 없이 직접 접근, 지능적이지 않음</td>
+<td>입출력 프로세서, 산술·논리·분기 가능, CPU 와 독립, 하드웨어 비용 증가</td>
+</tr>
+<tr>
+<td>CCW vs CAW vs CSW</td>
+<td>CCW: 채널명령어(채널프로그램을 이루는 단위)</td>
+<td>CAW: 채널프로그램 시작 주소 / CSW: 입출력 결과 상태</td>
+</tr>
+<tr>
+<td>선택기 vs 멀티플렉서 채널</td>
+<td>한 장치 전용처럼, 고속 장치용, 연결을 끊기 전엔 다른 장치 못 씀</td>
+<td>여러 장치가 시분할 공유, 서브채널 제어기를 둠</td>
+</tr>
+<tr>
+<td>고정 연결 vs 크로스바 연결</td>
+<td>장치가 한 채널제어기에 고정, 다른 제어기가 놀아도 하나만 입출력</td>
+<td>모든 장치가 모든 채널제어기에 접속, 제어기 수만큼 동시에, 회로가 비싸고 제어가 복잡</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>CPU 개입 없이 주기억장치에 직접 접근해 입출력하고, 사이클 요청(MCR) 신호를 쓰는 방식 = DMA 제어 (기출)</li>
+<li>DMA 제어 = 직접 주기억장치에 접근하는 입출력 제어방식. 「중앙처리장치 제어를 통한」「채널을 이용한」「프로그램과 인터럽트를 이용하는」은 다른 방식이다 (기출)</li>
+<li>주기억장치와 입출력장치 사이에 두어 CPU 개입 없이 직접 주기억장치에 접근하게 하는 장치 = DMA. 캐시·연관 메모리·가상 메모리는 오답 (기출)</li>
+<li>DMA 처리 순서: 정보 전달 → MCR → MCG(현재 명령어를 끝낸 뒤) → 전송(남으면 반복) → INT</li>
+<li>DMA 제어기가 CPU 에게 받는 정보 4가지, 입출력할 단어 수를 세는 것 = 단어계수 레지스터</li>
+<li>대량전송 = 블록을 연속으로, 자기디스크 같은 고속 장치 / 사이클 스틸 = CPU 명령어가 한 사이클 휴지</li>
+<li>인터럽트 방식에서 입출력에 관여하는 시점을 정하는 것 = 입출력 인터페이스</li>
+<li>B 플래그 1 = 입출력 진행 중이라 새 입출력은 대기</li>
+<li>채널의 단점 = 하드웨어 비용 증가(CPU 이용 효율은 오히려 높아짐)</li>
+<li>채널프로그램이 시작하는 주소 = CAW, 결과 상태 = CSW</li>
+<li>멀티플렉서 채널 = 시분할 공유, 선택기 채널 = 한 장치 전용·고속 장치</li>
+</ul>
+
+
+</section>
+</section>
+<section class="card" id="s17"><h2><span class="no">15강</span>병렬처리<small>플린·펭 분류, 다중처리기, 상호연결망</small></h2>
+
+
+<section class="blk goal"><h3>한 줄로 말하면</h3>
+
+<p>일을 여러 처리기에 나눠 동시에 해서 빨리 끝내자는 강입니다. 마트가 계산대 하나 대신 여러 개를 여는 것과 같습니다. <strong>분류는 「무엇이 몇 개냐」로 읽으면 외울 것이 거의 없습니다. 플린은 명령어 흐름 개수 × 데이터 흐름 개수, 펭은 단어 쪽 × 비트 쪽이 순차(S)냐 병렬(P)냐</strong> 입니다. 나머지는 처리기들이 기억장치를 함께 쓰느냐(공유) 메시지를 주고받느냐, 그리고 이들을 잇는 길이 고정(정적)이냐 그때그때 바뀌느냐(동적)입니다.</p>
+
+</section>
+<section class="blk key"><h3>꼭 알 것</h3>
+
+<ul>
+<li><strong>병렬처리 = 여러 연산을 동시에, 성능 척도는 뜻만 구분</strong><br />
+  병렬처리는 하나 이상의 연산을 동시에 수행해 속도를 높이는 방법입니다. 한 번에 CPU 명령 하나만 수행하는 기존 컴퓨터가 순차처리기, 여러 명령을 동시에 처리하도록 설계한 것이 병렬처리기입니다. 성능 척도인 MIPS 는 1초에 몇 백만 개의 「명령어」를 실행하나(명령어 실행 속도), MFLOPS 는 1초에 몇 백만 번의 「부동소수점 연산」(소수점 있는 실수 계산)을 하나입니다. 벤치마크는 실제 작업과 비슷한 프로그램 묶음을 돌려 재는 것입니다.</li>
+<li><strong>플린의 분류: 약어를 「명령어 흐름 몇 개 × 데이터 흐름 몇 개」로 읽는다</strong><br />
+  병렬처리기는 플린·펭·구조 세 가지로 분류합니다. 플린의 스트림(흐름)은 처리기 하나가 줄줄이 처리하는 명령어들이나 데이터들의 줄입니다. 약어의 S 는 Single(하나), M 은 Multiple(여럿), 뒤의 I 는 명령어(Instruction), D 는 데이터(Data)이므로, SIMD 는 「명령어 흐름 하나, 데이터 흐름 여럿」으로 바로 읽힙니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>흐름 개수</th>
+<th>데이터 흐름 하나(SD)</th>
+<th>데이터 흐름 여럿(MD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>명령어 흐름 하나(SI)</td>
+<td>SISD: 지금의 보통 컴퓨터, 명령어를 하나씩 차례로</td>
+<td>SIMD: 배열처리기. 제어처리기 하나가 같은 명령을 내리고 처리기마다 다른 데이터를 처리</td>
+</tr>
+<tr>
+<td>명령어 흐름 여럿(MI)</td>
+<td>MISD: 이론상의 구조, 실제로는 없음</td>
+<td>MIMD: 다중처리기·다중컴퓨터. 처리기마다 다른 명령어로 다른 데이터를 처리</td>
+</tr>
+</tbody>
+</table></div>
+<p><a class="zoom" href="img/15_flynn.png" target="_blank"><img alt="플린의 분류 네 가지 구조" src="img/15_flynn.png" /></a></p>
+<ul>
+<li><strong>그림 읽는 법과 SIMD·MISD 의 차이</strong><br />
+  주황 제어장치의 개수가 명령어 흐름 수, 파랑 처리기들이 각자 받는 데이터의 줄 수가 데이터 흐름 수입니다. SIMD 칸은 제어장치 하나에서 화살표가 처리기 셋으로 갈라지고(같은 명령) 처리기마다 자기 기억장치가 붙어 있습니다(다른 데이터). 선생님 한 명이 「받아쓰기 시작」 하면 학생들이 각자 자기 공책에 쓰는 모습입니다. MISD 칸은 거꾸로 데이터 하나가 서로 다른 명령을 받는 처리기들을 차례로 지나가는 모양인데, 강의록은 이것을 이론상 구조일 뿐 실제로는 없다고 합니다.</li>
+<li><strong>펭의 분류: 단어 쪽과 비트 쪽을 각각 순차(S)인지 병렬(P)인지 본다</strong><br />
+  펭은 한 번에 얼마나 동시에 처리하느냐(병렬 수행 정도)로 나눕니다. W 는 단어(word), B 는 비트(bit), S 는 순차(serial, 하나씩), P 는 병렬(parallel, 한꺼번에)입니다. WSBP 라면 「단어는 하나씩, 그 단어의 비트는 한꺼번에」로, 한 단어를 통째로 처리하고 다음 단어로 가는 방식이라 가장 많이 씁니다. WSBS 는 한 번에 한 비트(초기 컴퓨터), WPBS 는 여러 단어에서 한 비트씩 동시에, WPBP 는 여러 단어의 모든 비트를 한꺼번에(병렬성 최대)입니다. 아래 그림에서 가로 8칸이 한 단어의 비트, 세로가 단어들이고, 주황으로 칠한 칸이 한 번에 처리하는 비트입니다.</li>
+</ul>
+<p><a class="zoom" href="img/15_feng.png" target="_blank"><img alt="펭의 분류 네 가지 처리 방식" src="img/15_feng.png" /></a></p>
+<ul>
+<li><strong>구조로 나누면: 다중처리기는 운영체제 하나, 다중컴퓨터는 각자</strong><br />
+  여러 처리기를 묶을 때 자원을 약하게 결합하면 분산처리(컴퓨터 네트워크, 일부 다중컴퓨터), 강하게 결합하면 병렬처리(다중처리기, 다중컴퓨터)입니다. 다중처리기는 독립적인 처리기 여럿이 하나의 컴퓨터 시스템을 이루며, 운영체제 하나로 기억장치 공간과 입출력 자원을 함께 씁니다. 다중컴퓨터는 처리기·기억장치·입출력·운영체제를 각자 가진 컴퓨터 여러 대로 이뤄집니다. 운영체제가 하나냐 여럿이냐가 가르는 기준이고, 둘 다 플린으로는 MIMD 입니다.</li>
+<li><strong>다중처리기의 두 구조: 기억장치를 함께 쓰나(공유), 메시지로 주고받나(메시지전달)</strong><br />
+  공유기억장치 방식은 처리기 n개와 기억장치 모듈 m개를 상호연결망으로 이어 모든 처리기가 같은 주소공간을 쓰는 강결합 구조입니다. 그래서 프로그래밍은 편하지만, 많은 처리기가 동시에 같은 기억장치에 접근하면 설계가 복잡해져 소규모~중규모에 알맞습니다. 메시지전달 방식은 처리기·기억장치·입출력 인터페이스를 각자 갖춘 컴퓨터 모듈들을 상호연결망으로 잇고, 공유변수가 아니라 메시지로 데이터를 주고받습니다. 함께 쓰는 기억장치가 없으니 설계는 쉽지만 누구에게 언제 보낼지 챙겨야 해 프로그램이 어렵고, 대규모에서도 성능이 좋습니다. 처리기 수가 늘수록 상호연결망이 전체 성능에 더 큰 영향을 줍니다.</li>
+<li><strong>병렬처리기 다섯 종류는 「무엇을 동시에 하나」로 구분</strong><br />
+  병렬처리기 종류는 다섯뿐입니다. 입출력 프로세서(14강의 채널)는 입출력 전담 처리기일 뿐 여기에 들지 않습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>무엇을 동시에</th>
+<th>한 마디로</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>파이프라인 처리기</td>
+<td>작업 단계들을 시간적으로 겹쳐(중첩)</td>
+<td>9강 명령어 파이프라인이 이 원리</td>
+</tr>
+<tr>
+<td>배열처리기</td>
+<td>처리장치(PE) 여러 개가 같은 명령으로</td>
+<td>제어처리기 하나가 지휘, 플린의 SIMD</td>
+</tr>
+<tr>
+<td>다중처리기</td>
+<td>처리기 둘 이상이 동시에</td>
+<td>수행 속도를 포함한 성능 개선이 목표</td>
+</tr>
+<tr>
+<td>데이터흐름 컴퓨터</td>
+<td>명령어를 적힌 순서와 상관없이</td>
+<td>순서가 아니라 데이터가 실행을 이끈다(데이터 추진, data driven). 순서대로만 실행해 근본적으로 느린 폰노이만형(제어흐름)의 한계를 넘으려는 구조</td>
+</tr>
+<tr>
+<td>VLSI 처리기</td>
+<td>병렬 알고리즘을 하드웨어 회로로 직접</td>
+<td>대표는 시스톨릭 배열, 영상·신호처리용</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>상호연결망: 길이 고정이면 정적, 스위치로 그때그때 이으면 동적</strong><br />
+  상호연결망은 처리요소(처리기)와 기억장치를 잇는 네트워크입니다. 정적 상호연결망은 노드끼리 직접 연결한 경로를 쓰고 한번 만든 경로를 바꿀 수 없어, 통신 유형을 미리 알 수 있을 때 알맞습니다. 동적 상호연결망은 스위칭 모듈이나 중계기를 거쳐 연결하므로 가능한 모든 유형의 통신을 할 수 있어 범용 시스템에 알맞습니다. 동적은 버스·크로스바·다단계 네트워크 셋뿐이니, 이 셋만 외우면 나머지(성형·완전연결형·선형·링·트리·팻트리·메시·토러스·하이퍼큐브)는 모두 정적입니다.</li>
+<li><strong>망을 평가하는 말과 계산 두 가지</strong><br />
+  노드는 연결이 만나는 접합점, 연결도는 한 노드를 떠나는 경로의 수(성형에서 허브에 붙은 노드는 1), 네트워크 대역폭은 단위시간에 전달할 수 있는 데이터 양, 확장성은 노드를 더 붙여 키울 수 있는 성질, 중복성은 출발지에서 목적지로 가는 경로가 여러 가지인 것입니다. 하이퍼큐브는 n차원 큐브의 꼭지점 2ⁿ개에 노드를 둡니다(3차원이면 정육면체 꼭지점 2³ = 8개). 완전 크로스바는 처리기 P개와 기억장치 M개가 만나는 모든 교차점에 스위치가 있어 스위치 수가 P × M 입니다(처리기 4개, 기억장치 4개면 4 × 4 = 16개). 그래서 규모가 커지면 비용이 매우 커집니다.</li>
+</ul>
+
+</section>
+<section class="blk cmp"><h3>헷갈리는 것 구분</h3>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>앞의 것</th>
+<th>뒤의 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>플린 vs 펭 기준</td>
+<td>플린: 명령어 흐름·데이터 흐름이 하나냐 여럿이냐</td>
+<td>펭: 단어·비트를 한 번에 얼마나 동시에(병렬 수행 정도)</td>
+</tr>
+<tr>
+<td>SIMD vs MIMD</td>
+<td>SIMD: 같은 명령어로 다른 데이터, 배열처리기</td>
+<td>MIMD: 처리기마다 다른 명령어로 다른 데이터, 다중처리기·다중컴퓨터</td>
+</tr>
+<tr>
+<td>WSBP vs WPBS</td>
+<td>WSBP: 한 단어의 모든 비트를 한꺼번에, 가장 많이 씀</td>
+<td>WPBS: 여러 단어에서 한 비트씩</td>
+</tr>
+<tr>
+<td>MIPS vs MFLOPS</td>
+<td>MIPS: 명령어 실행 속도</td>
+<td>MFLOPS: 부동소수점 연산</td>
+</tr>
+<tr>
+<td>분산처리 vs 병렬처리</td>
+<td>분산: 자원이 약하게 결합(컴퓨터 네트워크, 일부 다중컴퓨터)</td>
+<td>병렬: 강하게 결합(다중처리기, 다중컴퓨터)</td>
+</tr>
+<tr>
+<td>다중처리기 vs 다중컴퓨터</td>
+<td>다중처리기: 운영체제 하나, 기억장치·입출력 공유</td>
+<td>다중컴퓨터: 처리기·기억장치·입출력·운영체제를 각자</td>
+</tr>
+<tr>
+<td>공유기억장치 vs 메시지전달</td>
+<td>공유: 프로그래밍 편함, 설계 복잡, 강결합, 소~중규모</td>
+<td>메시지: 설계 쉬움, 프로그램 어려움, 대규모에도 좋음</td>
+</tr>
+<tr>
+<td>제어흐름 vs 데이터흐름</td>
+<td>제어흐름(폰노이만형): 순서대로, 근본적으로 느림</td>
+<td>데이터흐름: 순서와 무관, 데이터 추진</td>
+</tr>
+<tr>
+<td>정적 vs 동적 상호연결망</td>
+<td>정적: 경로 고정, 통신 유형을 예측할 수 있을 때</td>
+<td>동적: 스위칭 모듈·중계기로 모든 유형 통신, 범용. 버스·크로스바·다단계</td>
+</tr>
+<tr>
+<td>트리 vs 팻트리</td>
+<td>이진트리: 연결도 일정·확장 가능, 통신거리가 김, 위쪽에서 병목</td>
+<td>팻트리: 위로 갈수록 채널이 굵어져 위쪽 병목 해결</td>
+</tr>
+<tr>
+<td>메시 vs 토러스</td>
+<td>메시: 2차원 격자에서 상하좌우 이웃과 연결</td>
+<td>토러스(일리악 메시): 위아래·좌우 끝을 이어 평균 통신거리 단축</td>
+</tr>
+</tbody>
+</table></div>
+
+</section>
+<section class="blk exam"><h3>시험에 나올 만한 것</h3>
+
+<ul>
+<li>병렬처리기 = 파이프라인·배열·다중·데이터흐름·VLSI 처리기. I/O processor(입출력 프로세서)는 아니다 (기출)</li>
+<li>프로그램 수행에 필요한 작업을 시간적으로 중첩해 수행하는 처리기 = 파이프라인 처리기 (기출)</li>
+<li>상호연결망 구조로 분류한 것 = 버스·크로스바·트리·입방체(하이퍼큐브). SISD·SIMD·MISD·MIMD 는 플린의 분류, 공유기억장치·메시지전달은 다중처리기 구조다 (기출)</li>
+<li>플린: SIMD = 배열처리기, MISD = 이론상 구조로 실제로는 없음, MIMD = 다중처리기·다중컴퓨터</li>
+<li>펭: 가장 많이 쓰는 것 = WSBP, 초기 컴퓨터 = WSBS, 병렬성 최대 = WPBP</li>
+<li>MIPS = 명령어 실행 속도, MFLOPS = 부동소수점 연산</li>
+<li>데이터흐름 컴퓨터 = 명령어 순서와 무관한 데이터 추진(data driven) 방식</li>
+<li>다중처리기 = 운영체제 하나로 기억장치·입출력 공유, MIMD</li>
+<li>메시지전달 = 설계 쉬움·프로그램 어려움·대규모에서도 좋음 / 공유기억장치 = 프로그래밍 편함·설계 복잡·소~중규모</li>
+<li>동적 상호연결망 = 버스·크로스바·다단계 네트워크</li>
+<li>연결도 = 한 노드를 떠나는 경로의 수, 하이퍼큐브 노드 = 2ⁿ개, 완전 크로스바 스위치 수 = 처리기 수 × 기억장치 수</li>
+</ul>
+</section>
+</section>
+</section>
+<a class="totop" href="#toc">↑ 목차</a>
+</main>
+</body>
+</html>

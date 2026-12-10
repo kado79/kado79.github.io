@@ -87,7 +87,9 @@ tbody tr:last-child td { border-bottom:0; }
 th { background:var(--th); }
 tbody tr:nth-child(even) td { background:var(--zebra); }
 td:first-child:not(:only-child) { font-weight:600; }
-code { font-family:Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
+/* Consolas 의 화살표(←)는 아주 작게 그려져 R ← R + 1 같은 전송문이 안 읽힌다(2026-12-10) — 화살표만 한글 글꼴로 */
+@font-face { font-family:'KArrow'; src:local('Malgun Gothic'), local('Apple SD Gothic Neo'), local('Noto Sans KR'); unicode-range:U+2190-21FF; }
+code { font-family:'KArrow',Consolas,'Malgun Gothic',monospace; font-size:.92em; background:var(--code); padding:0 3px; border-radius:3px; }
 pre { background:var(--code); padding:10px 12px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 pre code { padding:0; background:none; }
 .totop { position:fixed; right:14px; bottom:14px; padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none;
@@ -101,7 +103,7 @@ pre code { padding:0; background:none; }
 </head>
 <body>
 <main>
-<nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html" class=on>요약집</a></nav>
+<nav><a href="../">← 과목 목록</a><a href="./">문제 풀기</a><a href="%EC%9A%94%EC%95%BD%EC%A7%91.html" class=on>요약집</a><a href="%ED%95%B5%EC%8B%AC%EC%9A%94%EC%95%BD.html">핵심요약</a></nav>
 <h1 class="title">컴퓨터구조 기말시험 대비 요약집</h1>
 <div class="lead">
 <p>자료: 컴퓨터구조 강의록. 쪽 번호(p.)는 각 강의록 PDF 의 쪽 번호.</p>
