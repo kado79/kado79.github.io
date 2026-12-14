@@ -36,10 +36,11 @@ h2 { font-size: 1.05rem; margin: 0 0 8px; }
 .banner.err { background: #fde8e6; color: #7a1b13; border: 1px solid #f4b8b2; }
 @media (prefers-color-scheme: dark) { .banner.err { background: #3b1d1a; color: #ffb4ab; border-color: #7a3a33; } }
 label.field { display: block; font-weight: 600; margin: 12px 0 4px; }
-input[type=text], input[type=tel], input[type=number], select, textarea {
+input[type=text], input[type=tel], input[type=number], input[type=password], select, textarea {
   width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
 textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+textarea.note-area { min-height: 176px; }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .btn { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border-radius: 10px; cursor: pointer;
   border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
@@ -130,7 +131,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ---------- 서버 호출 (계약: busanfriend docs/work/2026-12-14-thesis-survey-web.md 4.1) ---------- */
 async function call(body) {
-  body = Object.assign({ survey: sc() }, body); // 모든 요청에 설문 코드(논문별 키)를 싣는다
+  body = Object.assign({ survey: sc() }, body); // 모든 요청에 설문 코드(논문별 키 — 서버 thesis_document.survey_code)를 싣는다
   if (!API) return localCall(body);
   let r;
   try {
@@ -211,6 +212,7 @@ function renderLogin(notice) {
     h('label', { class: 'field', for: 'f-phone', text: '전화번호' }), phone,
     h('label', { class: 'field', for: 'f-pin' }, '비밀번호 (숫자 4자리) ', h('span', { class: 'small', style: 'font-weight:400', text: '(이름, 전화번호만 알면 다른 사람이 볼 수 있기 때문에 비밀번호를 설정합니다.)' })), pin,
     h('p', { class: 'small', text: '처음이면 직접 정하는 숫자 4자리입니다. 잊으면 연구자에게 문의해 주세요.' }),
+    h('p', { class: 'small', text: '이름을 다르게 적으면 별도 응답자로 새로 시작됩니다. 이어서 하실 때는 처음과 같은 이름으로 적어 주세요.' }),
     h('div', { class: 'consent' }, h('strong', { text: s.consent.title }), h('ul', {}, s.consent.lines.map(t => h('li', { text: t })))),
     h('label', { class: 'check' }, consent, h('span', { text: s.consent.checkbox })),
     h('label', { class: 'check' }, remember, h('span', { class: 'small', text: '이 기기에서 기억하기 — 다음에 바로 설문이 열립니다 (공용 컴퓨터라면 끄세요)' })),
@@ -230,7 +232,7 @@ function renderLogin(notice) {
       if (remember.checked) lsSet(userKey(), me); else lsDel(userKey());
       renderSurvey();
     } catch (e) {
-      err.textContent = e.auth ? '이름 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.' : e.message;
+      err.textContent = e.message;  // 서버 error 문구를 그대로 보여 준다(비밀번호만 틀림 / 이름·비밀번호 확인)
       go.disabled = false; go.textContent = '확인';
     }
   });
@@ -365,7 +367,7 @@ function buildInput(q) {
     const rows = q.rows.map((r, ri) => {
       const name = uid + '-' + ri;
       const radios = q.options.map(o => { const i = h('input', { type: 'radio', name, value: o }); return { i, el: h('label', { class: 'pill' }, i, h('span', { text: o })) }; });
-      const note = q.note ? h('input', { type: 'text', maxlength: '300', placeholder: q.notePlaceholder || '의견', 'aria-label': r + ' 의견' }) : null;
+      const note = q.note ? h('textarea', { class: 'note-area', rows: '4', maxlength: '1000', placeholder: q.notePlaceholder || '의견', 'aria-label': r + ' 의견' }) : null;
       return { r, radios, note, el: h('fieldset', { class: 'mrow' }, h('legend', { class: 'rl', text: r }), h('div', { class: 'pills' }, radios.map(x => x.el)), note) };
     });
     return { el: h('div', {}, rows.map(x => x.el)),
