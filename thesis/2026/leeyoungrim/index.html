@@ -55,7 +55,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px s
 .who { color: var(--sub); font-size: .95rem; }
 .progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 2px; }
 .progress > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .25s; }
-.qno { display: inline-block; min-width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 99px;
+.qno { display: inline-block; min-width: 28px; height: 28px; line-height: 28px; padding: 0 8px; text-align: center; border-radius: 99px;
   background: var(--accent); color: var(--accent-ink); font-size: .85rem; font-weight: 700; margin-right: 8px; }
 .qtitle { font-weight: 600; margin: 0 0 6px; }
 .help { color: var(--sub); font-size: .93rem; margin: 0 0 10px; }
@@ -68,8 +68,10 @@ legend { padding: 0; font-weight: 600; }
   border-radius: 99px; background: var(--card); }
 .pill input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .pill input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-.mrow { border-top: 1px solid var(--line); padding: 12px 0 4px; }
-.mrow:first-of-type { border-top: 0; padding-top: 0; }
+.mrow { border: 0; padding: 14px 0 4px; }
+.mrow:first-of-type { padding-top: 0; }
+.mrow legend { float: left; width: 100%; margin-bottom: 4px; }
+.mrow legend + * { clear: both; }
 .mrow .rl { font-weight: 600; }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .status { font-size: .92rem; color: var(--sub); }
@@ -238,7 +240,7 @@ function renderSurvey() {
   for (const k of Object.keys(widgets)) delete widgets[k];
   const total = CFG.questions.length;
   const bar = h('i'), progText = h('span', { class: 'small' });
-  const cards = [profileCard(), ...CFG.questions.map((q, i) => questionCard(q, i + 1))];
+  const cards = [profileCard(), ...CFG.questions.map((q, i) => questionCard(q, q.no || String(i + 1)))];
   const exit = h('button', { class: 'btn ghost', type: 'button', text: '나가기', onclick: () => {
     if (anyDirty() && !confirm('저장하지 않은 답이 있습니다. 그래도 나갈까요?\n(이 기기에는 임시로 남아 있어, 같은 이름·전화번호로 다시 들어오시면 이어서 볼 수 있습니다.)')) return;
     lsDel(KEY_USER); me = null; renderLogin(); } });
