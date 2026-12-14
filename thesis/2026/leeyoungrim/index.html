@@ -40,6 +40,7 @@ input[type=text], input[type=tel], input[type=number], input[type=password], sel
   width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card);
   border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
 textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+textarea.note-area { min-height: 176px; }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .btn { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border-radius: 10px; cursor: pointer;
   border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
@@ -365,7 +366,7 @@ function buildInput(q) {
     const rows = q.rows.map((r, ri) => {
       const name = uid + '-' + ri;
       const radios = q.options.map(o => { const i = h('input', { type: 'radio', name, value: o }); return { i, el: h('label', { class: 'pill' }, i, h('span', { text: o })) }; });
-      const note = q.note ? h('input', { type: 'text', maxlength: '300', placeholder: q.notePlaceholder || '의견', 'aria-label': r + ' 의견' }) : null;
+      const note = q.note ? h('textarea', { class: 'note-area', rows: '4', maxlength: '1000', placeholder: q.notePlaceholder || '의견', 'aria-label': r + ' 의견' }) : null;
       return { r, radios, note, el: h('fieldset', { class: 'mrow' }, h('legend', { class: 'rl', text: r }), h('div', { class: 'pills' }, radios.map(x => x.el)), note) };
     });
     return { el: h('div', {}, rows.map(x => x.el)),
