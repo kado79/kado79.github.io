@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>전문가 의견 조사</title>
+<style>
+:root {
+  --bg: #f4f5f7; --card: #ffffff; --ink: #1d2330; --sub: #5b6475; --line: #d9dde5;
+  --accent: #1f5fbf; --accent-ink: #ffffff; --ok: #1a7f43; --warn: #b45309; --err: #b42318;
+  --soft: #eaf1fb; --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171d; --card: #1d222b; --ink: #e8ebf1; --sub: #a1a9b8; --line: #343b48;
+    --accent: #6ea4f4; --accent-ink: #0b1220; --ok: #5dd28c; --warn: #f0b35a; --err: #ff8a80;
+    --soft: #243148;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 16px 14px 96px; }
+h1 { font-size: 1.25rem; line-height: 1.4; margin: 8px 0 4px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.sub { color: var(--sub); margin: 0 0 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin: 14px 0; }
+.card p { margin: 0 0 10px; }
+.banner { border-radius: var(--radius); padding: 10px 14px; margin: 12px 0; font-size: .95rem; }
+.banner.test { background: #fff4d6; color: #5c4400; border: 1px solid #f0d48a; }
+@media (prefers-color-scheme: dark) { .banner.test { background: #3a3014; color: #f1d58b; border-color: #6b5a1f; } }
+.banner.err { background: #fde8e6; color: #7a1b13; border: 1px solid #f4b8b2; }
+@media (prefers-color-scheme: dark) { .banner.err { background: #3b1d1a; color: #ffb4ab; border-color: #7a3a33; } }
+label.field { display: block; font-weight: 600; margin: 12px 0 4px; }
+input[type=text], input[type=tel], input[type=number], select, textarea {
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.btn { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn[disabled] { opacity: .55; cursor: default; }
+.btn.block { width: 100%; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 6px; }
+.check input { width: 22px; height: 22px; margin-top: 3px; flex: none; }
+.consent { background: var(--soft); border-radius: 10px; padding: 12px 14px; font-size: .93rem; }
+.consent ul { margin: 6px 0 0; padding-left: 18px; }
+.err-text { color: var(--err); min-height: 1.4em; margin: 8px 0 0; font-size: .95rem; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.who { color: var(--sub); font-size: .95rem; }
+.progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 2px; }
+.progress > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .25s; }
+.qno { display: inline-block; min-width: 28px; height: 28px; line-height: 28px; padding: 0 8px; text-align: center; border-radius: 99px;
+  background: var(--accent); color: var(--accent-ink); font-size: .85rem; font-weight: 700; margin-right: 8px; }
+.qtitle { font-weight: 600; margin: 0 0 6px; }
+.help { color: var(--sub); font-size: .93rem; margin: 0 0 10px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.pill { position: relative; }
+.pill input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pill span { display: inline-block; min-height: 44px; line-height: 42px; padding: 0 16px; border: 1px solid var(--line);
+  border-radius: 99px; background: var(--card); }
+.pill input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pill input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mrow { border: 0; padding: 14px 0 4px; }
+.mrow:first-of-type { padding-top: 0; }
+.mrow legend { float: left; width: 100%; margin-bottom: 4px; }
+.mrow legend + * { clear: both; }
+.mrow .rl { font-weight: 600; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.status { font-size: .92rem; color: var(--sub); }
+.status.ok { color: var(--ok); } .status.dirty { color: var(--warn); } .status.bad { color: var(--err); }
+.scale-ends { display: flex; justify-content: space-between; color: var(--sub); font-size: .85rem; }
+.small { font-size: .88rem; color: var(--sub); }
+.row2 { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+@media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } main { padding-top: 28px; } }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><p class="sub">불러오는 중…</p></main>
+
+<script src="config.js"></script>
+<script>
+(() => {
+'use strict';
+const API = ((window.THESIS_CONFIG || {}).api || '').trim();
+// 브라우저 저장소는 같은 주소(kado79.github.io)를 쓰는 다른 논문 설문과 섞이지 않게 설문 코드(survey.code)를 붙인다.
+const sc = () => CFG.survey.code;
+const userKey = () => 'thesis-user:' + sc();            // 「이 기기에서 기억」을 고른 사람의 이름·전화번호
+const keyDraft = p => 'thesis-draft:' + sc() + ':' + p; // 저장 단추를 누르기 전 입력(새로고침해도 남는다)
+const keyLocal = p => 'thesis-local:' + sc() + ':' + p; // 시험 모드 저장소
+const $app = document.getElementById('app');
+
+let CFG = null;                            // questions.json
+let me = null;                             // {name, phone}
+let state = { profile: null, answers: {} };
+let drafts = {};
+const widgets = {};                        // key -> {read, dirty(), setSaved(), ...}
+
+/* ---------- 작은 도구 ---------- */
+const h = (tag, attrs, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+};
+const digits = s => String(s || '').replace(/\D/g, '');
+const fmtPhone = s => { const d = digits(s).slice(0, 11);
+  return d.length > 7 ? (d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d+)/, '$1-$2-$3'))
+       : d.length > 3 ? d.replace(/(\d{3})(\d+)/, '$1-$2') : d; };
+const hhmm = iso => { const d = iso ? new Date(iso) : new Date();
+  return isNaN(d) ? '' : d.toTimeString().slice(0, 5); };
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------- 서버 호출 (계약: busanfriend docs/work/2026-12-14-thesis-survey-web.md 4.1) ---------- */
+async function call(body) {
+  body = Object.assign({ survey: sc() }, body); // 모든 요청에 설문 코드(논문별 키)를 싣는다
+  if (!API) return localCall(body);
+  let r;
+  try {
+    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  } catch (e) { const x = new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); x.net = true; throw x; }
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (!j) { const x = new Error('서버 응답을 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); x.net = true; throw x; }
+  if (!j.ok) { const x = new Error(j.error || '저장소 오류'); x.auth = !!j.auth; throw x; }
+  return j;
+}
+// 시험 모드: 서버 없이 같은 계약을 흉내 낸다(이 기기에만 저장).
+function localCall(b) {
+  const phone = digits(b.phone), name = String(b.name || '').trim(), pin = String(b.pin || '');
+  let rec = lsGet(keyLocal(phone));
+  const bad = (msg, auth) => { const x = new Error(msg); x.auth = !!auth; throw x; };
+  const NOAUTH = '이름 또는 비밀번호가 맞지 않습니다.';
+  if (!/^[0-9]{4}$/.test(pin)) bad('비밀번호는 숫자 4자리입니다.');
+  if (b.action === 'login') {
+    if (rec && (norm(rec.name) !== norm(name) || rec.pin !== pin)) bad(NOAUTH, true);
+    if (!rec) { if (!b.consent) bad('개인정보 수집·이용에 동의해 주세요.');
+      rec = { name, pin, profile: null, answers: {} }; lsSet(keyLocal(phone), rec);
+      return { ok: true, isNew: true, profile: null, answers: {} }; }
+    return { ok: true, isNew: false, profile: rec.profile, answers: rec.answers };
+  }
+  if (!rec || norm(rec.name) !== norm(name) || rec.pin !== pin) bad(NOAUTH, true);
+  if (b.action === 'load') return { ok: true, profile: rec.profile, answers: rec.answers };
+  if (b.action === 'profile') { rec.profile = { affiliation: b.affiliation || '', position: b.position || '', field: b.field || '', careerYears: b.careerYears }; lsSet(keyLocal(phone), rec); return { ok: true }; }
+  if (b.action === 'save') { const savedAt = new Date().toISOString(); rec.answers[b.key] = { value: b.value, savedAt }; lsSet(keyLocal(phone), rec); return { ok: true, savedAt }; }
+  bad('알 수 없는 요청입니다.');
+}
+const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/* ---------- 시작 ---------- */
+fetch('questions.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { CFG = j; document.title = j.survey.subtitle || j.survey.title; start(); })
+  .catch(() => { $app.replaceChildren(h('div', { class: 'banner err', text: '질문을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.' })); });
+
+// 같은 브라우저에 기억해 둔 정보가 있으면 로그인 화면 없이 바로 설문으로 들어간다.
+async function start() {
+  const r = lsGet(userKey());
+  if (!(r && r.name && r.phone && /^[0-9]{4}$/.test(r.pin || ''))) return renderLogin();
+  $app.replaceChildren(h('p', { class: 'sub', text: '이어서 불러오는 중…' }));
+  try {
+    const j = await call({ action: 'login', name: r.name, phone: r.phone, pin: r.pin, consent: true });
+    me = { name: r.name, phone: r.phone, pin: r.pin };
+    state = { profile: j.profile || null, answers: j.answers || {} };
+    renderSurvey();
+  } catch (e) {
+    if (e.auth) lsDel(userKey());
+    renderLogin(e.auth ? '저장해 둔 로그인 정보가 맞지 않아 다시 입력이 필요합니다.' : '서버에 연결하지 못했습니다. 이름·전화번호·비밀번호를 넣고 다시 확인을 눌러 주세요.');
+  }
+}
+
+function testBanner() {
+  return API ? null : h('div', { class: 'banner test', text: '시험 모드 — 입력한 내용은 이 기기의 브라우저에만 저장됩니다(서버에 올라가지 않음).' });
+}
+function header() {
+  const s = CFG.survey;
+  return h('div', {}, h('h1', { text: s.title }), s.subtitle ? h('p', { class: 'sub', text: s.subtitle }) : null);
+}
+
+/* ---------- 1. 들어가기 ---------- */
+function renderLogin(notice) {
+  const s = CFG.survey, remembered = lsGet(userKey()) || {};
+  const name = h('input', { type: 'text', id: 'f-name', autocomplete: 'name', maxlength: '30', value: remembered.name || '', placeholder: '홍길동' });
+  const phone = h('input', { type: 'tel', id: 'f-phone', inputmode: 'numeric', autocomplete: 'tel', maxlength: '13', value: remembered.phone ? fmtPhone(remembered.phone) : '', placeholder: '010-1234-5678' });
+  phone.addEventListener('input', () => { const p = phone.selectionStart; phone.value = fmtPhone(phone.value); });
+  const pin = h('input', { type: 'password', id: 'f-pin', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '4', autocomplete: 'current-password', value: remembered.pin || '', placeholder: '숫자 4자리' });
+  pin.addEventListener('input', () => { pin.value = digits(pin.value).slice(0, 4); });
+  const consent = h('input', { type: 'checkbox', id: 'f-consent' });
+  const remember = h('input', { type: 'checkbox', id: 'f-remember', checked: true });
+  const err = h('p', { class: 'err-text', role: 'alert', text: notice || '' });
+  const go = h('button', { class: 'btn block', type: 'submit', text: '확인' });
+  const form = h('form', { class: 'card', novalidate: true },
+    h('h2', { text: '이름·전화번호·비밀번호를 넣고 확인을 누르세요' }),
+    h('p', { class: 'small', text: '처음이면 이 비밀번호로 새로 등록되고, 이전에 하셨다면 저장해 둔 답이 그대로 나옵니다. 다른 기기·브라우저에서도 같은 세 가지를 넣으면 이어서 할 수 있습니다.' }),
+    h('label', { class: 'field', for: 'f-name', text: '이름' }), name,
+    h('label', { class: 'field', for: 'f-phone', text: '전화번호' }), phone,
+    h('label', { class: 'field', for: 'f-pin' }, '비밀번호 (숫자 4자리) ', h('span', { class: 'small', style: 'font-weight:400', text: '(이름, 전화번호만 알면 다른 사람이 볼 수 있기 때문에 비밀번호를 설정합니다.)' })), pin,
+    h('p', { class: 'small', text: '처음이면 직접 정하는 숫자 4자리입니다. 잊으면 연구자에게 문의해 주세요.' }),
+    h('div', { class: 'consent' }, h('strong', { text: s.consent.title }), h('ul', {}, s.consent.lines.map(t => h('li', { text: t })))),
+    h('label', { class: 'check' }, consent, h('span', { text: s.consent.checkbox })),
+    h('label', { class: 'check' }, remember, h('span', { class: 'small', text: '이 기기에서 기억하기 — 다음에 바로 설문이 열립니다 (공용 컴퓨터라면 끄세요)' })),
+    err, h('div', { style: 'margin-top:10px' }, go));
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault(); err.textContent = '';
+    const n = name.value.trim(), p = digits(phone.value), pw = pin.value;
+    if (n.length < 2) { err.textContent = '이름을 2자 이상 적어 주세요.'; name.focus(); return; }
+    if (p.length < 10 || p.length > 11) { err.textContent = '전화번호는 숫자 10~11자리로 적어 주세요.'; phone.focus(); return; }
+    if (!/^[0-9]{4}$/.test(pw)) { err.textContent = '비밀번호는 숫자 4자리로 적어 주세요.'; pin.focus(); return; }
+    if (!consent.checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; consent.focus(); return; }
+    go.disabled = true; go.textContent = '확인하는 중…';
+    try {
+      const j = await call({ action: 'login', name: n, phone: p, pin: pw, consent: true });
+      me = { name: n, phone: p, pin: pw };
+      state = { profile: j.profile || null, answers: j.answers || {} };
+      if (remember.checked) lsSet(userKey(), me); else lsDel(userKey());
+      renderSurvey();
+    } catch (e) {
+      err.textContent = e.auth ? '이름 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.' : e.message;
+      go.disabled = false; go.textContent = '확인';
+    }
+  });
+  $app.replaceChildren(...[testBanner(), header(), h('div', { class: 'card' }, s.intro.map(t => h('p', { text: t })), s.researcher ? h('p', { class: 'small', text: s.researcher }) : null), form].filter(Boolean));
+}
+
+/* ---------- 2. 설문 ---------- */
+function renderSurvey() {
+  drafts = lsGet(keyDraft(me.phone)) || {};
+  for (const k of Object.keys(widgets)) delete widgets[k];
+  const total = CFG.questions.length;
+  const bar = h('i'), progText = h('span', { class: 'small' });
+  const cards = [profileCard(), ...CFG.questions.map((q, i) => questionCard(q, q.no || String(i + 1)))];
+  const exit = h('button', { class: 'btn ghost', type: 'button', text: '나가기', onclick: () => {
+    if (anyDirty() && !confirm('저장하지 않은 답이 있습니다. 그래도 나갈까요?\n(이 기기에는 임시로 남아 있어, 같은 이름·전화번호로 다시 들어오시면 이어서 볼 수 있습니다.)')) return;
+    lsDel(userKey()); me = null; renderLogin(); } });
+  $app.replaceChildren(...[testBanner(), header(),
+    h('div', { class: 'top' }, h('span', { class: 'who', text: me.name + ' 님' }), exit),
+    h('div', {}, h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total) }, bar), progText),
+    ...cards].filter(Boolean));
+  const paint = () => {
+    const n = CFG.questions.filter(q => state.answers[q.key]).length;
+    bar.style.width = (total ? n * 100 / total : 0) + '%'; progText.textContent = '저장한 문항 ' + n + ' / ' + total;
+    bar.parentNode.setAttribute('aria-valuenow', String(n));
+  };
+  paint(); renderSurvey.paint = paint;
+}
+const anyDirty = () => Object.values(widgets).some(w => w.dirty());
+window.addEventListener('beforeunload', e => { if (me && anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+function saveDraft(key, value, clear) {
+  if (clear) delete drafts[key]; else drafts[key] = value;
+  lsSet(keyDraft(me.phone), drafts);
+}
+
+/* 응답자 정보 카드 */
+function profileCard() {
+  const P = CFG.profile, cur = state.profile || {};
+  const aff = h('input', { type: 'text', maxlength: '100', value: cur.affiliation || '', autocomplete: 'organization', placeholder: '예: ○○대학교 / ○○시장 상인회' });
+  const pos = h('input', { type: 'text', maxlength: '50', value: cur.position || '', placeholder: '예: 교수 / 회장 / 팀장' });
+  const fld = h('select', {}, h('option', { value: '', text: '선택해 주세요' }), P.fieldOptions.map(o => h('option', { value: o.code, text: o.label, selected: cur.field === o.code })));
+  const yrs = h('input', { type: 'number', inputmode: 'numeric', min: '0', max: '80', value: cur.careerYears != null ? cur.careerYears : '', placeholder: '예: 10' });
+  const status = h('span', { class: 'status', text: state.profile ? '저장됨' : '아직 저장 안 됨' });
+  if (state.profile) status.className = 'status ok';
+  const btn = h('button', { class: 'btn', type: 'button', text: '저장' });
+  const read = () => ({ affiliation: aff.value.trim(), position: pos.value.trim(), field: fld.value, careerYears: yrs.value === '' ? null : Number(yrs.value) });
+  let saved = state.profile ? { affiliation: cur.affiliation || '', position: cur.position || '', field: cur.field || '', careerYears: cur.careerYears != null ? cur.careerYears : null } : null;
+  const mark = () => { const d = !saved || !same(read(), saved); if (d) { status.textContent = '아직 저장 안 됨'; status.className = 'status dirty'; } };
+  [aff, pos, fld, yrs].forEach(el => el.addEventListener('input', mark));
+  widgets.__profile = { dirty: () => !!saved ? !same(read(), saved) : false };
+  btn.addEventListener('click', async () => {
+    const v = read();
+    if (!v.affiliation && !v.position && !v.field && v.careerYears == null) { status.textContent = '적을 내용이 없습니다.'; status.className = 'status bad'; return; }
+    if (v.careerYears != null && (!(v.careerYears >= 0) || v.careerYears > 80)) { status.textContent = '경력은 0~80 사이 숫자로 적어 주세요.'; status.className = 'status bad'; return; }
+    btn.disabled = true; status.textContent = '저장 중…'; status.className = 'status';
+    try { await call({ action: 'profile', name: me.name, phone: me.phone, pin: me.pin, ...v });
+      saved = v; state.profile = v; status.textContent = '저장됨 · ' + hhmm(); status.className = 'status ok';
+    } catch (e) { status.textContent = e.auth ? '로그인 정보를 확인할 수 없습니다. 나갔다가 다시 들어와 주세요.' : e.message; status.className = 'status bad'; }
+    btn.disabled = false;
+  });
+  return h('section', { class: 'card' }, h('h2', { text: P.title }), h('p', { class: 'help', text: P.help }),
+    h('div', { class: 'row2' },
+      h('div', {}, h('label', { class: 'field', text: '소속' }), aff),
+      h('div', {}, h('label', { class: 'field', text: '직위' }), pos),
+      h('div', {}, h('label', { class: 'field', text: '분야' }), fld),
+      h('div', {}, h('label', { class: 'field', text: '관련 경력(년)' }), yrs)),
+    h('div', { class: 'foot' }, status, btn));
+}
+
+/* 문항 카드 */
+function questionCard(q, no) {
+  const w = buildInput(q);                       // {el, read(), write(v)}
+  const status = h('span', { class: 'status' });
+  const btn = h('button', { class: 'btn', type: 'button', text: '저장' });
+  const saved = () => state.answers[q.key] ? state.answers[q.key].value : undefined;
+  const dirty = () => { const v = w.read(); const s = saved(); return v === undefined ? false : (s === undefined ? true : !same(v, s)); };
+  const paintStatus = () => {
+    const a = state.answers[q.key];
+    if (dirty()) { status.textContent = '아직 저장 안 됨'; status.className = 'status dirty'; btn.textContent = '저장'; }
+    else if (a) { status.textContent = '저장됨 · ' + hhmm(a.savedAt); status.className = 'status ok'; btn.textContent = '저장됨 ✓'; }
+    else { status.textContent = ''; status.className = 'status'; btn.textContent = '저장'; }
+  };
+  // 처음 값: 저장 전 임시 입력이 있으면 그것, 없으면 서버에 저장된 값
+  const init = drafts[q.key] !== undefined ? drafts[q.key] : saved();
+  if (init !== undefined) w.write(init);
+  w.el.addEventListener('input', () => { const v = w.read();
+    if (v === undefined || (saved() !== undefined && same(v, saved()))) saveDraft(q.key, null, true); else saveDraft(q.key, v);
+    paintStatus(); });
+  widgets[q.key] = { dirty };
+  btn.addEventListener('click', async () => {
+    const v = w.read();
+    if (v === undefined) { status.textContent = '답을 먼저 적어 주세요.'; status.className = 'status bad'; return; }
+    btn.disabled = true; status.textContent = '저장 중…'; status.className = 'status';
+    try {
+      const j = await call({ action: 'save', name: me.name, phone: me.phone, pin: me.pin, key: q.key, title: q.title, value: v });
+      state.answers[q.key] = { value: v, savedAt: j.savedAt || new Date().toISOString() };
+      saveDraft(q.key, null, true); paintStatus(); if (renderSurvey.paint) renderSurvey.paint();
+    } catch (e) {
+      status.textContent = e.auth ? '로그인 정보를 확인할 수 없습니다. 나갔다가 다시 들어와 주세요.' : '저장하지 못했습니다 — ' + e.message; status.className = 'status bad';
+    }
+    btn.disabled = false;
+  });
+  paintStatus();
+  return h('section', { class: 'card', 'data-key': q.key },
+    h('p', { class: 'qtitle' }, h('span', { class: 'qno', text: String(no) }), q.title),
+    q.help ? h('p', { class: 'help', text: q.help }) : null,
+    w.el, h('div', { class: 'foot' }, status, btn));
+}
+
+/* 문항 형식별 입력 부품 — 값은 text/choice=글, multi=글 배열, scale=숫자, matrix={행:{choice,note}} */
+function buildInput(q) {
+  const uid = 'q-' + q.key;
+  if (q.type === 'choice' || q.type === 'multi') {
+    const multi = q.type === 'multi', name = uid;
+    const boxes = q.options.map(o => { const i = h('input', { type: multi ? 'checkbox' : 'radio', name, value: o });
+      return { i, el: h('label', { class: 'pill' }, i, h('span', { text: o })) }; });
+    const el = h('fieldset', {}, h('legend', { class: 'small', text: multi ? '해당하는 것을 모두 고르세요' : '하나를 고르세요' }), h('div', { class: 'pills' }, boxes.map(b => b.el)));
+    return { el,
+      read: () => { const v = boxes.filter(b => b.i.checked).map(b => b.i.value); return v.length ? (multi ? v : v[0]) : undefined; },
+      write: v => { const a = [].concat(v); boxes.forEach(b => b.i.checked = a.includes(b.i.value)); } };
+  }
+  if (q.type === 'scale') {
+    const n = q.max || 5, name = uid;
+    const inputs = []; const pills = [];
+    for (let k = 1; k <= n; k++) { const i = h('input', { type: 'radio', name, value: String(k) }); inputs.push(i); pills.push(h('label', { class: 'pill' }, i, h('span', { text: String(k) }))); }
+    const ends = q.labels ? h('div', { class: 'scale-ends' }, h('span', { text: q.labels[0] }), h('span', { text: q.labels[1] })) : null;
+    return { el: h('fieldset', {}, h('div', { class: 'pills' }, pills), ends),
+      read: () => { const c = inputs.find(i => i.checked); return c ? Number(c.value) : undefined; },
+      write: v => inputs.forEach(i => i.checked = Number(i.value) === Number(v)) };
+  }
+  if (q.type === 'matrix') {
+    const rows = q.rows.map((r, ri) => {
+      const name = uid + '-' + ri;
+      const radios = q.options.map(o => { const i = h('input', { type: 'radio', name, value: o }); return { i, el: h('label', { class: 'pill' }, i, h('span', { text: o })) }; });
+      const note = q.note ? h('input', { type: 'text', maxlength: '300', placeholder: q.notePlaceholder || '의견', 'aria-label': r + ' 의견' }) : null;
+      return { r, radios, note, el: h('fieldset', { class: 'mrow' }, h('legend', { class: 'rl', text: r }), h('div', { class: 'pills' }, radios.map(x => x.el)), note) };
+    });
+    return { el: h('div', {}, rows.map(x => x.el)),
+      read: () => { const v = {}; for (const x of rows) { const c = x.radios.find(y => y.i.checked); const t = x.note ? x.note.value.trim() : '';
+          if (c || t) v[x.r] = Object.assign({}, c ? { choice: c.i.value } : {}, t ? { note: t } : {}); }
+        return Object.keys(v).length ? v : undefined; },
+      write: v => rows.forEach(x => { const a = (v || {})[x.r] || {}; x.radios.forEach(y => y.i.checked = y.i.value === a.choice); if (x.note) x.note.value = a.note || ''; }) };
+  }
+  // text (기본)
+  const ta = h('textarea', { id: uid, maxlength: '4000', placeholder: q.placeholder || '', 'aria-label': q.title });
+  return { el: ta, read: () => { const v = ta.value.trim(); return v ? v : undefined; }, write: v => { ta.value = v; } };
+}
+})();
+</script>
+</body>
+</html>
