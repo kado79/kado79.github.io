@@ -130,7 +130,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ---------- 서버 호출 (계약: busanfriend docs/work/2026-12-14-thesis-survey-web.md 4.1) ---------- */
 async function call(body) {
-  body = Object.assign({ survey: sc() }, body); // 모든 요청에 설문 코드(논문별 키)를 싣는다
+  body = Object.assign({ survey: sc(), surveyName: CFG.survey.title }, body); // 모든 요청에 설문 코드(논문별 키)와 논문 이름을 싣는다
   if (!API) return localCall(body);
   let r;
   try {
